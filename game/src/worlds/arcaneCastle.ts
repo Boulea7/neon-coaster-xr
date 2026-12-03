@@ -646,7 +646,7 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
     // ------------------------------------------------------------------------
     // 10. ORNATE WOODEN & BRASS ENCHANTED COASTER CAR + WAND FOCUS CRYSTAL
     // ------------------------------------------------------------------------
-    const { cockpitRoot, hudAnchor, muzzleAnchors, wandCrystal, cockpitDisposables } =
+    const { cockpitRoot, hudAnchor, muzzleAnchors, updateWand, cockpitDisposables } =
       buildArcaneCockpit();
     disposables.push(...cockpitDisposables);
 
@@ -942,10 +942,8 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
           b.hexMesh.rotation.z = elapsed * 1.9 + b.phase;
         }
 
-        wandFlash = Math.max(0, wandFlash - dt * 4.5);
-        wandCrystal.rotation.y = elapsed * 2.6;
-        wandCrystal.position.y = 0.74 + Math.sin(elapsed * 3.2) * 0.025;
-        wandCrystal.scale.setScalar(1 + wandFlash * 0.45);
+        wandFlash = ride.paused ? 0 : Math.max(0, wandFlash - dt * 4.5);
+        updateWand(elapsed, wandFlash);
 
         fxPool.update(dt, elapsed, ride.carPosition);
       },
@@ -1086,7 +1084,7 @@ function buildArcaneCockpit(): {
   cockpitRoot: THREE.Group;
   hudAnchor: THREE.Object3D;
   muzzleAnchors: THREE.Object3D[];
-  wandCrystal: THREE.Object3D;
+  updateWand(elapsed: number, flash: number): void;
   cockpitDisposables: Array<{ dispose(): void }>;
 } {
   const disposables: Array<{ dispose(): void }> = [];
@@ -1212,13 +1210,28 @@ function buildArcaneCockpit(): {
   hudAnchor.rotation.x = -0.26;
   cockpitRoot.add(hudAnchor);
 
+  let lens: THREE.MeshStandardMaterial | undefined;
+  let restingIntensity = 1;
+  const reducedMotion = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : undefined;
   if (typeof window !== 'undefined') {
-    disposables.push(loadCastleProw(cockpitRoot, fallbackProw));
+    disposables.push(loadCastleProw(cockpitRoot, fallbackProw, (material) => {
+      lens = material;
+      restingIntensity = material.emissiveIntensity;
+    }));
   }
-  return { cockpitRoot, hudAnchor, muzzleAnchors, wandCrystal, cockpitDisposables: disposables };
+  function updateWand(elapsed: number, flash: number): void {
+    const amount = reducedMotion?.matches ? 0 : flash;
+    if (lens) lens.emissiveIntensity = restingIntensity * (1 + 1.25 * amount);
+    if (fallbackProw.visible) {
+      wandCrystal.rotation.y = elapsed * 2.6;
+      wandCrystal.position.y = 0.74 + Math.sin(elapsed * 3.2) * 0.025;
+      wandCrystal.scale.setScalar(1 + amount * 0.45);
+    }
+  }
+  return { cockpitRoot, hudAnchor, muzzleAnchors, updateWand, cockpitDisposables: disposables };
 }
 
-function loadCastleProw(cockpit: THREE.Group, fallback: THREE.Group): { dispose(): void } {
+function loadCastleProw(cockpit: THREE.Group, fallback: THREE.Group, onLens: (material: THREE.MeshStandardMaterial) => void): { dispose(): void } {
   let disposed = false;
   const resources = new Set<THREE.BufferGeometry | THREE.Material | THREE.Texture>();
   function release(): void {
@@ -1240,6 +1253,9 @@ function loadCastleProw(cockpit: THREE.Group, fallback: THREE.Group): { dispose(
       resources.add(part.geometry);
       for (const material of Array.isArray(part.material) ? part.material : [part.material]) {
         resources.add(material);
+        if (!disposed && material instanceof THREE.MeshStandardMaterial && material.name.endsWith('Warm opaline lantern glass')) {
+          onLens(material);
+        }
         for (const value of Object.values(material)) {
           if (value instanceof THREE.Texture) resources.add(value);
         }

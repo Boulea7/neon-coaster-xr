@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { describe, expect, it, vi } from 'vitest';
 import { CoasterSplinePhysics } from '../core/splinePhysics.ts';
 import type { RideTelemetry, WorldTrackPlugin } from '../core/worldTypes.ts';
 import { arcaneCastleWorld, getWorldById, nightCity2077World, WORLDS } from './index.ts';
@@ -63,6 +64,51 @@ function simulateLapSeconds(plugin: WorldTrackPlugin): {
 }
 
 describe('Dual VR Roller Coaster Worlds (Night City 2077 & Arcane Castle Express)', () => {
+  it('pulses the visible castle lamp on fire unless the rider prefers reduced motion', async () => {
+    const preference = { matches: false };
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: URL): Uint8Array }>('node:fs');
+    const glb = readFileSync(new URL('../../public/models/castle-cowling.glb', import.meta.url));
+    vi.stubGlobal('window', { matchMedia: () => preference });
+    vi.stubGlobal('document', { baseURI: 'http://localhost/' });
+    vi.stubGlobal('self', globalThis);
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 64, height: 64 }));
+    vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(function (this: GLTFLoader) {
+      return this.parseAsync(Uint8Array.from(glb).buffer, '');
+    });
+
+    const physics = new CoasterSplinePhysics(arcaneCastleWorld.waypoints, arcaneCastleWorld.physics);
+    const world = arcaneCastleWorld.mount({
+      sampleFrame: (u, out) => physics.sampleFrame(u, out), trackLength: physics.totalLength, mrMode: false,
+    });
+    try {
+      const lens = await vi.waitFor(() => {
+        let found: THREE.MeshStandardMaterial | undefined;
+        world.cockpitRoot.traverseVisible((part) => {
+          if (part instanceof THREE.Mesh && part.material.name.includes('Warm opaline lantern glass')) found = part.material;
+        });
+        expect(found).toBeDefined();
+        return found!;
+      });
+      const restingLight = lens.emissiveIntensity;
+      const frame = physics.sampleFrame(0);
+      const ride = createRideTelemetry(0, frame.position, frame.tangent);
+      const fire = () => world.spawnShotEffect(new THREE.Vector3(), new THREE.Vector3(0, 1, -10));
+      fire();
+      world.update(1 / 90, 1, ride);
+      expect(lens.emissiveIntensity).toBeGreaterThan(restingLight);
+      world.update(.3, 1.3, ride);
+      expect(lens.emissiveIntensity).toBe(restingLight);
+      preference.matches = true;
+      fire();
+      world.update(1 / 90, 2, ride);
+      expect(lens.emissiveIntensity).toBe(restingLight);
+    } finally {
+      world.dispose();
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it.each([nightCity2077World, arcaneCastleWorld])('boards with a level horizon on $id', (world) => {
     const physics = new CoasterSplinePhysics(world.waypoints, world.physics);
     expect(Math.abs(physics.sampleFrame(0).bankAngle)).toBeLessThan(0.05);
