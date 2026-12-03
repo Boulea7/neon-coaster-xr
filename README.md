@@ -6,9 +6,12 @@
 [![MIT License](https://img.shields.io/badge/License-MIT-00f0ff.svg)](LICENSE)
 [![Built by Gemini 4 Neon XHigh](https://img.shields.io/badge/Engineered%20by-Gemini%204%20Neon%20XHigh-a855f7.svg)](#中文说明)
 [![PICO Space Pro · WebXR 90FPS](https://img.shields.io/badge/PICO%20Space%20Pro-VR%20%2B%20MR%20Passthrough-f59e0b.svg)](#一键上手与实机部署)
+[![PXRC-Package-R1001](https://img.shields.io/badge/PXRC--R1001-3--Layer%201024px%20Icon-10b981.svg)](android/app/src/main/res/drawable/)
+[![Android 16 16KB ELF](https://img.shields.io/badge/Android%2016-arm64--v8a%20%7C%2016KB%20ELF-6366f1.svg)](android/app/build.gradle.kts)
+[![PICO Space Program 2026](https://img.shields.io/badge/PICO%20Space%20Program-2026%20Ready-ec4899.svg)](docs/CONTEST_SUBMISSION_KIT.md)
 [![CI](https://github.com/Boulea7/neon-coaster-xr/actions/workflows/ci.yml/badge.svg)](https://github.com/Boulea7/neon-coaster-xr/actions/workflows/ci.yml)
 
-[中文说明](#中文说明) | [English](#english) | [实机演示视频位](#实机-vr--mr-演示--real-vr--mr-demo) | [Agent Skill](skills/neon-coaster/SKILL.md)
+[中文说明](#中文说明) | [English](#english) | [实机 VR/MR 演示](#实机-vr--mr-演示--real-vr--mr-demo) | [Vibe Lab 参赛提审包](docs/CONTEST_SUBMISSION_KIT.md) | [Agent Skill](skills/neon-coaster/SKILL.md)
 
 ---
 
@@ -17,14 +20,17 @@
 ## 实机 VR / MR 演示 · Real VR / MR Demo
 
 <!-- VR_DEMO_SHOWCASE_START -->
-> **PICO Space Pro (`B3110` / PICO OS 6) 实机双世界 90 FPS 过山车录屏与 4K 截屏演示占位位 — 即将随实机验收更新嵌入！**  
-> **Real on-headset PICO Space Pro (`B3110` / PICO OS 6) VR/MR gameplay video & 4K captures will be embedded here right after live headset verification (high-res MP4s hosted on [GitHub Releases](https://github.com/Boulea7/neon-coaster-xr/releases)):**
->
-> | 场景 / Showcase | 实机看点 / What You Will See | 状态 / Status |
-> | :--- | :--- | :--- |
-> | **轨道 1 · 霓虹夜城 2077 (`Night-City 2077`)** | 1,163 米云端轨道、143 米霓虹垂直俯冲、赛博汉字全息巨幕、360° 发光螺旋隧道、击爆巡逻无人机与黑客加速门 | ⏳ 待实机录屏 / Pending capture |
-> | **轨道 2 · 魔导城堡星夜快线 (`Arcane Castle Express`)** | 1,066 米月夜哥特高架桥、数百根漂浮发光金蜡烛大厅、天文尖塔盘旋、荧光龙焰晶洞与以太魔咒驱散暗影幽灵 | ⏳ 待实机录屏 / Pending capture |
-> | **MR 透视座舱模式 (`MR Passthrough Cockpit`)** | 在 PICO Space Pro `<10ms` 全彩透视中保留真实客厅背景，赛博/魔导车厢与悬浮轨道直穿房间 | ⏳ 待实机录屏 / Pending capture |
+> **PICO Space Pro (`B3110` / PICO OS 6) 真实头显双世界实录演示** — 高清 `1920×1080 @ 30fps` 实机 MP4 与免配置离线 APK 请前往 [**GitHub Release `v0.1.0`**](https://github.com/Boulea7/neon-coaster-xr/releases/tag/v0.1.0) 下载！  
+> **Real on-headset PICO Space Pro (`B3110` / PICO OS 6) dual-world gameplay capture** — download the full `1920×1080 @ 30fps` H.264 showcase MP4, offline APK, and Vibe Lab posters from [**GitHub Release `v0.1.0`**](https://github.com/Boulea7/neon-coaster-xr/releases/tag/v0.1.0).
+
+![Neon Coaster XR — PICO Space Pro Real On-Headset Dual-World VR Preview](docs/media/neon-coaster-xr-preview.webp)
+
+| 轨道 1 · 霓虹夜城 2077 (`Night-City 2077`) | 轨道 2 · 魔导城堡星夜快线 (`Arcane Castle Express`) |
+| :---: | :---: |
+| ![Night-City 2077 On-Headset Capture](docs/media/neon-coaster-xr-poster.png) | ![Arcane Castle Express On-Headset Capture](docs/media/neon-coaster-xr-arcane-poster.png) |
+| 1,163 米云端轨道、143 米霓虹垂直俯冲、赛博全息巨幕、360° 发光螺旋隧道与巡逻无人机射击 | 1,066 米月夜哥特高架桥、数百根漂浮发光金蜡烛大厅、龙焰晶洞与耀阳/以太魔咒施法 |
+
+> **PICO Vibe Lab / Space Program 2026 提审素材**：宽幅海报 [`android/assets/banner-wide-2560x1440.png`](android/assets/banner-wide-2560x1440.png)（`2560×1440`）、方形海报 [`android/assets/banner-square-1024x1024.png`](android/assets/banner-square-1024x1024.png)（`1024×1024`）、`<3 min` 路演分镜与评分映射见 [`docs/CONTEST_SUBMISSION_KIT.md`](docs/CONTEST_SUBMISSION_KIT.md)。
 <!-- VR_DEMO_SHOWCASE_END -->
 
 ---
