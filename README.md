@@ -1,7 +1,7 @@
 # NEON COASTER 2077 × ARCANE EXPRESS · 霓虹夜城 2077 × 魔导城堡 VR/MR 过山车
 
-> **为 PICO Space Pro（PICO OS 6）开发的双路线 WebXR 过山车，支持窗口、VR 和 MR。**
-> **An open-source WebXR coaster for PICO Space Pro. Ride through Night City or Arcane Castle in a window, VR or MR.**
+> **为 PICO Space Pro（PICO OS 6）开发的三路线 WebXR 过山车，支持窗口、VR 和 MR。**
+> **An open-source WebXR coaster for PICO Space Pro. Ride through Night City, Arcane Castle or the coastal mail route in a window, VR or MR.**
 
 [![MIT License](https://img.shields.io/badge/License-MIT-00f0ff.svg)](LICENSE)
 [![Built by Gemini 4 Neon XHigh](https://img.shields.io/badge/Engineered%20by-Gemini%204%20Neon%20XHigh-a855f7.svg)](#中文说明)
@@ -35,25 +35,36 @@
 > **PICO Vibe Lab / Space Program 2026 提审素材**：宽幅海报 [`android/assets/banner-wide-2560x1440.png`](android/assets/banner-wide-2560x1440.png)（`2560×1440`）、方形海报 [`android/assets/banner-square-1024x1024.png`](android/assets/banner-square-1024x1024.png)（`1024×1024`）、`<3 min` 路演分镜与评分映射见 [`docs/CONTEST_SUBMISSION_KIT.md`](docs/CONTEST_SUBMISSION_KIT.md)。
 <!-- VR_DEMO_SHOWCASE_END -->
 
+### 潮汐邮路 · Tidepost Run
+
+两张图均来自正式版游戏的桌面 WebGL 窗口。穿过砂岩拱门后，玩家在蓝潮洞投中第三枚邮戳。车头明信片盖满三枚，奖励 600 分。
+
+| Sandstone Strait | Blue Grotto |
+| --- | --- |
+| ![The track passes through a sandstone arch above the water](game/public/routes/tidepost.webp) | ![The carriage postcard shows all three postmarks and the game awards 600 bonus points](docs/media/tidepost-postmarks-desktop.webp) |
+
 ---
 
 <a id="中文说明"></a>
 
 ## 中文说明
 
-**Neon Coaster XR（霓虹夜城 2077 × 魔导城堡星夜快线）** 不是一段被动播放的 360° 过山车视频，而是一款 **100% 原创程序化生成、支持真实物理加减速与倾角滚转、可边坐过山车边射击/施法** 的开源 VR / MR 互动游戏。项目包含 **Three.js + WebXR 核心引擎**、**双主题巨型 3D 轨道世界**、**4 种挑战模式与排行榜称号系统**、**多声部程序化空间 WebAudio 音轨引擎**，以及 **100% 离线打包的 PICO OS 6 原生 Android APK (`dev.neoncoaster.xr`)**。
+**Neon Coaster XR** 是一款可离线游玩的 Three.js / WebXR 过山车。重力和爬升链驱动车速，轨道曲线决定倾角。三条路线分别有夜城射击、城堡施法和海岸集邮，也可以在观景模式专心乘坐。PICO OS 6 的 Android 包名为 `dev.neoncoaster.xr`。
 
-打开应用会先停在站台。点选夜城或城堡的路线图，再点 **开始乘坐**。在支持的头显上可选择窗口、沉浸 VR 或透视 MR。如果应用打开 PICO 浏览器，请在浏览器中再次点 **开始乘坐** 授权进入沉浸模式。乘坐时点 **暂停** 可以继续、重新开始或返回站台。**设置** 包含玩法、转弯视野、声音和语言。
+打开应用会先停在站台。点选夜城、城堡或潮汐邮路，再点 **开始乘坐**。在支持的头显上可选择窗口、沉浸 VR 或透视 MR。如果应用打开 PICO 浏览器，请在浏览器中再次点 **开始乘坐** 授权进入沉浸模式。乘坐时点 **暂停** 可以继续、重新开始或返回站台。**设置** 包含玩法、转弯视野、声音和语言。
 
 在 PICO 应用窗口按系统返回，或在桌面浏览器按 Esc，会先关闭打开的设置。乘坐时按一下暂停，再按一下回到所选路线的站台。在站台按 PICO 系统返回可离开应用窗口。
 
-站台的两张路线封面是原创插画。发车后，夜城的暮光、城堡的月光和湖面随视角变化的倒影由 WebGL 实时绘制。城堡的墨绿车头在 Blender 中建模，和游戏一起离线安装。
+夜城与城堡的封面是原创插画，潮汐邮路的封面截自游戏画面。海峡的岩面、巨石与砂岩裂纹采用经优化的 Poly Haven 扫描素材，适用 CC0 许可。[海岸素材署名](game/public/assets/coaster-world/CREDITS.md)
+
+发车后，夜城的暮光、城堡的月光和湖面随视角变化的倒影由 WebGL 实时绘制。城堡的墨绿车头在 Blender 中建模，和游戏一起离线安装。
 
 浏览器标签页图标由 v0.1.0 已发布的 1024 × 1024 启动图标等比缩小生成，保留夜城、城堡、光轨和车厢的完整构图。[图标原稿](android/app/src/main/res/mipmap-xxxhdpi/ic_spatial_launcher.png)
 
 ### 核心亮点
 
-1. **双世界史诗轨道（车厢内一键无缝切换，场景测试记录 114–123 个绘制对象）**
+1. **三条可切换的轨道**
+   - **潮汐邮路**全长 598 米。邮车从归帆港灯塔爬升至 53 米，俯冲穿过砂岩海拱，在蓝潮洞的两处天窗下贴近海面。用鼠标、触屏或可用的 XR 选择输入为三块邮戳牌盖章；使用键盘时，在邮戳牌靠近时按空格。车头的明信片会印上图案，集齐奖励 600 分。归港前，左侧栈桥上的奶泡邮差会向车厢挥手。回港会结算这一圈的邮戳数和时间，下一圈可以补齐遗漏。观景模式保留风景和三段声音，舒适视野保持窗口相机视角稳定。
    - **轨道 1 · 《霓虹夜城 2077：云端过山车》 (`Night-City 2077`)**
      - 约 **1,163 米** 闭合 3D 样条轨道：陡峭赛博尖塔链条爬升 → **143 米霓虹垂直俯冲** → 巨型建筑峡谷大倾角穿梭 → 轨道高架螺旋爬升 → **360° 霓虹发光螺旋隧道** → 悬浮赛博大桥冲刺。
      - 全部由 `InstancedMesh`（11 批合批）与自定义 GLSL Shader 程序化生成：数百栋带发光窗格的赛博摩天楼、原创中/日/赛博文字动态全息巨幕、高空飞车流光、霓虹雨粒子与双管能量发光轨道。
@@ -94,9 +105,10 @@
 
 ```mermaid
 flowchart LR
-  subgraph Worlds["双世界插件层 (game/src/worlds/)"]
+  subgraph Worlds["轨道插件层 (game/src/worlds/)"]
     W1["Night-City 2077\n1163m 赛博云端轨道\n无人机 + 黑客加速门"]
     W2["Arcane Castle Express\n1066m 魔导城堡轨道\n漂浮蜡烛 + 幽灵 + 星环"]
+    W3["Tidepost Run\n598m 海港、海峡与海蚀洞\n邮戳投递"]
   end
 
   subgraph Core["WebXR 引擎 (game/src/core/, modes/, audio/)"]
@@ -115,6 +127,7 @@ flowchart LR
 
   W1 --> XR
   W2 --> XR
+  W3 --> XR
   PHY --> XR
   MOD --> XR
   INP --> XR
@@ -173,7 +186,7 @@ npm install
 npm run dev
 ```
 
-- **本机桌面预览**：浏览器访问 `http://127.0.0.1:5173/`（支持鼠标瞄准射击/施法、视角拖拽、双轨切换、中英文切换）。
+- **本机桌面预览**：浏览器访问 `http://127.0.0.1:5173/`（支持鼠标瞄准射击/施法、视角拖拽、三条路线切换、中英文切换）。
 - **PICO Space Pro 浏览器直连预览**：
   ```bash
   # 将电脑开发端口映射到头显本地（自动视为 WebXR 安全上下文 localhost）
@@ -189,7 +202,7 @@ npm run dev
 | :--- | :--- | :--- | :--- |
 | **瞄准与射击 / 施法** | 射线瞄准 + 扳机 (`Select`) | 凝视目标 + 捏合 (`Pinch`) | 移动鼠标瞄准 + 左键点击 / `Space` |
 | **时空骇入（子弹时间）** | 侧握键 (`Squeeze / Grip`) | 点击车厢 3D 面板时缓按钮 | `B` 键或点击底部时缓按钮 |
-| **切换轨道（2077 ↔ 魔导）** | 暂停后选择另一条路线 | 暂停后选择另一条路线 | `1` / `2` 键或在站台选择路线 |
+| **切换轨道** | 暂停后选择另一条路线 | 暂停后选择另一条路线 | `1`、`2`、`3` 键或在站台选择路线 |
 | **显示方式与舒适视野** | 在站台选择 VR 或 MR；暂停后可切换舒适视野 | 在站台选择显示方式 | 设置中调整转弯视野；乘坐中可按 `M` |
 | **切换挑战模式** | 暂停后选择玩法 | 暂停后选择玩法 | `C` 键或在设置中选择玩法 |
 | **暂停 / 重开** | 点击仪表盘暂停/重开按钮 | 凝视捏合暂停/重开按钮 | `P` / `R` |
@@ -201,11 +214,12 @@ npm run dev
 
 ## English
 
-**NEON COASTER 2077 × ARCANE EXPRESS** is a dual-track, open-source WebXR coaster for PICO Space Pro. The 72–90 FPS range is a design target. Sustained headset frame rates have yet to be measured.
+**NEON COASTER 2077 × ARCANE EXPRESS** is a three-route, open-source WebXR coaster for PICO Space Pro. The 72–90 FPS range is a design target. Sustained headset frame rates have yet to be measured.
 
 ### Highlights
 
-1. **Two Full Procedural 3D Coaster Worlds (114–123 renderable objects in the scene test)**
+1. **Three playable routes**
+   - **Tidepost Run** follows a 598 m sea-mail railway from a working harbour to sandstone cliffs and a blue tidal cave. A 53 m crest leads to a near-water descent beneath a sea arch. Click the lighthouse, wave and shell postmarks or press Space as each comes into reach. Each impression appears on the carriage postcard, and the complete set earns a 600-point bonus. Look to the left on the way home for the little bottle-shaped postman. The returning train tallies your stamps and lap time. Scenic mode keeps the scenery and three-part score, and the comfort setting holds the window camera’s field of view steady.
    - **Track 1 — *Night-City 2077: Cloudline Coaster*** (~1,163m closed loop): steep cyber-spire chain lift → **143m vertical neon plunge** → banked megastructure canyon weave → orbital highway spiral climb → **360° glowing neon corkscrew tunnel** → hovering cyber-bridge finish. Built with 11 `InstancedMesh` batches, custom window-grid GLSL shaders, procedural holographic cyber/kanji/Chinese billboards, volumetric neon rain, patrolling rogue **Security Drones**, and **Quickhack Speed-Boost Gates** (+ Breach Slow-Mo).
    - **Track 2 — *Arcane Castle Express*** (~1,066m closed loop): moonlit stone station → soaring gothic viaduct archways → dive through a **grand floating-candle hall** (hundreds of gently bobbing warm-flame candles via `InstancedMesh` + custom flame shader) → astronomy spire spiral → twilight forest treetop skim → crystal-cavern dragon-fire tunnel → starlit lake reflection swoop. Cast glowing **Solaris / Aether** spell bolts to disperse **Shadow Wraiths** and ignite **Enchanted Starlight Boost Rings**.
 
@@ -232,7 +246,7 @@ npm run dev
 
 ### Quickstart (English)
 
-The car waits at the station until you select **Start ride**. Choose either track from its image card and, on supported headsets, Window, Immersive VR or Passthrough MR. If the app opens PICO Browser, select **Start ride** there to authorize the session. Pause opens **Resume ride**, **Restart ride** and **Return to station**. Settings contains the play mode, comfort view, sound and language.
+The car waits at the station until you select **Start ride**. Choose a track from its image card and, on supported headsets, Window, Immersive VR or Passthrough MR. If the app opens PICO Browser, select **Start ride** there to authorize the session. Pause opens **Resume ride**, **Restart ride** and **Return to station**. Settings contains the play mode, comfort view, sound and language.
 
 Use system Back in the PICO app window or Esc in a desktop browser to close Settings. During a ride, press once to pause and again to return to the selected track's station. At the station, system Back leaves the PICO app window.
 
@@ -274,7 +288,7 @@ Open `http://127.0.0.1:5173/` on desktop, or tunnel `adb -s 127.0.0.1:15555 reve
 
 ```text
 neon-coaster-xr/
-├── game/                      # Three.js + WebXR dual-world VR/MR game (TypeScript + Vite + Vitest)
+├── game/                      # Three.js + WebXR coaster game (TypeScript + Vite + Vitest)
 │   ├── src/core/              # Spline physics, WebXR VR/MR loop, vignette shader, XR input, HUD, WebAudio & i18n
 │   ├── src/worlds/            # Night-City 2077 & Arcane Castle Express procedural worlds, GLSL shaders & FX pool
 │   ├── src/modes/             # 4 Challenge Modes, combo math, localStorage leaderboard & 9 unlockable titles
@@ -296,6 +310,6 @@ neon-coaster-xr/
 
 ### License
 
-Released under the [MIT License](LICENSE). All 3D meshes, textures, shaders, and audio are 100% procedurally generated and original.
+The game code is released under the [MIT License](LICENSE). Tidepost Run combines original scenery, carriage, postman and WebAudio with optimized Poly Haven coastal rock scans. The asset folder includes their sources and CC0 terms. [Coastal asset credits](game/public/assets/coaster-world/CREDITS.md)
 
-The station’s two route illustrations were created with ImageGen. Gameplay is rendered live by the WebXR engine. The station also uses icons from [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0). The original [license](game/public/lucide/LICENSE.txt) ships with the offline game.
+Night City and Arcane Castle use original ImageGen station illustrations. The Tidepost card uses an in-game capture. Gameplay is rendered live by the WebXR engine. The station also uses icons from [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0). The original [license](game/public/lucide/LICENSE.txt) ships with the offline game.

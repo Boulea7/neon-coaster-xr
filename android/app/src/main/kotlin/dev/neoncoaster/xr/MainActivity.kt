@@ -63,7 +63,10 @@ class MainActivity : AppCompatActivity() {
         fun openPicoBrowserWithSettings(
             track: String?, mode: String?, lang: String?, challenge: String?, muted: Boolean,
         ) {
-            val safeTrack = if (track == "arcaneCastle") "arcaneCastle" else "nightCity2077"
+            val safeTrack = when (track) {
+                "arcaneCastle", "tidepost" -> track
+                else -> "nightCity2077"
+            }
             val safeMode = when (mode) {
                 "full_vr", "comfort_vignette", "mr_passthrough" -> mode
                 else -> "comfort_vignette"

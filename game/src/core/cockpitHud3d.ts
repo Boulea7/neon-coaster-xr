@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { getDictionary, type UiDictionary } from './i18n.ts';
+import { nextTrack } from './worldTypes.ts';
+import type { TidepostSection } from '../worlds/tidepostRoute.ts';
 import type { ComfortMode, Locale, RideTelemetry, TrackId, TrackZone } from './worldTypes.ts';
 
 export type CockpitHudAction =
@@ -26,6 +28,8 @@ export interface CockpitHudRenderState {
   challengeModeLabel: string;
   targetsEnabled: boolean;
   zone: TrackZone;
+  section: TidepostSection | null;
+  postmarks: number;
   telemetry: RideTelemetry;
   breachCharge: number;
   muted: boolean;
@@ -85,7 +89,7 @@ export class CockpitHud3D {
   update(now: number, state: CockpitHudRenderState): void {
     const t = state.telemetry;
     const signature = [state.trackId, state.locale, state.comfortMode, state.challengeModeLabel, state.targetsEnabled,
-      state.zone, Math.round(t.speedKmh), t.gForce.toFixed(1), t.lap, t.score, t.combo,
+      state.zone, state.section, state.postmarks, Math.round(t.speedKmh), t.gForce.toFixed(1), t.lap, t.score, t.combo,
       Math.round(state.breachCharge * 100), t.breachActive, t.paused, t.mrMode, state.muted, state.hoveredAction].join('|');
     if (this.lastSignature === signature || now - this.lastDrawTime < .06) return;
     this.lastSignature = signature;
@@ -101,13 +105,13 @@ export class CockpitHud3D {
     ctx.strokeStyle = this.panelReflection;
     ctx.stroke();
     this.write(dict.trackNames[state.trackId], 44, top + 42, 34, 640);
-    this.write(t.paused ? dict.paused : zoneLabel(state.zone, dict), WIDTH - 44, top + 42, 27, 500, 'right');
+    this.write(t.paused ? dict.paused : state.section ? dict.tidepostSections[state.section] : zoneLabel(state.zone, dict), WIDTH - 44, top + 42, 27, 500, 'right');
 
     const metrics = [
       [dict.speedLabel, Math.round(t.speedKmh) + ' km/h'],
       [dict.scoreLabel, t.score.toLocaleString(state.locale)],
       [dict.gForceLabel, t.gForce.toFixed(1) + ' G'],
-      [dict.lapLabel, String(t.lap)],
+      state.section && state.targetsEnabled ? [dict.postmarks, state.postmarks + '/3'] : [dict.lapLabel, String(t.lap)],
     ];
     metrics.forEach(([label, value], i) => {
       const x = 46 + i * 244;
@@ -119,7 +123,7 @@ export class CockpitHud3D {
     const pause: HudButton = { action: 'toggle_pause', label: t.paused ? dict.resume : dict.pause };
     if (t.paused) {
       this.row([pause, { action: 'restart', label: dict.restart }, { action: 'return_station', label: dict.returnStation },
-        { action: 'toggle_track', label: dict.trackShort[state.trackId === 'arcaneCastle' ? 'nightCity2077' : 'arcaneCastle'] }], 196, state.hoveredAction);
+        { action: 'toggle_track', label: dict.trackShort[nextTrack(state.trackId)] }], 196, state.hoveredAction);
       this.row([
         { action: 'cycle_comfort', label: t.mrMode ? dict.statusMrActive : dict.comfortLabels[state.comfortMode], enabled: !t.mrMode },
         { action: 'cycle_challenge', label: state.challengeModeLabel },

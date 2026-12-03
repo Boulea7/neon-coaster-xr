@@ -9,6 +9,7 @@ import type {
   ChallengeModeId,
   ChallengeModeManager,
   ComfortMode,
+  InteractiveTarget,
   LeaderboardEntry,
   Locale,
   RideTelemetry,
@@ -18,18 +19,25 @@ import type {
   UnlockedTitle,
   WorldInstance,
   WorldTrackPlugin,
+  WorldTheme,
 } from './worldTypes.ts';
 import { getWorldById } from '../worlds/index.ts';
+import { isTrackId, nextTrack } from './worldTypes.ts';
+import { tidepostSection, type TidepostSection } from '../worlds/tidepostRoute.ts';
 
 export interface EngineUiSnapshot {
   readonly trackId: TrackId;
-  readonly theme: 'cyberpunk' | 'arcane';
+  readonly theme: WorldTheme;
   readonly locale: Locale;
   readonly comfortMode: ComfortMode;
   readonly challengeModeId: ChallengeModeId;
   readonly challengeModeLabel: string;
   readonly bestScore: number;
   readonly zone: TrackZone;
+  readonly section: TidepostSection | null;
+  readonly postmarks: number;
+  readonly keyboardStampReady: boolean;
+  readonly lastDelivery: { readonly postmarks: number; readonly seconds: number } | null;
   readonly telemetry: RideTelemetry;
   readonly breachCharge: number;
   readonly muted: boolean;
@@ -87,6 +95,9 @@ export class NeonCoasterEngine {
 
   // Gameplay state
   private score = 0;
+  private postmarks = 0;
+  private deliveryStartScore = 0;
+  private lastDelivery: EngineUiSnapshot['lastDelivery'] = null;
   private combo = 0;
   private maxCombo = 0;
   private comboTimer = 0;
@@ -98,6 +109,9 @@ export class NeonCoasterEngine {
   private toastMessage: string | null = null;
   private toastRemaining = 0;
   private readonly tmpTargetPos = new THREE.Vector3();
+  private readonly stampEye = new THREE.Vector3();
+  private readonly stampView = new THREE.Vector3();
+  private readonly stampDirection = new THREE.Vector3();
 
   // WebXR session state
   private xrSession: XRSession | null = null;
@@ -125,6 +139,7 @@ export class NeonCoasterEngine {
   private lastUiEmit = 0;
   private disposed = false;
   private readonly resizeHandler: () => void;
+  private readonly motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({
@@ -175,7 +190,7 @@ export class NeonCoasterEngine {
     const params = new URLSearchParams(window.location.search);
     this.audio.setMuted(params.get('muted') === '1');
     const paramTrack = params.get('track');
-    if (paramTrack === 'arcaneCastle' || paramTrack === 'nightCity2077') {
+    if (isTrackId(paramTrack)) {
       this.trackId = paramTrack;
     }
     const paramMode = params.get('mode');
@@ -248,6 +263,10 @@ export class NeonCoasterEngine {
       challengeModeLabel,
       bestScore: this.challengeManager?.getBestScore(this.trackId, this.challengeModeId) ?? 0,
       zone: this.tmpFrame.zone,
+      section: this.trackId === 'tidepost' ? tidepostSection(this.physics.u) : null,
+      postmarks: this.postmarks,
+      keyboardStampReady: Boolean(this.keyboardPostmark()),
+      lastDelivery: this.lastDelivery,
       telemetry: this.buildTelemetry(),
       breachCharge: this.breachCharge,
       muted: this.audio.isMuted(),
@@ -433,7 +452,11 @@ export class NeonCoasterEngine {
     this.audio.unlock();
     this.audio.playUiClick();
     this.physics.reset();
+    this.audio.resetRide();
     this.score = 0;
+    this.postmarks = 0;
+    this.deliveryStartScore = 0;
+    this.lastDelivery = null;
     this.combo = 0;
     this.maxCombo = 0;
     this.comboTimer = 0;
@@ -477,13 +500,27 @@ export class NeonCoasterEngine {
   }
 
   fireCenterShot(): void {
-    this.handleAimFire(this.input.getCenterGazeRay());
+    const ray = this.input.getCenterGazeRay();
+    const stamp = this.keyboardPostmark();
+    if (stamp) stamp.getWorldPosition(ray.direction).sub(ray.origin).normalize();
+    this.handleAimFire(ray);
+  }
+
+  private keyboardPostmark(): InteractiveTarget | undefined {
+    if (this.trackId !== 'tidepost' || this.paused || this.xrSessionMode !== 'none') return;
+    this.camera.getWorldPosition(this.stampEye);
+    this.camera.getWorldDirection(this.stampView);
+    for (const stamp of this.activeWorld?.getTargets() ?? []) {
+      if (!stamp.alive || !stamp.inRange) continue;
+      const delta = stamp.getWorldPosition(this.stampDirection).sub(this.stampEye);
+      if (delta.lengthSq() < 30 * 30 && delta.normalize().dot(this.stampView) > .9) return stamp;
+    }
   }
 
   private handleHudAction(action: CockpitHudAction): void {
     switch (action) {
       case 'toggle_track':
-        this.switchTrack(this.trackId === 'nightCity2077' ? 'arcaneCastle' : 'nightCity2077');
+        this.switchTrack(nextTrack(this.trackId));
         break;
       case 'cycle_comfort':
         this.cycleComfortMode();
@@ -543,11 +580,15 @@ export class NeonCoasterEngine {
     this.hud3d.root.position.set(0, 0, 0);
     this.hud3d.root.rotation.set(0, 0, 0);
 
+    this.audio.setTrack(id);
     this.audio.setTheme(plugin.theme);
     this.vignette.setTheme(plugin.theme);
     this.input.setTheme(plugin.theme);
 
     this.score = 0;
+    this.postmarks = 0;
+    this.deliveryStartScore = 0;
+    this.lastDelivery = null;
     this.combo = 0;
     this.maxCombo = 0;
     this.comboTimer = 0;
@@ -625,9 +666,15 @@ export class NeonCoasterEngine {
     this.score += outcome.points * multiplier;
     this.breachCharge = Math.min(1, this.breachCharge + (outcome.breachCharge || 0.14));
 
-    this.audio.playHit(outcome.kind, this.combo, pan);
-
     const dict = getDictionary(this.locale);
+    if (outcome.kind === 'postmark') {
+      this.postmarks += 1;
+      this.audio.playPostmark(this.postmarks);
+      if (this.postmarks === 3) this.score += 600;
+      this.showToast(this.postmarks === 3 ? dict.mailSetComplete : dict.postmarks + ' ' + this.postmarks + '/3', 2);
+    } else {
+      this.audio.playHit(outcome.kind, this.combo, pan);
+    }
     if (outcome.isBoostGate || outcome.boostImpulse > 0) {
       const impulse = outcome.boostImpulse > 0 ? outcome.boostImpulse : 14;
       this.physics.applyBoost(impulse, 3.0);
@@ -677,9 +724,11 @@ export class NeonCoasterEngine {
   }
 
   private spawnCoreBeam(origin: THREE.Vector3, end: THREE.Vector3): void {
+    const mailScanner = this.trackId === 'tidepost';
+    if (mailScanner && this.motionPreference.matches) return;
     const dist = Math.max(0.5, origin.distanceTo(end));
     const mat = new THREE.MeshBasicMaterial({
-      color: this.activePlugin.theme === 'cyberpunk' ? 0x56f3ff : 0xffe082,
+      color: mailScanner ? 0xffd1a0 : this.activePlugin.theme === 'cyberpunk' ? 0x56f3ff : 0xffe082,
       transparent: true,
       opacity: 0.92,
       blending: THREE.AdditiveBlending,
@@ -692,7 +741,7 @@ export class NeonCoasterEngine {
     this.tmpDir.subVectors(end, origin).normalize();
     mesh.quaternion.setFromUnitVectors(this.tmpUp, this.tmpDir);
     this.scene.add(mesh);
-    this.beams.push({ mesh, age: 0, maxAge: 0.16 });
+    this.beams.push({ mesh, age: 0, maxAge: mailScanner ? .09 : .16 });
   }
 
   private updateCoreBeams(dt: number): void {
@@ -732,6 +781,7 @@ export class NeonCoasterEngine {
     const mrMode = this.xrSessionMode === 'immersive-ar';
     return {
       u: this.physics.u,
+      targetsEnabled: this.challengeManager?.getMode(this.challengeModeId).targetsEnabled ?? true,
       speedMps: this.paused ? 0 : this.physics.speedMps,
       speedKmh: this.paused ? 0 : this.physics.speedMps * 3.6,
       gForce: this.physics.gForce,
@@ -786,7 +836,7 @@ export class NeonCoasterEngine {
           const result = this.challengeManager.recordRun({
             trackId: this.trackId,
             modeId: this.challengeModeId,
-            score: this.score,
+            score: this.trackId === 'tidepost' ? this.score - this.deliveryStartScore : this.score,
             maxCombo: Math.max(1, this.maxCombo),
             lapTimeSec: Math.max(1, this.lapElapsed),
           });
@@ -797,8 +847,17 @@ export class NeonCoasterEngine {
             ? `${dict.toastLapComplete} · ${recordTag} · ${titleText}`
             : `${dict.toastLapComplete} · ${titleText}`;
         }
+        if (this.trackId === 'tidepost' && modeDesc?.targetsEnabled !== false) {
+          this.lastDelivery = { postmarks: this.postmarks, seconds: this.lapElapsed };
+          lapBanner = dict.mailDelivered + ' · ' + dict.postmarks + ' ' + this.postmarks + '/3 · ' + this.lapElapsed.toFixed(1) + ' s';
+        }
+        if (this.trackId === 'tidepost') {
+          this.deliveryStartScore = this.score;
+          this.maxCombo = 0;
+        }
+        this.postmarks = 0;
         this.lapElapsed = 0;
-        this.showToast(lapBanner, 2.5);
+        this.showToast(lapBanner, this.trackId === 'tidepost' ? 4 : 2.5);
       }
     }
 
@@ -806,7 +865,8 @@ export class NeonCoasterEngine {
 
     // Dynamic FOV punch on 2D screen only (WebXR uses calibrated HMD stereo projection matrices).
     if (!this.renderer.xr.isPresenting) {
-      const targetFov = 74 + THREE.MathUtils.clamp((telemetry.speedKmh - 50) / 140, 0, 1) * 14
+      const steadyView = this.trackId === 'tidepost' && (this.rideComfortMode === 'comfort_vignette' || this.motionPreference.matches);
+      const targetFov = steadyView ? 74 : 74 + THREE.MathUtils.clamp((telemetry.speedKmh - 50) / 140, 0, 1) * 14
         + (telemetry.boostActive ? 5 : 0)
         - (telemetry.breachActive ? 6 : 0);
       if (Math.abs(this.camera.fov - targetFov) > 0.05) {
@@ -841,6 +901,7 @@ export class NeonCoasterEngine {
       this.paused,
       telemetry.combo,
       this.challengeModeId,
+      this.tmpFrame.zone, telemetry.lateralG, this.tmpFrame.tangent.y, telemetry.u,
     );
 
     const modeLabel = this.challengeManager
@@ -858,6 +919,8 @@ export class NeonCoasterEngine {
       comfortMode: this.rideComfortMode,
       challengeModeLabel: modeLabel,
       zone: this.tmpFrame.zone,
+      section: this.trackId === 'tidepost' ? tidepostSection(telemetry.u) : null,
+      postmarks: this.postmarks,
       telemetry,
       breachCharge: this.breachCharge,
       muted: this.audio.isMuted(),

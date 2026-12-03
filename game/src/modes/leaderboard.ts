@@ -1,3 +1,4 @@
+import { isTrackId } from '../core/worldTypes.ts';
 import type {
   ChallengeModeId,
   ChallengeRunInput,
@@ -39,10 +40,6 @@ const TITLES_KEY = 'neon_coaster_xr_unlocked_titles_v1';
 const ACTIVE_MODE_KEY = 'neon_coaster_xr_active_mode_v1';
 const MAX_ENTRIES_PER_BUCKET = 10;
 const MAX_TOTAL_ENTRIES = 80;
-
-function isTrackId(value: unknown): value is TrackId {
-  return value === 'nightCity2077' || value === 'arcaneCastle';
-}
 
 function sanitizeFiniteNumber(value: unknown, min = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {

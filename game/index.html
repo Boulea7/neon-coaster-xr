@@ -16,9 +16,10 @@
       <div id="overlay-root">
         <div class="ride-hud" id="ride-hud" tabindex="-1" role="region" hidden>
           <div class="telemetry glass">
-            <span><span id="ride-track"></span></span>
+            <span><span id="ride-track"></span><small id="ride-section" hidden></small></span>
             <span><small data-copy="speedLabel">时速</small><strong id="val-speed"></strong></span>
             <span><small data-copy="scoreLabel">得分</small><strong id="val-score"></strong></span>
+            <span id="postmark-hud" hidden><small data-copy="postmarks">邮戳</small><strong><span id="postmark-count"></span><kbd id="stamp-key" data-copy="stampKey" hidden>空格</kbd></strong></span>
           </div>
           <div class="ride-controls glass">
             <button id="btn-pause" class="icon-label"><img class="icon" src="/lucide/pause.svg" alt="" /><span data-copy="pause">暂停</span></button>
@@ -58,8 +59,20 @@
                     <span class="route-length" id="length-castle">1.07 km</span>
                   </span>
                 </label>
+                <label class="route-choice">
+                  <input type="radio" name="track" id="track-tidepost" value="tidepost" aria-labelledby="name-tidepost" aria-describedby="length-tidepost" />
+                  <span class="route-option">
+                    <span class="route-image">
+                      <img class="route-art" id="art-tidepost" src="/routes/tidepost.webp" alt="" width="1280" height="720" decoding="async" />
+                      <span class="route-check"><img class="icon" src="/lucide/check.svg" alt="" /></span>
+                    </span>
+                    <span class="route-name" data-track-name="tidepost" id="name-tidepost">潮汐邮路</span>
+                    <span class="route-length" id="length-tidepost">0.60 km</span>
+                  </span>
+                </label>
               </div>
             </fieldset>
+            <p class="hint" id="mail-hint" hidden></p>
             <div class="field" id="display-row" hidden>
               <label for="display" data-copy="display">显示方式</label>
               <select id="display">

@@ -49,6 +49,7 @@ function bootstrap(): void {
   const routeArt: Record<TrackId, string> = {
     nightCity2077: element<HTMLImageElement>('art-city').src,
     arcaneCastle: element<HTMLImageElement>('art-castle').src,
+    tidepost: element<HTMLImageElement>('art-tidepost').src,
   };
   const title = element('sheet-title');
   const station = element('station-controls');
@@ -74,6 +75,11 @@ function bootstrap(): void {
   const summary = element('pause-summary');
   const hud = element('ride-hud');
   const rideTrack = element('ride-track');
+  const rideSection = element('ride-section');
+  const mailHint = element('mail-hint');
+  const postmarkHud = element('postmark-hud');
+  const postmarkCount = element('postmark-count');
+  const stampKey = element('stamp-key');
   const speed = element('val-speed');
   const score = element('val-score');
   const crosshair = element('crosshair');
@@ -104,6 +110,7 @@ function bootstrap(): void {
   const mrChallenge = [...challenge.options].find((option) => option.value === 'mr_cockpit')!;
   const host = window.NeonCoasterHost;
   const canOpenBrowser = typeof host?.openPicoBrowser === 'function';
+  const keyboardHint = window.matchMedia('(any-pointer: fine)');
   let preferredDisplay = params.get('display') ?? (params.get('mode') === 'mr_passthrough' ? 'immersive-ar' : 'screen');
   let showingSettings = false;
   let pendingLaunch = false;
@@ -147,6 +154,9 @@ function bootstrap(): void {
     station.hidden = view !== 'station';
     paused.hidden = view !== 'paused';
     settings.hidden = view !== 'settings';
+    mailHint.hidden = !snap.section;
+    writeText(mailHint, snap.challengeModeId === 'scenic' ? dict.mailPostcard
+      : !host && keyboardHint.matches && preferredDisplay === 'screen' ? dict.mailKeyboardHint : dict.mailHint);
     back.hidden = !showingSettings;
     settingsButton.hidden = showingSettings;
     writeText(title, showingSettings ? dict.settings : snap.atStation ? dict.appTitle : dict.paused);
@@ -176,10 +186,20 @@ function bootstrap(): void {
     status.hidden = !note;
     writeText(status, note ? dict[note] : '');
     if (view === 'paused') {
-      writeText(summary, [dict.trackNames[snap.trackId], dict.scoreLabel + ' ' + snap.telemetry.score, dict.lapLabel + ' ' + snap.telemetry.lap].join(' · '));
+      const details = [dict.trackNames[snap.trackId], dict.scoreLabel + ' ' + snap.telemetry.score, dict.lapLabel + ' ' + snap.telemetry.lap];
+      if (snap.section && snap.challengeModeId !== 'scenic') {
+        details.push(dict.postmarks + ' ' + snap.postmarks + '/3');
+        if (snap.lastDelivery) details.push(dict.mailDelivered + ' ' + snap.lastDelivery.postmarks + '/3 · ' + snap.lastDelivery.seconds.toFixed(1) + ' s');
+      }
+      writeText(summary, details.join(' · '));
     }
     if (view === 'ride') {
       writeText(rideTrack, dict.trackShort[snap.trackId]);
+      rideSection.hidden = !snap.section;
+      if (snap.section) writeText(rideSection, dict.tidepostSections[snap.section]);
+      postmarkHud.hidden = !snap.section || snap.challengeModeId === 'scenic';
+      if (!postmarkHud.hidden) writeText(postmarkCount, snap.postmarks + '/3');
+      stampKey.hidden = !snap.keyboardStampReady || !keyboardHint.matches || Boolean(host);
       writeText(speed, Math.round(snap.telemetry.speedKmh) + ' km/h');
       writeText(score, snap.telemetry.score.toLocaleString(snap.locale));
       const charged = snap.breachCharge >= 0.5;
@@ -291,6 +311,7 @@ function bootstrap(): void {
     if (key === 'b') engine.triggerBreachSlowMo();
     if (key === '1') engine.switchTrack('nightCity2077');
     if (key === '2') engine.switchTrack('arcaneCastle');
+    if (key === '3') engine.switchTrack('tidepost');
     if (key === 'm') engine.cycleComfortMode();
     if (key === 'c') engine.cycleChallengeMode();
     if (key === 'r') engine.restartRide();

@@ -203,7 +203,7 @@ export class XrInputController {
   }
 
   setTheme(theme: WorldTheme): void {
-    const hex = theme === 'cyberpunk' ? 0x56f3ff : 0xffd875;
+    const hex = theme === 'cyberpunk' ? 0x56f3ff : theme === 'maritime' ? 0xc2e8dc : 0xffd875;
     this.reticleRingMat.color.setHex(hex);
     for (const line of this.controllerLines) {
       (line.material as THREE.LineBasicMaterial).color.setHex(hex);
@@ -270,7 +270,7 @@ export class XrInputController {
     let bestScore = Infinity;
 
     for (const target of targets) {
-      if (!target.alive) continue;
+      if (!target.alive || target.inRange === false) continue;
       target.getWorldPosition(this.tmpTargetPos);
       this.tmpToTarget.subVectors(this.tmpTargetPos, ray.origin);
       const along = this.tmpToTarget.dot(ray.direction);

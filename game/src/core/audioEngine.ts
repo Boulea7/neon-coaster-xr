@@ -1,7 +1,11 @@
+import { RideSoundscape } from '../audio/rideSoundscape.ts';
+import { createTidepostAudio } from '../audio/tidepostAudio.ts';
 import type {
   ChallengeModeId,
   MusicComposerHandle,
   TargetKind,
+  TrackId,
+  TrackZone,
   WorldTheme,
 } from './worldTypes.ts';
 
@@ -15,16 +19,13 @@ const CYBER_BASS_NOTES = [73.42, 73.42, 87.31, 98.0, 110.0, 98.0, 87.31, 65.41];
 // D Lydian magical celesta/harp arpeggio sequence (Hz)
 const ARCANE_HARP_NOTES = [293.66, 369.99, 440.0, 554.37, 587.33, 659.25, 554.37, 440.0];
 
-/**
- * 100% procedural WebAudio synthesizer generating velocity-reactive wind rush,
- * rhythmic chain-lift clack, adaptive 2077 synthwave vs. arcane celesta score,
- * and stereo-panned weapon/spell/boost SFX with zero external audio asset fetches.
- */
+/** Routes ride mechanics, the track's score and interaction cues through one muteable output. */
 export class ProceduralAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private windFilter: BiquadFilterNode | null = null;
-  private windGain: GainNode | null = null;
+  private ride: RideSoundscape | null = null;
+  private tidepost: ReturnType<typeof createTidepostAudio> | null = null;
+  private trackId: TrackId = 'nightCity2077';
   private musicGain: GainNode | null = null;
   private composerFactory: MusicComposerFactory | null = null;
   private composer: MusicComposerHandle | null = null;
@@ -32,12 +33,11 @@ export class ProceduralAudioEngine {
   private muted = false;
   private theme: WorldTheme = 'cyberpunk';
   private stepAccum = 0;
-  private clackAccum = 0;
   private musicStep = 0;
 
   setMusicComposerFactory(factory: MusicComposerFactory): void {
     this.composerFactory = factory;
-    if (this.ctx && this.musicGain) {
+    if (this.ctx && this.musicGain && !this.tidepost) {
       this.composer?.dispose();
       this.composer = factory(this.ctx, this.musicGain);
       this.composer.setTheme(this.theme);
@@ -59,6 +59,40 @@ export class ProceduralAudioEngine {
     this.theme = theme;
     this.musicStep = 0;
     this.composer?.setTheme(theme);
+  }
+
+  setTrack(trackId: TrackId): void {
+    if (this.trackId === trackId) return;
+    this.trackId = trackId;
+    this.ride?.setPaused(true);
+    this.selectScore();
+  }
+
+  resetRide(): void {
+    this.ride?.setPaused(true);
+    this.tidepost?.reset();
+    this.stepAccum = 0;
+    this.musicStep = 0;
+  }
+
+  playPostmark(count: number): void {
+    if (!this.muted && this.ctx?.state === 'running') this.tidepost?.stamp(count);
+  }
+
+  private selectScore(): void {
+    this.composer?.dispose();
+    this.tidepost?.dispose();
+    this.composer = null;
+    this.tidepost = null;
+    if (!this.ctx || !this.musicGain) return;
+    this.stepAccum = 0;
+    this.musicStep = 0;
+    if (this.trackId === 'tidepost') {
+      this.tidepost = createTidepostAudio(this.ctx, this.musicGain);
+    } else if (this.composerFactory) {
+      this.composer = this.composerFactory(this.ctx, this.musicGain);
+      this.composer.setTheme(this.theme);
+    }
   }
 
   /** Must be triggered from a user interaction gesture (click, touch, trigger, XR start). */
@@ -89,45 +123,8 @@ export class ProceduralAudioEngine {
     musicBus.connect(master);
     this.musicGain = musicBus;
 
-    if (this.composerFactory) {
-      this.composer = this.composerFactory(ctx, musicBus);
-      this.composer.setTheme(this.theme);
-    }
-
-    // Synthesize looping pink-ish wind noise buffer once.
-    const bufferSize = ctx.sampleRate * 2;
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    let b0 = 0;
-    let b1 = 0;
-    let b2 = 0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.997 * b0 + white * 0.029;
-      b1 = 0.985 * b1 + white * 0.032;
-      b2 = 0.95 * b2 + white * 0.048;
-      data[i] = (b0 + b1 + b2 + white * 0.08) * 1.4;
-    }
-
-    const noiseSrc = ctx.createBufferSource();
-    noiseSrc.buffer = noiseBuffer;
-    noiseSrc.loop = true;
-
-    const windFilter = ctx.createBiquadFilter();
-    windFilter.type = 'bandpass';
-    windFilter.frequency.value = 320;
-    windFilter.Q.value = 0.9;
-
-    const windGain = ctx.createGain();
-    windGain.gain.value = 0.0;
-
-    noiseSrc.connect(windFilter);
-    windFilter.connect(windGain);
-    windGain.connect(master);
-    noiseSrc.start();
-
-    this.windFilter = windFilter;
-    this.windGain = windGain;
+    this.ride = new RideSoundscape(ctx, master);
+    this.selectScore();
   }
 
   update(
@@ -139,59 +136,27 @@ export class ProceduralAudioEngine {
     paused: boolean,
     combo = 0,
     modeId: ChallengeModeId = 'arcade',
+    zone: TrackZone = inLift ? 'lift' : 'scenic',
+    lateralG = 0,
+    grade = 0,
+    u = 0,
   ): void {
-    if (!this.ctx || !this.windFilter || !this.windGain || !this.musicGain) return;
-    if (this.ctx.state !== 'running') return;
-
-    const now = this.ctx.currentTime;
-    if (paused || this.muted) {
-      this.windGain.gain.setTargetAtTime(0, now, 0.08);
-      this.composer?.update(dt, {
-        speedKmh,
-        inLift,
-        boostActive,
-        breachActive,
-        combo,
-        paused: true,
-        modeId,
-      });
+    if (!this.ctx || this.ctx.state !== 'running' || !this.musicGain) return;
+    const silent = paused || this.muted;
+    this.ride?.update(speedKmh, zone, lateralG, grade, boostActive, breachActive, silent);
+    if (this.tidepost) {
+      this.tidepost.update(dt, u, speedKmh, silent);
       return;
     }
-
-    // Wind rush reacts smoothly to coaster velocity + overdrive boost.
-    const speedNorm = Math.min(1.3, Math.max(0, (speedKmh - 25) / 160));
-    const targetWindGain = 0.02 + speedNorm * 0.16 + (boostActive ? 0.07 : 0);
-    const targetWindFreq =
-      (260 + speedNorm * 1150 + (boostActive ? 450 : 0)) * (breachActive ? 0.45 : 1.0);
-    this.windGain.gain.setTargetAtTime(targetWindGain, now, 0.08);
-    this.windFilter.frequency.setTargetAtTime(targetWindFreq, now, 0.08);
-
-    // Chain-lift mechanical ratchet clacks proportional to climbing speed.
-    if (inLift) {
-      const clackRate = Math.max(2.2, speedKmh / 14);
-      this.clackAccum += dt * clackRate;
-      if (this.clackAccum >= 1) {
-        this.clackAccum -= 1;
-        this.playChainClack();
-      }
-    } else {
-      this.clackAccum = 0;
-    }
-
-    // Delegate adaptive soundtrack to external composer when attached, else use built-in pulse.
     if (this.composer) {
       this.composer.update(dt, {
-        speedKmh,
-        inLift,
-        boostActive,
-        breachActive,
-        combo,
-        paused: false,
-        modeId,
+        speedKmh, inLift, boostActive, breachActive, combo, paused: silent, modeId,
       });
       return;
     }
+    if (silent) return;
 
+    const speedNorm = Math.min(1.3, Math.max(0, (speedKmh - 25) / 160));
     const baseBpm = this.theme === 'cyberpunk' ? 124 : 96;
     const speedBpmBoost = Math.min(26, speedNorm * 22);
     const effectiveBpm = (baseBpm + speedBpmBoost) * (breachActive ? 0.55 : 1.0);
@@ -202,22 +167,6 @@ export class ProceduralAudioEngine {
       this.stepAccum -= stepInterval;
       this.triggerMusicStep(breachActive);
     }
-  }
-
-  private playChainClack(): void {
-    if (!this.ctx || !this.masterGain) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(190, now);
-    osc.frequency.exponentialRampToValueAtTime(68, now + 0.055);
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + 0.065);
   }
 
   private triggerMusicStep(breachActive: boolean): void {
@@ -293,6 +242,10 @@ export class ProceduralAudioEngine {
 
   playShot(theme: WorldTheme, pan = 0): void {
     if (!this.ctx || !this.masterGain || this.muted || this.ctx.state !== 'running') return;
+    if (this.tidepost) {
+      this.tidepost.press(pan);
+      return;
+    }
     const now = this.ctx.currentTime;
     const panner = this.createPanner(pan);
 
@@ -416,8 +369,14 @@ export class ProceduralAudioEngine {
   }
 
   dispose(): void {
+    this.ride?.dispose();
+    this.ride = null;
+    this.tidepost?.dispose();
+    this.tidepost = null;
     this.composer?.dispose();
     this.composer = null;
+    this.musicGain = null;
+    this.masterGain = null;
     if (this.ctx) {
       void this.ctx.close();
       this.ctx = null;
