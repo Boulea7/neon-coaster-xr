@@ -3,24 +3,20 @@ package dev.neoncoaster.xr
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.ConsoleMessage
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Button
 import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
@@ -28,16 +24,34 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 /**
- * Standalone PICO Space Pro launcher & high-FPS embedded WebGL/WebXR player.
+ * Standalone PICO Space Pro launcher & full-bleed high-FPS embedded WebGL/WebXR player.
  *
  * Serves the bundled Three.js WebXR coaster game 100% offline via [LocalGameHttpServer]
- * on `http://127.0.0.1:<port>/` and provides 1-tap entry into PICO OS 6's native OpenXR
- * WebXR runtime (`com.picoxr.browser`) for both Full Stereo VR and MR Passthrough Cockpit.
+ * on `http://127.0.0.1:<port>/` with zero overlapping native chrome. The web HUD's
+ * VR/MR launch buttons call [HostJsBridge.openPicoBrowser] to jump cleanly into PICO OS 6's
+ * OpenXR WebXR runtime (`com.picoxr.browser`) on the active track, comfort mode, and language.
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
-    private lateinit var topBar: LinearLayout
-    private lateinit var restoreBarButton: Button
+
+    private inner class HostJsBridge(private val baseUrl: String) {
+        @JavascriptInterface
+        fun isAndroidHost(): Boolean = true
+
+        @JavascriptInterface
+        fun openPicoBrowser(track: String?, mode: String?, lang: String?) {
+            val safeTrack = if (track == "arcaneCastle") "arcaneCastle" else "nightCity2077"
+            val safeMode = when (mode) {
+                "full_vr", "comfort_vignette", "mr_passthrough" -> mode
+                else -> "comfort_vignette"
+            }
+            val safeLang = if (lang == "en-US") "en-US" else "zh-CN"
+            val targetUrl = "$baseUrl/?track=$safeTrack&mode=$safeMode&lang=$safeLang"
+            runOnUiThread {
+                launchInPicoWebXrBrowser(targetUrl)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -88,10 +102,19 @@ class MainActivity : AppCompatActivity() {
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            webViewClient = WebViewClient()
+            addJavascriptInterface(HostJsBridge(baseUrl), "NeonCoasterHost")
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                ): Boolean {
+                    // Keep the embedded WebView strictly confined to our local loopback game origin.
+                    val host = request?.url?.host.orEmpty()
+                    return host != "127.0.0.1" && host != "localhost"
+                }
+            }
             webChromeClient = object : WebChromeClient() {
                 override fun onPermissionRequest(request: PermissionRequest) {
-                    // Grant WebXR / media permissions requested strictly by our local loopback origin.
                     val origin = request.origin?.toString().orEmpty()
                     if (origin.startsWith("http://127.0.0.1:") || origin.startsWith("http://localhost:")) {
                         request.grant(request.resources)
@@ -111,102 +134,7 @@ class MainActivity : AppCompatActivity() {
         }
         root.addView(webView)
 
-        topBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(8), dp(14), dp(8))
-            background = GradientDrawable().apply {
-                setColor(Color.argb(214, 7, 14, 30))
-                setStroke(dp(1), Color.argb(120, 77, 242, 255))
-                cornerRadius = dp(18).toFloat()
-            }
-            layoutParams = FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP or Gravity.CENTER_HORIZONTAL,
-            ).apply {
-                topMargin = dp(12)
-            }
-        }
-
-        val titleText = TextView(this).apply {
-            text = getString(R.string.toolbar_title)
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            setPadding(dp(6), 0, dp(12), 0)
-        }
-        topBar.addView(titleText)
-
-        topBar.addView(
-            createActionButton(
-                label = getString(R.string.btn_launch_pico_vr),
-                bgColor = Color.parseColor("#0EA5E9"),
-            ) {
-                launchInPicoWebXrBrowser("$baseUrl/?track=nightCity2077&mode=comfort_vignette")
-            },
-        )
-
-        topBar.addView(
-            createActionButton(
-                label = getString(R.string.btn_launch_pico_mr),
-                bgColor = Color.parseColor("#10B981"),
-            ) {
-                launchInPicoWebXrBrowser("$baseUrl/?track=arcaneCastle&mode=mr_passthrough")
-            },
-        )
-
-        topBar.addView(
-            createActionButton(
-                label = getString(R.string.btn_fullscreen),
-                bgColor = Color.argb(200, 30, 41, 68),
-            ) {
-                fadeOutView(topBar)
-                fadeInView(restoreBarButton)
-            },
-        )
-
-        root.addView(topBar)
-
-        restoreBarButton = createActionButton(
-            label = getString(R.string.btn_show_bar),
-            bgColor = Color.argb(190, 12, 24, 48),
-        ) {
-            fadeOutView(restoreBarButton)
-            fadeInView(topBar)
-        }.apply {
-            visibility = View.GONE
-            alpha = 0f
-            layoutParams = FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP or Gravity.CENTER_HORIZONTAL,
-            ).apply {
-                topMargin = dp(10)
-            }
-        }
-        root.addView(restoreBarButton)
-
         return root
-    }
-
-    private fun fadeInView(view: View) {
-        view.animate().cancel()
-        view.alpha = 0f
-        view.visibility = View.VISIBLE
-        view.animate()
-            .alpha(1f)
-            .setDuration(180L)
-            .withEndAction(null)
-            .start()
-    }
-
-    private fun fadeOutView(view: View) {
-        view.animate().cancel()
-        view.animate()
-            .alpha(0f)
-            .setDuration(180L)
-            .withEndAction { view.visibility = View.GONE }
-            .start()
     }
 
     private fun handleLaunchIntent(intent: Intent?, baseUrl: String) {
@@ -254,45 +182,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun createActionButton(label: String, bgColor: Int, onClick: () -> Unit): Button {
-        return Button(this).apply {
-            text = label
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            setPadding(dp(18), dp(10), dp(18), dp(10))
-            minHeight = dp(60)
-            minimumHeight = dp(60)
-            background = GradientDrawable().apply {
-                setColor(bgColor)
-                cornerRadius = dp(999).toFloat()
-            }
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply {
-                marginStart = dp(10)
-            }
-            setOnClickListener { onClick() }
-        }
-    }
-
-    private fun dp(value: Int): Int {
-        return TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            value.toFloat(),
-            resources.displayMetrics,
-        ).toInt()
-    }
-
     override fun onResume() {
         super.onResume()
         webView.onResume()
     }
 
     override fun onPause() {
-        webView.onPause()
         super.onPause()
+        webView.onPause()
     }
 
     override fun onDestroy() {

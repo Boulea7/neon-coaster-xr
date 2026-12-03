@@ -5,8 +5,14 @@ import { NeonCoasterEngine, type EngineUiSnapshot } from './gameEngine.ts';
 import { getDictionary } from './i18n.ts';
 import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes.ts';
 
+interface NeonCoasterAndroidHost {
+  isAndroidHost?: () => boolean;
+  openPicoBrowser?: (track: TrackId, mode: ComfortMode, lang: Locale) => void;
+}
+
 declare global {
   interface Window {
+    NeonCoasterHost?: NeonCoasterAndroidHost;
     __NEON_COASTER__?: {
       getSnapshot: () => EngineUiSnapshot;
       switchTrack: (id: TrackId) => void;
@@ -153,12 +159,27 @@ function bootstrap(): void {
   el.btnRestart.addEventListener('click', () => engine.restartRide());
   el.btnAudio.addEventListener('click', () => engine.toggleMute());
 
+  const hasAndroidHost = (): boolean =>
+    typeof window.NeonCoasterHost?.openPicoBrowser === 'function';
+
   el.btnEnterVr.addEventListener('click', () => {
     const snap = engine.getUiSnapshot();
     if (snap.xrSessionMode !== 'none') {
       void engine.exitXrSession();
-    } else {
-      void engine.startXrSession('immersive-vr');
+      return;
+    }
+    if (snap.vrSupported) {
+      void engine.startXrSession('immersive-vr').then((ok) => {
+        if (!ok && hasAndroidHost()) {
+          const targetMode: ComfortMode =
+            snap.comfortMode === 'mr_passthrough' ? 'comfort_vignette' : snap.comfortMode;
+          window.NeonCoasterHost?.openPicoBrowser?.(snap.trackId, targetMode, snap.locale);
+        }
+      });
+    } else if (hasAndroidHost()) {
+      const targetMode: ComfortMode =
+        snap.comfortMode === 'mr_passthrough' ? 'comfort_vignette' : snap.comfortMode;
+      window.NeonCoasterHost?.openPicoBrowser?.(snap.trackId, targetMode, snap.locale);
     }
   });
 
@@ -166,8 +187,16 @@ function bootstrap(): void {
     const snap = engine.getUiSnapshot();
     if (snap.xrSessionMode !== 'none') {
       void engine.exitXrSession();
-    } else {
-      void engine.startXrSession('immersive-ar');
+      return;
+    }
+    if (snap.arSupported) {
+      void engine.startXrSession('immersive-ar').then((ok) => {
+        if (!ok && hasAndroidHost()) {
+          window.NeonCoasterHost?.openPicoBrowser?.(snap.trackId, 'mr_passthrough', snap.locale);
+        }
+      });
+    } else if (hasAndroidHost()) {
+      window.NeonCoasterHost?.openPicoBrowser?.(snap.trackId, 'mr_passthrough', snap.locale);
     }
   });
 
@@ -258,12 +287,13 @@ function bootstrap(): void {
     el.hint.textContent =
       snap.vrSupported || snap.arSupported ? dict.controlsHintXr : dict.controlsHintDesktop;
 
+    const androidHostAvailable = hasAndroidHost();
     el.btnEnterVr.textContent = inXr ? dict.exitXr : dict.enterVr;
-    el.btnEnterVr.disabled = !inXr && !snap.vrSupported;
+    el.btnEnterVr.disabled = !inXr && !snap.vrSupported && !androidHostAvailable;
     el.btnEnterMr.textContent = inXr ? dict.exitXr : dict.enterMr;
-    el.btnEnterMr.disabled = !inXr && !snap.arSupported;
+    el.btnEnterMr.disabled = !inXr && !snap.arSupported && !androidHostAvailable;
 
-    if (!snap.vrSupported && !snap.arSupported) {
+    if (!snap.vrSupported && !snap.arSupported && !androidHostAvailable) {
       el.btnEnterVr.title = dict.xrUnsupported;
       el.btnEnterMr.title = dict.xrUnsupported;
     }

@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Neon Coaster XR</string>
-    <string name="toolbar_title">NEON COASTER 2077 × ARCANE</string>
-    <string name="btn_launch_pico_vr">Launch PICO Stereo VR</string>
-    <string name="btn_launch_pico_mr">PICO MR Passthrough</string>
-    <string name="btn_fullscreen">Full View</string>
-    <string name="btn_show_bar">XR Bar</string>
     <string name="toast_offline_ready">Offline WebXR Server Ready</string>
     <string name="toast_browser_fallback">Opened in system WebXR browser</string>
     <string name="toast_no_browser">No external WebXR browser found; playing in embedded view</string>
