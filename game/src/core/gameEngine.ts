@@ -344,12 +344,18 @@ export class NeonCoasterEngine {
     this.emitUiSnapshot(true);
   }
 
+  private get xrInputObscured(): boolean {
+    const state = this.xrSession?.visibilityState;
+    return state === 'hidden' || state === 'visible-blurred';
+  }
+
   async startXrSession(mode: 'immersive-vr' | 'immersive-ar'): Promise<boolean> {
-    this.audio.unlock();
     const xr = navigator.xr;
     if (!xr) return false;
 
     if (this.xrSession) return this.xrSessionMode === mode;
+    this.audio.setInterrupted(false);
+    this.audio.unlock();
 
     let session: XRSession | undefined;
     try {
@@ -358,20 +364,30 @@ export class NeonCoasterEngine {
       });
       const acquired = session;
       this.xrSession = acquired;
+      let interruptedDuringBoarding = false;
+      const checkVisibility = () => {
+        if (this.xrSession !== acquired || !this.xrInputObscured) return;
+        interruptedDuringBoarding = true;
+        this.pauseForSystem();
+      };
+      acquired.addEventListener('visibilitychange', checkVisibility);
       acquired.addEventListener('end', () => {
+        acquired.removeEventListener('visibilitychange', checkVisibility);
         if (this.xrSession !== acquired) return;
         this.xrSession = null;
         this.xrSessionMode = 'none';
         this.paused = true;
+        this.audio.setInterrupted(true);
         this.applyEnvironmentState();
         this.emitUiSnapshot(true);
       }, { once: true });
 
+      checkVisibility();
       await this.renderer.xr.setSession(acquired);
       if (this.xrSession !== acquired) return false;
       this.xrSessionMode = mode;
       this.atStation = false;
-      this.paused = false;
+      this.paused = interruptedDuringBoarding;
       this.applyEnvironmentState();
       this.emitUiSnapshot(true);
       return true;
@@ -427,7 +443,19 @@ export class NeonCoasterEngine {
     this.setLocale(this.locale === 'zh-CN' ? 'en-US' : 'zh-CN');
   }
 
+  pauseForSystem(): void {
+    this.audio.setInterrupted(true);
+    if (this.paused) return;
+    this.paused = true;
+    this.emitUiSnapshot(true);
+  }
+
   setPaused(paused: boolean): void {
+    if (!paused && this.xrInputObscured) return;
+    if (!paused) {
+      this.audio.setInterrupted(false);
+      if (this.paused) this.lastTimestamp = performance.now();
+    }
     this.audio.unlock();
     this.audio.playUiClick();
     this.paused = paused;
@@ -449,6 +477,8 @@ export class NeonCoasterEngine {
   }
 
   private resetRide(atStation: boolean): void {
+    if (!atStation && this.xrInputObscured) return;
+    if (!this.xrInputObscured) this.audio.setInterrupted(false);
     this.audio.unlock();
     this.audio.playUiClick();
     this.physics.reset();
@@ -483,6 +513,7 @@ export class NeonCoasterEngine {
   }
 
   triggerBreachSlowMo(): boolean {
+    if (this.xrInputObscured) return false;
     this.audio.unlock();
     if (this.paused || this.breachRemaining > 0 || this.breachCharge < 0.5) {
       return false;
@@ -518,6 +549,7 @@ export class NeonCoasterEngine {
   }
 
   private handleHudAction(action: CockpitHudAction): void {
+    if (this.xrInputObscured) return;
     switch (action) {
       case 'toggle_track':
         this.switchTrack(nextTrack(this.trackId));
@@ -618,6 +650,7 @@ export class NeonCoasterEngine {
   }
 
   private handleAimFire(ray: AimRay): void {
+    if (this.xrInputObscured) return;
     this.audio.unlock();
     if (!this.activeWorld) return;
 
@@ -945,6 +978,9 @@ export class NeonCoasterEngine {
 
   dispose(): void {
     this.disposed = true;
+    const session = this.xrSession;
+    this.xrSession = null;
+    void session?.end().catch(() => {});
     this.renderer.setAnimationLoop(null);
     window.removeEventListener('resize', this.resizeHandler);
     this.input.dispose();

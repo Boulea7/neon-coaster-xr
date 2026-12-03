@@ -319,8 +319,9 @@ function bootstrap(): void {
   });
   document.addEventListener('visibilitychange', () => {
     const snap = engine.getUiSnapshot();
+    // An immersive session has its own visibility even when the browser mirror is hidden.
     if (document.hidden && !pendingLaunch && !snap.telemetry.paused && snap.xrSessionMode === 'none') {
-      engine.setPaused(true);
+      engine.pauseForSystem();
     }
   });
   window.__NEON_COASTER__ = {

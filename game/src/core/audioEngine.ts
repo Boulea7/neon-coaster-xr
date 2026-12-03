@@ -31,6 +31,7 @@ export class ProceduralAudioEngine {
   private composer: MusicComposerHandle | null = null;
 
   private muted = false;
+  private interrupted = false;
   private theme: WorldTheme = 'cyberpunk';
   private stepAccum = 0;
   private musicStep = 0;
@@ -50,9 +51,24 @@ export class ProceduralAudioEngine {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.65, this.ctx.currentTime, 0.04);
-    }
+    this.applyOutputLevel();
+  }
+
+  /** System overlays may stop the render loop while the Web Audio clock keeps running. */
+  setInterrupted(interrupted: boolean): void {
+    if (this.interrupted === interrupted) return;
+    this.interrupted = interrupted;
+    this.applyOutputLevel();
+    if (interrupted) this.update(0, 0, false, false, false, true);
+  }
+
+  private applyOutputLevel(): void {
+    if (!this.masterGain || !this.ctx) return;
+    const gain = this.masterGain.gain;
+    const now = this.ctx.currentTime;
+    gain.cancelScheduledValues(now);
+    if (this.interrupted) gain.setValueAtTime(0, now);
+    else gain.setTargetAtTime(this.muted ? 0 : 0.65, now, 0.04);
   }
 
   setTheme(theme: WorldTheme): void {
@@ -97,7 +113,7 @@ export class ProceduralAudioEngine {
 
   /** Must be triggered from a user interaction gesture (click, touch, trigger, XR start). */
   unlock(): void {
-    if (typeof window === 'undefined') return;
+    if (this.interrupted || typeof window === 'undefined') return;
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -114,7 +130,7 @@ export class ProceduralAudioEngine {
 
   private setupContinuousNodes(ctx: AudioContext): void {
     const master = ctx.createGain();
-    master.gain.value = this.muted ? 0 : 0.65;
+    master.gain.value = this.muted || this.interrupted ? 0 : 0.65;
     master.connect(ctx.destination);
     this.masterGain = master;
 
@@ -142,7 +158,7 @@ export class ProceduralAudioEngine {
     u = 0,
   ): void {
     if (!this.ctx || this.ctx.state !== 'running' || !this.musicGain) return;
-    const silent = paused || this.muted;
+    const silent = paused || this.muted || this.interrupted;
     this.ride?.update(speedKmh, zone, lateralG, grade, boostActive, breachActive, silent);
     if (this.tidepost) {
       this.tidepost.update(dt, u, speedKmh, silent);

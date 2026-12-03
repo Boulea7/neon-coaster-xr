@@ -39,7 +39,7 @@
 | **`0:15 – 0:45`** | **World 1 Full VR Thrills** | Weave through banked megastructure canyons -> blast through cyber boost gates -> spin through the glowing 360° corkscrew tunnel with live cockpit km/h + G-force HUD and synthwave WebAudio swells. |
 | **`0:45 – 1:25`** | **Instant Switch -> 魔导城堡星夜快线** | Switch tracks in-cockpit -> soar over the moonlit gothic viaduct into the floating golden-candle hall -> cast Solaris / Aether Bolt energy beams at shadow wraiths -> dive through the glowing dragon crystal cavern. |
 | **`1:25 – 1:55`** | **MR Passthrough Cockpit (`immersive-ar`)** | Toggle **MR 透视座舱** live: sky dome & distant backdrop fade away cleanly, leaving the coaster car, track, candles, and targets flying directly through the user's real physical room — with an optional comfort vignette available in VR. Rider comfort is individual. |
-| **`1:55 – 2:35`** | **Architecture, rendering budget & launch** | Show how `WorldTrackPlugin` and `splinePhysics.ts` power the three routes. The current build passes 39 Web tests and three Android tests. The offline APK passes the 16 KB alignment check. |
+| **`1:55 – 2:35`** | **Architecture, rendering budget & launch** | Show how `WorldTrackPlugin` and `splinePhysics.ts` power the three routes. Show the automated checks for ride physics, saved scores and headset system-menu interruptions. The offline APK passes the 16 KB alignment check. |
 
 ---
 
