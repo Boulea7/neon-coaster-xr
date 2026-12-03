@@ -45,8 +45,8 @@ const FOG_DENSITY = 0.0021;
  */
 const ARCANE_CASTLE_WAYPOINTS: ReadonlyArray<TrackWaypoint> = [
   // 0-1: Moonlit stone station launch (heading -Z)
-  { pos: [0, 22, 28], zone: 'station' },
-  { pos: [0, 22, -16], zone: 'station' },
+  { pos: [0, 22, 28], zone: 'station', bankOverride: 0 },
+  { pos: [0, 22, -16], zone: 'station', bankOverride: 0 },
   // 2-5: Soaring Gothic Castle Viaduct Archways (22m -> 92m enchanted climb)
   { pos: [4, 34, -58], zone: 'lift' },
   { pos: [18, 56, -104], zone: 'lift' },

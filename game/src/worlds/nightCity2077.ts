@@ -42,8 +42,8 @@ const FOG_DENSITY = 0.0024;
  */
 const NIGHT_CITY_WAYPOINTS: ReadonlyArray<TrackWaypoint> = [
   // 0-1: Hovering Sky-Station (heading -Z)
-  { pos: [0, 18, 28], zone: 'station' },
-  { pos: [0, 18, -14], zone: 'station' },
+  { pos: [0, 18, 28], zone: 'station', bankOverride: 0 },
+  { pos: [0, 18, -14], zone: 'station', bankOverride: 0 },
   // 2-5: Steep Cyber-Spire Chain Lift (18m -> 158m)
   { pos: [2, 34, -56], zone: 'lift' },
   { pos: [12, 78, -96], zone: 'lift' },

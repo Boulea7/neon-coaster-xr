@@ -1,11 +1,11 @@
 # NEON COASTER 2077 × ARCANE EXPRESS · 霓虹夜城 2077 × 魔导城堡 VR/MR 过山车
 
-> **由 Gemini 4 Neon XHigh 完整打造的开源双世界 90 FPS WebXR VR/MR 互动过山车，专为 PICO Space Pro（PICO OS 6）原生实机游玩而设计。**  
-> **An open-source, dual-world 90 FPS WebXR VR/MR interactive roller coaster engineered end-to-end by Gemini 4 Neon XHigh — built to actually ride, shoot, and cast spells on PICO Space Pro.**
+> **为 PICO Space Pro（PICO OS 6）开发的双路线 WebXR 过山车，支持窗口、VR 和 MR。**
+> **An open-source WebXR coaster for PICO Space Pro. Ride through Night City or Arcane Castle in a window, VR or MR.**
 
 [![MIT License](https://img.shields.io/badge/License-MIT-00f0ff.svg)](LICENSE)
 [![Built by Gemini 4 Neon XHigh](https://img.shields.io/badge/Engineered%20by-Gemini%204%20Neon%20XHigh-a855f7.svg)](#中文说明)
-[![PICO Space Pro · WebXR 90FPS](https://img.shields.io/badge/PICO%20Space%20Pro-VR%20%2B%20MR%20Passthrough-f59e0b.svg)](#一键上手与实机部署)
+[![PICO Space Pro · WebXR](https://img.shields.io/badge/PICO%20Space%20Pro-VR%20%2B%20MR%20Passthrough-f59e0b.svg)](#一键上手与实机部署)
 [![PXRC-Package-R1001](https://img.shields.io/badge/PXRC--R1001-3--Layer%201024px%20Icon-10b981.svg)](android/app/src/main/res/drawable/)
 [![Android 16 16KB ELF](https://img.shields.io/badge/Android%2016-arm64--v8a%20%7C%2016KB%20ELF-6366f1.svg)](android/app/build.gradle.kts)
 [![PICO Space Program 2026](https://img.shields.io/badge/PICO%20Space%20Program-2026%20Ready-ec4899.svg)](docs/CONTEST_SUBMISSION_KIT.md)
@@ -30,6 +30,8 @@
 | ![Night-City 2077 On-Headset Capture](docs/media/neon-coaster-xr-poster.png) | ![Arcane Castle Express On-Headset Capture](docs/media/neon-coaster-xr-arcane-poster.png) |
 | 1,163 米云端轨道、143 米霓虹垂直俯冲、赛博全息巨幕、360° 发光螺旋隧道与巡逻无人机射击 | 1,066 米月夜哥特高架桥、数百根漂浮发光金蜡烛大厅、龙焰晶洞与耀阳/以太魔咒施法 |
 
+> 以上图片和动图记录 v0.1.0 的界面。
+>
 > **PICO Vibe Lab / Space Program 2026 提审素材**：宽幅海报 [`android/assets/banner-wide-2560x1440.png`](android/assets/banner-wide-2560x1440.png)（`2560×1440`）、方形海报 [`android/assets/banner-square-1024x1024.png`](android/assets/banner-square-1024x1024.png)（`1024×1024`）、`<3 min` 路演分镜与评分映射见 [`docs/CONTEST_SUBMISSION_KIT.md`](docs/CONTEST_SUBMISSION_KIT.md)。
 <!-- VR_DEMO_SHOWCASE_END -->
 
@@ -39,11 +41,13 @@
 
 ## 中文说明
 
-**Neon Coaster XR（霓虹夜城 2077 × 魔导城堡星夜快线）** 不是一段被动播放的 360° 过山车视频，而是一款 **100% 原创程序化生成、支持真实物理加减速与倾角滚转、可边坐过山车边射击/施法** 的开源 VR / MR 互动游戏。全项目由 **Gemini 4 Neon XHigh** 工程化构建，包含 **Three.js + WebXR 核心引擎**、**双主题巨型 3D 轨道世界**、**4 种挑战模式与排行榜称号系统**、**多声部程序化空间 WebAudio 音轨引擎**，以及 **100% 离线打包的 PICO OS 6 原生 Android APK (`dev.neoncoaster.xr`)**。
+**Neon Coaster XR（霓虹夜城 2077 × 魔导城堡星夜快线）** 不是一段被动播放的 360° 过山车视频，而是一款 **100% 原创程序化生成、支持真实物理加减速与倾角滚转、可边坐过山车边射击/施法** 的开源 VR / MR 互动游戏。项目包含 **Three.js + WebXR 核心引擎**、**双主题巨型 3D 轨道世界**、**4 种挑战模式与排行榜称号系统**、**多声部程序化空间 WebAudio 音轨引擎**，以及 **100% 离线打包的 PICO OS 6 原生 Android APK (`dev.neoncoaster.xr`)**。
+
+打开应用会先停在站台。点选夜城或城堡的路线图，再点 **开始乘坐**。在支持的头显上可选择窗口、沉浸 VR 或透视 MR。如果应用打开 PICO 浏览器，请在浏览器中再次点 **开始乘坐** 授权进入沉浸模式。乘坐时点 **暂停** 可以继续、重新开始或返回站台。**设置** 包含玩法、转弯视野、声音和语言。
 
 ### 核心亮点
 
-1. **双世界史诗轨道（车厢内一键无缝切换，~114–123 Draw Calls 稳跑 72–90 FPS）**
+1. **双世界史诗轨道（车厢内一键无缝切换，场景测试记录 114–123 个绘制对象）**
    - **轨道 1 · 《霓虹夜城 2077：云端过山车》 (`Night-City 2077`)**
      - 约 **1,163 米** 闭合 3D 样条轨道：陡峭赛博尖塔链条爬升 → **143 米霓虹垂直俯冲** → 巨型建筑峡谷大倾角穿梭 → 轨道高架螺旋爬升 → **360° 霓虹发光螺旋隧道** → 悬浮赛博大桥冲刺。
      - 全部由 `InstancedMesh`（11 批合批）与自定义 GLSL Shader 程序化生成：数百栋带发光窗格的赛博摩天楼、原创中/日/赛博文字动态全息巨幕、高空飞车流光、霓虹雨粒子与双管能量发光轨道。
@@ -55,10 +59,10 @@
 
 2. **真实过山车动力学与防晕眩舒适系统**
    - **能量守恒样条物理**：720 点 O(1) 闭合 3D Catmull-Rom 样条查找表，实时计算链条爬升动力、重力势能转换速度 $v = \mathrm{clamp}(\sqrt{v_0^2 + 2g\Delta h}, v_{\min}, v_{\max})$、无万向节锁的闭合平行输运标架与高斯平滑侧倾滚转 $\arctan(v^2 k / g)$，以及严格限制在安全 VR 舒适区间的实时时速（km/h）与过载 G 值遥测。
-   - **三种沉浸与防晕眩模式（车厢仪表盘一键切换）**：
-     - **全沉浸 VR (`immersive-vr`)**：360° 立体双目 72–90 FPS 完整世界。
-     - **动态防晕暗角 (`Comfort Vignette`)**：绑定相机的双目安全 GLSL 外围暗角着色器，在高速俯冲与大 G 值侧倾时自动柔和收窄边缘视野，显著降低 VR 晕动症。
-     - **MR 坐姿透视座舱 (`immersive-ar`)**：自动隐藏天空盒、地面/湖面与远景雾效，让发光的过山车车厢、悬浮轨道、漂浮蜡烛、无人机/幽灵与加速门直接漂浮在你的真实房间中，完美发挥 PICO Space Pro `<10ms` 低延迟全彩 VST 透视优势。
+   - **显示方式与舒适视野**：
+     - **全沉浸 VR (`immersive-vr`)**：360° 双目渲染。72–90 FPS 为设计目标，尚无头显持续帧率测量。
+     - **动态防晕暗角 (`Comfort Vignette`)**：绑定相机的双目安全 GLSL 外围暗角着色器，在高速俯冲与侧倾时逐渐收窄外围视野；可以在设置中关闭。
+     - **MR 坐姿透视座舱 (`immersive-ar`)**：自动隐藏天空盒、地面/湖面与远景雾效，让发光的过山车车厢、悬浮轨道、漂浮蜡烛、无人机/幽灵与加速门直接漂浮在你的真实房间中。
 
 3. **4 种挑战模式 + 本地排行榜 & 9 枚可解锁称号**
    - **街机连击 (`arcade`)**：标准 1.0× 速度、最高 `×8` 连击与时空骇入子弹时间冲分。
@@ -89,7 +93,7 @@ flowchart LR
     W2["Arcane Castle Express\n1066m 魔导城堡轨道\n漂浮蜡烛 + 幽灵 + 星环"]
   end
 
-  subgraph Core["90 FPS WebXR 引擎 (game/src/core/, modes/, audio/)"]
+  subgraph Core["WebXR 引擎 (game/src/core/, modes/, audio/)"]
     PHY["Spline Physics\n能量守恒 + 平行输运侧倾 + G值"]
     XR["WebXR VR / MR Loop\nComfort Vignette + MR 透视切换"]
     MOD["Challenge Modes & Ranks\n街机 / 竞速 / 观光 / MR + 排行榜"]
@@ -169,7 +173,7 @@ npm run dev
   # 将电脑开发端口映射到头显本地（自动视为 WebXR 安全上下文 localhost）
   adb -s 127.0.0.1:15555 reverse tcp:5173 tcp:5173
   ```
-  在 PICO 浏览器打开 `http://127.0.0.1:5173/` 即可一键点击进入 `immersive-vr` 或 `immersive-ar`！
+  在 PICO 浏览器打开 `http://127.0.0.1:5173/`，选择支持的显示方式并点 **开始乘坐**。
 
 ---
 
@@ -179,11 +183,11 @@ npm run dev
 | :--- | :--- | :--- | :--- |
 | **瞄准与射击 / 施法** | 射线瞄准 + 扳机 (`Select`) | 凝视目标 + 捏合 (`Pinch`) | 移动鼠标瞄准 + 左键点击 / `Space` |
 | **时空骇入（子弹时间）** | 侧握键 (`Squeeze / Grip`) | 点击车厢 3D 面板时缓按钮 | `B` 键或点击底部时缓按钮 |
-| **切换轨道（2077 ↔ 魔导）** | 点击车厢 3D 仪表盘轨道按钮 | 凝视捏合仪表盘轨道按钮 | `1` / `2` 键或点击顶部轨道按钮 |
-| **切换 VR / 防晕视野 / MR 透视** | 点击仪表盘舒适/MR 胶囊按钮 | 凝视捏合舒适/MR 按钮 | `M` 键或点击顶部模式按钮 |
-| **切换挑战模式** | 点击仪表盘挑战模式按钮 | 凝视捏合挑战模式按钮 | `C` 键或点击顶部挑战模式按钮 |
+| **切换轨道（2077 ↔ 魔导）** | 暂停后选择另一条路线 | 暂停后选择另一条路线 | `1` / `2` 键或在站台选择路线 |
+| **显示方式与舒适视野** | 在站台选择 VR 或 MR；暂停后可切换舒适视野 | 在站台选择显示方式 | 设置中调整转弯视野；乘坐中可按 `M` |
+| **切换挑战模式** | 暂停后选择玩法 | 暂停后选择玩法 | `C` 键或在设置中选择玩法 |
 | **暂停 / 重开** | 点击仪表盘暂停/重开按钮 | 凝视捏合暂停/重开按钮 | `P` / `R` |
-| **语言切换 (`中 / EN`)** | 点击仪表盘语言按钮 | 凝视捏合语言按钮 | `L` 键或点击 `中 / EN` |
+| **语言切换 (`中 / EN`)** | 暂停后选择语言 | 暂停后选择语言 | `L` 键或打开设置选择语言 |
 
 ---
 
@@ -191,25 +195,25 @@ npm run dev
 
 ## English
 
-**NEON COASTER 2077 × ARCANE EXPRESS** is a full-featured, open-source **90 FPS WebXR VR & Mixed-Reality interactive roller coaster** engineered end-to-end by **Gemini 4 Neon XHigh** for **PICO Space Pro (PICO OS 6)** — built to be genuinely fun to ride, shoot, and cast spells in real stereoscopic XR.
+**NEON COASTER 2077 × ARCANE EXPRESS** is a dual-track, open-source WebXR coaster for PICO Space Pro. The 72–90 FPS range is a design target. Sustained headset frame rates have yet to be measured.
 
 ### Highlights
 
-1. **Two Full Procedural 3D Coaster Worlds (~114–123 Draw Calls, Built for 72–90 FPS)**
+1. **Two Full Procedural 3D Coaster Worlds (114–123 renderable objects in the scene test)**
    - **Track 1 — *Night-City 2077: Cloudline Coaster*** (~1,163m closed loop): steep cyber-spire chain lift → **143m vertical neon plunge** → banked megastructure canyon weave → orbital highway spiral climb → **360° glowing neon corkscrew tunnel** → hovering cyber-bridge finish. Built with 11 `InstancedMesh` batches, custom window-grid GLSL shaders, procedural holographic cyber/kanji/Chinese billboards, volumetric neon rain, patrolling rogue **Security Drones**, and **Quickhack Speed-Boost Gates** (+ Breach Slow-Mo).
    - **Track 2 — *Arcane Castle Express*** (~1,066m closed loop): moonlit stone station → soaring gothic viaduct archways → dive through a **grand floating-candle hall** (hundreds of gently bobbing warm-flame candles via `InstancedMesh` + custom flame shader) → astronomy spire spiral → twilight forest treetop skim → crystal-cavern dragon-fire tunnel → starlit lake reflection swoop. Cast glowing **Solaris / Aether** spell bolts to disperse **Shadow Wraiths** and ignite **Enchanted Starlight Boost Rings**.
 
 2. **Real Roller Coaster Physics, 4 Challenge Modes & Anti-Nausea Comfort Suite**
    - Energy-conserving closed 3D Catmull-Rom spline physics (720-sample O(1) LUT, $v = \mathrm{clamp}(\sqrt{v_0^2 + 2g\Delta h}, v_{\min}, v_{\max})$), chain-lift hill motor phase, twist-closed parallel-transport banking roll ($\arctan(v^2 k / g)$), and safe VR G-force bounds.
    - **3 Playable Immersion & Comfort Modes**:
-     - **Full VR (`immersive-vr`)**: Full 360° stereoscopic 72–90 FPS coaster world.
-     - **Comfort Vignette**: Camera-mounted stereo-safe dynamic peripheral vignette shader that softly narrows during steep drops and high-G banked rolls to minimize motion sickness.
-     - **MR Seated Passthrough Cockpit (`immersive-ar`)**: Automatically hides the skybox, ground/lake, and distant fog so the glowing cyber/arcane coaster car, twin rails, candles, drones/wraiths, and boost gates float directly inside your real room via PICO Space Pro's `<10ms` full-color VST passthrough.
+     - **Full VR (`immersive-vr`)**: Stereoscopic 360° coaster world.
+     - **Comfort Vignette**: Camera-mounted stereo-safe dynamic peripheral vignette shader that softly narrows during steep drops and high-G banked rolls to reduce peripheral motion cues.
+     - **MR Seated Passthrough Cockpit (`immersive-ar`)**: Automatically hides the skybox, ground/lake, and distant fog so the glowing cyber/arcane coaster car, twin rails, candles, drones/wraiths, and boost gates float directly in the headset’s passthrough view when an immersive AR session is available.
    - **4 Challenge Modes + Local Leaderboard & 9 Unlockable Titles**: **Arcade Combo**, **Time Trial** (`1.22×` overdrive), **Scenic Cruise** (`0.82×` combat-free), and **MR Passthrough Cockpit** (`0.96×`), with resilient `localStorage` rankings and 9 bilingual titles.
 
 3. **Active Rail Shooting, Spellcasting & 3D Cockpit HUD**
    - Aim and fire with **PICO 6DoF Controllers** (`Select` fire, `Squeeze` Breach Slow-Mo), **Gaze + Hand Pinch**, or **Desktop Mouse/Touch/Keyboard**.
-   - Integrated 3D cockpit dash mounted cleanly on the front bar: Speedometer, G-Force gauge, Score & Combo multiplier, Track Switcher, Comfort/MR pill, Challenge Mode & Best Score, **Simplified Chinese (default) / English** instant toggle, Pause & Replay.
+   - In immersive sessions the cockpit shows speed, score, G-force and lap. Pause to switch tracks, adjust comfort, restart or return to the station. Window mode uses a compact overlay. Both views support Simplified Chinese and English.
 
 4. **100% Procedural Multi-Layer Spatial WebAudio Engine**
    - Zero external MP3 dependencies: synthesizes velocity-reactive wind rush, rhythmic chain-lift clacks, stereo-panned laser/spell/hit/boost SFX, plus a live multi-voice **MusicComposer** (4-bar D-minor Dark-Synthwave bass/16th arp/pad/gated drums for Track 1 vs. 6/8 Celesta/plucked harp/dual-formant choir pad for Track 2, complete with Breach Slow-Mo lowpass + tempo dilation).
@@ -221,6 +225,8 @@ npm run dev
 ---
 
 ### Quickstart (English)
+
+The car waits at the station until you select **Start ride**. Choose either track from its image card and, on supported headsets, Window, Immersive VR or Passthrough MR. If the app opens PICO Browser, select **Start ride** there to authorize the session. Pause opens **Resume ride**, **Restart ride** and **Return to station**. Settings contains the play mode, comfort view, sound and language.
 
 #### Option A: Build & Install the Offline PICO Space Pro APK
 
@@ -260,7 +266,7 @@ Open `http://127.0.0.1:5173/` on desktop, or tunnel `adb -s 127.0.0.1:15555 reve
 
 ```text
 neon-coaster-xr/
-├── game/                      # Three.js + WebXR 90 FPS dual-world VR/MR game (TypeScript + Vite + Vitest)
+├── game/                      # Three.js + WebXR dual-world VR/MR game (TypeScript + Vite + Vitest)
 │   ├── src/core/              # Spline physics, WebXR VR/MR loop, vignette shader, XR input, HUD, WebAudio & i18n
 │   ├── src/worlds/            # Night-City 2077 & Arcane Castle Express procedural worlds, GLSL shaders & FX pool
 │   ├── src/modes/             # 4 Challenge Modes, combo math, localStorage leaderboard & 9 unlockable titles
@@ -283,3 +289,5 @@ neon-coaster-xr/
 ### License
 
 Released under the [MIT License](LICENSE). All 3D meshes, textures, shaders, and audio are 100% procedurally generated and original.
+
+The station’s two route illustrations were created with ImageGen. Gameplay is rendered live by the WebXR engine. The station also uses icons from [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0). The original [license](game/public/lucide/LICENSE.txt) ships with the offline game.

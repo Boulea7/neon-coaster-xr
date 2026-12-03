@@ -63,6 +63,11 @@ function simulateLapSeconds(plugin: WorldTrackPlugin): {
 }
 
 describe('Dual VR Roller Coaster Worlds (Night City 2077 & Arcane Castle Express)', () => {
+  it.each([nightCity2077World, arcaneCastleWorld])('boards with a level horizon on $id', (world) => {
+    const physics = new CoasterSplinePhysics(world.waypoints, world.physics);
+    expect(Math.abs(physics.sampleFrame(0).bankAngle)).toBeLessThan(0.05);
+  });
+
   it('exports both WorldTrackPlugins via WORLDS and getWorldById', () => {
     expect(WORLDS).toHaveLength(2);
     expect(getWorldById('nightCity2077')).toBe(nightCity2077World);

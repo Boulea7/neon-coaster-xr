@@ -40,13 +40,33 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun openPicoBrowser(track: String?, mode: String?, lang: String?) {
+            openPicoBrowserWithSettings(track, mode, lang, null, false)
+        }
+
+        @JavascriptInterface
+        fun openPicoBrowserWithSettings(
+            track: String?, mode: String?, lang: String?, challenge: String?, muted: Boolean,
+        ) {
             val safeTrack = if (track == "arcaneCastle") "arcaneCastle" else "nightCity2077"
             val safeMode = when (mode) {
                 "full_vr", "comfort_vignette", "mr_passthrough" -> mode
                 else -> "comfort_vignette"
             }
             val safeLang = if (lang == "en-US") "en-US" else "zh-CN"
-            val targetUrl = "$baseUrl/?track=$safeTrack&mode=$safeMode&lang=$safeLang"
+            val display = if (safeMode == "mr_passthrough") "immersive-ar" else "immersive-vr"
+            val targetUrl = Uri.parse(baseUrl).buildUpon()
+                .appendQueryParameter("track", safeTrack)
+                .appendQueryParameter("mode", safeMode)
+                .appendQueryParameter("lang", safeLang)
+                .appendQueryParameter("display", display)
+                .appendQueryParameter("muted", if (muted) "1" else "0")
+                .apply {
+                    if (challenge in setOf("arcade", "time_trial", "scenic", "mr_cockpit")) {
+                        appendQueryParameter("challenge", challenge)
+                    }
+                }
+                .build()
+                .toString()
             runOnUiThread {
                 launchInPicoWebXrBrowser(targetUrl)
             }

@@ -169,7 +169,7 @@ export class XrInputController {
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      if (this.renderer.xr.isPresenting) return;
+      if (this.renderer.xr.isPresenting || !this.pointerDown) return;
       const wasDrag = this.pointerDragging;
       this.pointerDown = false;
       this.pointerDragging = false;
@@ -188,11 +188,14 @@ export class XrInputController {
       }
     };
 
+    const onPointerCancel = () => { this.pointerDown = false; };
+    dom.addEventListener('pointercancel', onPointerCancel);
     dom.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
 
     this.boundHandlers.push(() => {
+      dom.removeEventListener('pointercancel', onPointerCancel);
       dom.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -244,6 +247,7 @@ export class XrInputController {
 
   /** Tests whether an aim ray intersects the 3D cockpit HUD panel and returns its action if so. */
   testCockpitHudHit(ray: AimRay, hud: CockpitHud3D): CockpitHudAction | null {
+    if (!hud.root.visible) return null;
     this.raycaster.set(ray.origin, ray.direction);
     this.raycaster.far = 4.5;
     const hits = this.raycaster.intersectObject(hud.hitMesh, false);

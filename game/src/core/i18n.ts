@@ -1,165 +1,127 @@
-import type { ComfortMode, Locale, TrackId } from './worldTypes.ts';
+import type { Locale } from './worldTypes.ts';
 
-export interface UiDictionary {
-  readonly appTitle: string;
-  readonly appSubtitle: string;
-  readonly trackNames: Record<TrackId, string>;
-  readonly trackShort: Record<TrackId, string>;
-  readonly comfortLabels: Record<ComfortMode, string>;
-  readonly enterVr: string;
-  readonly enterMr: string;
-  readonly exitXr: string;
-  readonly xrUnsupported: string;
-  readonly speedLabel: string;
-  readonly gForceLabel: string;
-  readonly scoreLabel: string;
-  readonly comboLabel: string;
-  readonly lapLabel: string;
-  readonly breachLabel: string;
-  readonly breachReady: string;
-  readonly breachActive: string;
-  readonly pause: string;
-  readonly resume: string;
-  readonly restart: string;
-  readonly soundOn: string;
-  readonly soundOff: string;
-  readonly langToggle: string;
-  readonly controlsHintDesktop: string;
-  readonly controlsHintXr: string;
-  readonly toastBoostCyber: string;
-  readonly toastBoostArcane: string;
-  readonly toastBreachCyber: string;
-  readonly toastBreachArcane: string;
-  readonly toastLapComplete: string;
-  readonly toastComboMilestone: string;
-  readonly zoneLift: string;
-  readonly zoneDrop: string;
-  readonly zoneCorkscrew: string;
-  readonly zoneBoost: string;
-  readonly zoneStation: string;
-  readonly statusMrActive: string;
-}
-
-const ZH_CN: UiDictionary = {
-  appTitle: '霓虹夜城 2077 × 魔导城堡星夜快线',
-  appSubtitle: 'PICO Space Pro 90fps VR / MR 交互式过山车',
-  trackNames: {
-    nightCity2077: '霓虹夜城 2077',
-    arcaneCastle: '魔导高空城堡',
-  },
-  trackShort: {
-    nightCity2077: '2077 夜城',
-    arcaneCastle: '魔导城堡',
-  },
-  comfortLabels: {
-    full_vr: '全沉浸 VR',
-    comfort_vignette: '防晕视野',
-    mr_passthrough: 'MR 透视座舱',
-  },
-  enterVr: '进入全沉浸 VR',
-  enterMr: '进入 MR 透视',
-  exitXr: '退出 XR',
-  xrUnsupported: '当前浏览器为 2D 预览模式',
+const ZH_CN = {
+  appTitle: '霓虹过山车',
+  settings: '设置',
+  back: '返回',
+  paused: '已暂停',
+  route: '选择路线',
+  display: '显示方式',
+  windowMode: '窗口',
+  startRide: '开始乘坐',
+  returnStation: '返回站台',
+  playMode: '玩法',
+  comfort: '转弯时收窄视野',
+  sound: '声音',
+  language: '语言',
+  launching: '正在打开沉浸体验…',
+  browserLaunch: '请在头显浏览器中点「开始乘坐」。',
+  launchFailed: '未能开始沉浸体验。可以重试或选择窗口模式。',
+  xrUnsupported: '此浏览器仅支持窗口模式。',
+  graphicsError: '此窗口无法运行 3D 画面。请开启硬件加速，或在头显浏览器中打开。',
+  trackNames: { nightCity2077: '霓虹夜城 2077', arcaneCastle: '魔导城堡' },
+  trackShort: { nightCity2077: '2077 夜城', arcaneCastle: '魔导城堡' },
+  comfortLabels: { full_vr: '完整视野', comfort_vignette: '舒适视野', mr_passthrough: '透视座舱' },
+  enterVr: '沉浸 VR',
+  enterMr: '透视 MR',
+  exitXr: '退出沉浸',
   speedLabel: '时速',
   gForceLabel: '过载',
   scoreLabel: '得分',
   comboLabel: '连击',
   lapLabel: '圈数',
-  breachLabel: '时空骇入',
-  breachReady: '已就绪 [B/握持]',
-  breachActive: '时缓激活中',
+  breachLabel: '慢动作',
+  breachReady: '开启慢动作',
+  breachActive: '慢动作中',
   pause: '暂停',
-  resume: '继续',
-  restart: '重开',
-  soundOn: '音效开',
-  soundOff: '静音',
-  langToggle: '中 / EN',
-  controlsHintDesktop: '点击/空格射击无人机与幽影 · 拖动视角 · B 时缓 · 1/2 换轨 · M 舒适模式',
-  controlsHintXr: '手柄射线或凝视捏合射击 · 握持键开启时缓 · 瞄准车头面板切换轨道与 MR',
-  toastBoostCyber: '快速破解加速！OVERDRIVE',
-  toastBoostArcane: '星辉魔环加速！SOLARIS SURGE',
-  toastBreachCyber: '时空骇入 · 子弹时间',
-  toastBreachArcane: '星辰凝滞 · 魔导时缓',
-  toastLapComplete: '完赛圈数 +1 · 目标全面刷新',
-  toastComboMilestone: '连击狂潮',
-  zoneLift: '链条爬升',
-  zoneDrop: '高空俯冲',
-  zoneCorkscrew: '360° 螺旋翻滚',
-  zoneBoost: '超频加速段',
-  zoneStation: '启航站台',
-  statusMrActive: 'MR 透视已启用',
+  resume: '继续乘坐',
+  restart: '重新开始',
+  soundOn: '声音开',
+  soundOff: '声音关',
+  langToggle: 'English',
+  controlsHintDesktop: '拖动可环顾四周，点按目标或按空格射击。按 P 暂停。',
+  controlsHintXr: '用手柄或捏合选择目标。座舱面板可以暂停乘坐或返回站台。',
+  toastBoostCyber: '加速',
+  toastBoostArcane: '加速',
+  toastBreachCyber: '慢动作已开启',
+  toastBreachArcane: '慢动作已开启',
+  toastLapComplete: '完成一圈',
+  toastComboMilestone: '连击',
+  zoneLift: '爬升',
+  zoneDrop: '俯冲',
+  zoneCorkscrew: '翻滚',
+  zoneBoost: '加速',
+  zoneStation: '站台',
+  zoneTunnel: '隧道',
+  zoneScenic: '观景段',
+  statusMrActive: '透视座舱',
 };
+
+export type UiDictionary = typeof ZH_CN;
+export type TextKey = { [K in keyof UiDictionary]: UiDictionary[K] extends string ? K : never }[keyof UiDictionary];
 
 const EN_US: UiDictionary = {
-  appTitle: 'NEON COASTER 2077 × ARCANE EXPRESS',
-  appSubtitle: 'PICO Space Pro 90fps VR / MR Interactive Roller Coaster',
-  trackNames: {
-    nightCity2077: 'Night-City 2077',
-    arcaneCastle: 'Arcane Castle',
-  },
-  trackShort: {
-    nightCity2077: '2077 City',
-    arcaneCastle: 'Arcane',
-  },
-  comfortLabels: {
-    full_vr: 'Full VR',
-    comfort_vignette: 'Comfort Vignette',
-    mr_passthrough: 'MR Passthrough',
-  },
-  enterVr: 'Enter Full VR',
-  enterMr: 'Enter MR Cockpit',
-  exitXr: 'Exit XR',
-  xrUnsupported: '2D Preview Mode',
-  speedLabel: 'SPEED',
-  gForceLabel: 'G-FORCE',
-  scoreLabel: 'SCORE',
-  comboLabel: 'COMBO',
-  lapLabel: 'LAP',
-  breachLabel: 'BREACH TIME',
-  breachReady: 'READY [B / GRIP]',
-  breachActive: 'SLOW-MO ACTIVE',
+  appTitle: 'Neon Coaster',
+  settings: 'Settings',
+  back: 'Back',
+  paused: 'Ride paused',
+  route: 'Choose a track',
+  display: 'Display',
+  windowMode: 'Window',
+  startRide: 'Start ride',
+  returnStation: 'Return to station',
+  playMode: 'Play mode',
+  comfort: 'Narrow the view on turns',
+  sound: 'Sound',
+  language: 'Language',
+  launching: 'Opening immersive view…',
+  browserLaunch: 'Select Start ride in the headset browser.',
+  launchFailed: 'Immersive view could not start. Try again or choose Window.',
+  xrUnsupported: 'This browser supports window mode only.',
+  graphicsError: '3D graphics are unavailable. Enable hardware acceleration or open this game in the headset browser.',
+  trackNames: { nightCity2077: 'Night City 2077', arcaneCastle: 'Arcane Castle' },
+  trackShort: { nightCity2077: 'Night City', arcaneCastle: 'Arcane Castle' },
+  comfortLabels: { full_vr: 'Full view', comfort_vignette: 'Comfort view', mr_passthrough: 'Passthrough' },
+  enterVr: 'Immersive VR',
+  enterMr: 'Passthrough MR',
+  exitXr: 'Exit immersive view',
+  speedLabel: 'Speed',
+  gForceLabel: 'G-force',
+  scoreLabel: 'Score',
+  comboLabel: 'Combo',
+  lapLabel: 'Lap',
+  breachLabel: 'Slow motion',
+  breachReady: 'Start slow motion',
+  breachActive: 'In slow motion',
   pause: 'Pause',
-  resume: 'Resume',
-  restart: 'Replay',
-  soundOn: 'SFX On',
-  soundOff: 'Muted',
-  langToggle: '中 / EN',
-  controlsHintDesktop: 'Click/Space to shoot targets · Drag to look · B Slow-Mo · 1/2 Tracks · M Comfort',
-  controlsHintXr: 'Aim with controller or gaze+pinch · Grip for Slow-Mo · Point at dash to switch mode',
-  toastBoostCyber: 'QUICKHACK OVERDRIVE BOOST!',
-  toastBoostArcane: 'STARLIGHT RING SURGE!',
-  toastBreachCyber: 'BREACH SLOW-MO ENGAGED',
-  toastBreachArcane: 'CHRONO SPELL ENGAGED',
-  toastLapComplete: 'LAP COMPLETE · TARGETS RESET',
-  toastComboMilestone: 'COMBO OVERLOAD',
-  zoneLift: 'CHAIN LIFT',
-  zoneDrop: 'FREEFALL DROP',
-  zoneCorkscrew: '360° CORKSCREW',
-  zoneBoost: 'OVERDRIVE',
-  zoneStation: 'STATION',
-  statusMrActive: 'MR PASSTHROUGH',
-};
-
-const DICTIONARIES: Record<Locale, UiDictionary> = {
-  'zh-CN': ZH_CN,
-  'en-US': EN_US,
+  resume: 'Resume ride',
+  restart: 'Restart ride',
+  soundOn: 'Sound on',
+  soundOff: 'Sound off',
+  langToggle: '简体中文',
+  controlsHintDesktop: 'Drag to look around. Click a target or press Space to shoot. Press P to pause.',
+  controlsHintXr: 'Select a target with a controller or pinch. Use the cockpit panel to pause or return to the station.',
+  toastBoostCyber: 'Boost',
+  toastBoostArcane: 'Boost',
+  toastBreachCyber: 'Slow motion on',
+  toastBreachArcane: 'Slow motion on',
+  toastLapComplete: 'Lap complete',
+  toastComboMilestone: 'Combo',
+  zoneLift: 'Lift',
+  zoneDrop: 'Drop',
+  zoneCorkscrew: 'Roll',
+  zoneBoost: 'Boost',
+  zoneStation: 'Station',
+  zoneTunnel: 'Tunnel',
+  zoneScenic: 'Scenic section',
+  statusMrActive: 'Passthrough',
 };
 
 export function getDictionary(locale: Locale): UiDictionary {
-  return DICTIONARIES[locale];
+  return locale === 'en-US' ? EN_US : ZH_CN;
 }
 
 export function resolveInitialLocale(search?: string): Locale {
-  if (search) {
-    const params = new URLSearchParams(search);
-    const param = params.get('lang')?.toLowerCase();
-    if (param === 'en' || param === 'en-us') {
-      return 'en-US';
-    }
-    if (param === 'zh' || param === 'zh-cn') {
-      return 'zh-CN';
-    }
-  }
-  // Simplified Chinese is the default for this release unless explicitly toggled to English.
-  return 'zh-CN';
+  const param = new URLSearchParams(search).get('lang')?.toLowerCase();
+  return param === 'en' || param === 'en-us' ? 'en-US' : 'zh-CN';
 }

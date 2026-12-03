@@ -2,18 +2,108 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#050814" />
-    <title>霓虹夜城 2077 × 魔导城堡星夜快线 | NEON COASTER XR</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f7f8" />
+    <title>霓虹过山车</title>
   </head>
   <body>
-    <div id="app">
-      <canvas id="xr-canvas"></canvas>
-      <div id="overlay-root"></div>
-    </div>
+    <main id="app">
+      <canvas id="xr-canvas" aria-hidden="true"></canvas>
+      <div id="station-backdrop" aria-hidden="true">
+        <img id="backdrop-art" src="/routes/night-city.webp" width="1280" height="720" alt="" fetchpriority="high" />
+      </div>
+      <div id="overlay-root">
+        <div class="ride-hud" id="ride-hud" tabindex="-1" role="region" hidden>
+          <div class="telemetry glass">
+            <span><span id="ride-track"></span></span>
+            <span><small data-copy="speedLabel">时速</small><strong id="val-speed"></strong></span>
+            <span><small data-copy="scoreLabel">得分</small><strong id="val-score"></strong></span>
+          </div>
+          <div class="ride-controls glass">
+            <button id="btn-pause" class="icon-label"><img class="icon" src="/lucide/pause.svg" alt="" /><span data-copy="pause">暂停</span></button>
+            <button id="btn-breach"></button>
+          </div>
+          <span class="crosshair" id="crosshair" aria-hidden="true"></span>
+        </div>
+        <section class="ride-sheet glass" id="ride-sheet" aria-labelledby="sheet-title">
+          <header>
+            <h1 id="sheet-title">霓虹过山车</h1>
+            <button id="btn-settings" class="glass-tool"><img class="icon" src="/lucide/settings-2.svg" alt="" /><span class="visually-hidden" data-copy="settings">设置</span></button>
+            <button id="btn-back" class="glass-tool" hidden><img class="icon" src="/lucide/chevron-left.svg" alt="" /><span class="visually-hidden" data-copy="back">返回</span></button>
+          </header>
+          <div id="station-controls">
+            <fieldset id="track-choices">
+              <legend data-copy="route">选择路线</legend>
+              <div class="route-grid">
+                <label class="route-choice">
+                  <input type="radio" name="track" id="track-city" value="nightCity2077" aria-labelledby="name-city" aria-describedby="length-city" checked />
+                  <span class="route-option">
+                    <span class="route-image">
+                      <img class="route-art" id="art-city" src="/routes/night-city.webp" alt="" width="1280" height="720" decoding="async" />
+                      <span class="route-check"><img class="icon" src="/lucide/check.svg" alt="" /></span>
+                    </span>
+                    <span class="route-name" data-track-name="nightCity2077" id="name-city">霓虹夜城 2077</span>
+                    <span class="route-length" id="length-city">1.16 km</span>
+                  </span>
+                </label>
+                <label class="route-choice">
+                  <input type="radio" name="track" id="track-castle" value="arcaneCastle" aria-labelledby="name-castle" aria-describedby="length-castle" />
+                  <span class="route-option">
+                    <span class="route-image">
+                      <img class="route-art" id="art-castle" src="/routes/arcane-castle.webp" alt="" width="1280" height="720" decoding="async" />
+                      <span class="route-check"><img class="icon" src="/lucide/check.svg" alt="" /></span>
+                    </span>
+                    <span class="route-name" data-track-name="arcaneCastle" id="name-castle">魔导城堡</span>
+                    <span class="route-length" id="length-castle">1.07 km</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="field" id="display-row" hidden>
+              <label for="display" data-copy="display">显示方式</label>
+              <select id="display">
+                <option value="screen" data-copy="windowMode">窗口</option>
+                <option value="immersive-vr" data-copy="enterVr">沉浸 VR</option>
+                <option value="immersive-ar" data-copy="enterMr">透视 MR</option>
+              </select>
+            </div>
+            <button class="primary wide icon-label" id="btn-board" disabled><img class="icon" src="/lucide/play.svg" alt="" /><span data-copy="startRide">开始乘坐</span></button>
+          </div>
+          <div id="pause-controls" hidden>
+            <p id="pause-summary" class="summary"></p>
+            <button class="primary wide" id="btn-resume" data-copy="resume">继续乘坐</button>
+            <div class="secondary-actions">
+              <button id="btn-restart" data-copy="restart">重新开始</button>
+              <button id="btn-station" data-copy="returnStation">返回站台</button>
+            </div>
+          </div>
+          <div id="settings-controls" hidden>
+            <div class="field">
+              <label for="challenge" data-copy="playMode">玩法</label>
+              <select id="challenge"></select>
+            </div>
+            <div class="field">
+              <label for="comfort" data-copy="comfort">转弯时收窄视野</label>
+              <input type="checkbox" id="comfort" />
+            </div>
+            <div class="field">
+              <label for="audio" data-copy="sound">声音</label>
+              <input type="checkbox" id="audio" />
+            </div>
+            <div class="field">
+              <label for="language" data-copy="language">语言</label>
+              <select id="language">
+                <option value="zh-CN" lang="zh-CN">简体中文</option>
+                <option value="en-US" lang="en">English</option>
+              </select>
+            </div>
+            <p id="controls-hint" class="hint"></p>
+          </div>
+          <p id="launch-status" class="hint" role="status" hidden></p>
+        </section>
+        <p class="toast glass" id="ui-toast" role="status" hidden></p>
+      </div>
+    </main>
     <script type="module" src="/src/core/main.ts"></script>
   </body>
 </html>
