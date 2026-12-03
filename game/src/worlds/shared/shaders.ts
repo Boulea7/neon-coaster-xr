@@ -114,7 +114,7 @@ export function createAnimatedRailMaterial(options: {
 }
 
 // ============================================================================
-// 2. CYBERPUNK 2077 SHADERS & HOLOGRAPHIC BILLBOARD ATLAS
+// 2. RAINLINE CITY SHADERS & HOLOGRAPHIC BILLBOARD ATLAS
 // ============================================================================
 
 /**
@@ -260,9 +260,9 @@ export function createHoloBillboardAtlas(): THREE.Texture {
         bgBot: 'rgba(18, 4, 42, 0.88)',
         border: '#00f5ff',
         accent: '#ff2a85',
-        title: '新夜城 2077',
-        sub: 'NEO-METRO SKYLINE',
-        tag: 'SECTOR 09 // 90Hz',
+        title: '雨线城',
+        sub: 'RAINLINE CITY',
+        tag: 'ELEVATED LINE 09',
         motif: 'wave',
       },
       {
@@ -300,8 +300,8 @@ export function createHoloBillboardAtlas(): THREE.Texture {
         bgBot: 'rgba(4, 18, 32, 0.88)',
         border: '#00ffaa',
         accent: '#00e1ff',
-        title: '量子入侵',
-        sub: 'QUICKHACK PROTOCOL',
+        title: '信号增幅',
+        sub: 'SIGNAL BOOST',
         tag: 'BREACH READY [OK]',
         motif: 'grid',
       },
@@ -557,7 +557,7 @@ export function createNeonRainMaterial(): THREE.ShaderMaterial {
 }
 
 /**
- * Reflective wet cyber-grid asphalt floor below Night City 2077 (hidden in MR mode).
+ * Reflective wet cyber-grid asphalt floor below Rainline City (hidden in MR mode).
  */
 export function createWetGridFloorMaterial(fogColor: number, fogDensity: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({

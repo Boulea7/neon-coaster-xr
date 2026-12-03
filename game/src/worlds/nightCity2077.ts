@@ -136,8 +136,8 @@ export const nightCity2077World: WorldTrackPlugin = {
   id: 'nightCity2077',
   theme: 'cyberpunk',
   name: {
-    zh: '霓虹夜城 2077：云端过山车',
-    en: 'Night City 2077: Cloud Coaster',
+    zh: '雨线城',
+    en: 'Rainline City',
   },
   subtitle: {
     zh: '140m 霓虹垂直俯冲 · 360° 光轨螺旋 · 无人机脉冲拦截',
@@ -685,7 +685,7 @@ export const nightCity2077World: WorldTrackPlugin = {
       });
     }
 
-    // 6 Quickhack Speed-Boost Gates spanning the track
+    // 6 signal boost gates spanning the track
     const gateFrameGeo = new THREE.TorusGeometry(3.45, 0.19, 6, 6);
     const gateFrameMat = new THREE.MeshStandardMaterial({
       color: 0x0e182e,

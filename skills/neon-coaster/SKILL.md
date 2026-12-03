@@ -1,11 +1,11 @@
 ---
 name: neon-coaster
-description: Build, launch, test, and deploy Neon Coaster XR (霓虹夜城、魔导城堡与潮汐邮路 VR/MR 过山车, `dev.neoncoaster.xr`) on PICO Space Pro (PICO OS 6) or desktop WebXR browsers. Use when the user wants to play, preview, build the offline APK, wirelessly install via ADB, or verify WebXR/MR roller coaster tracks.
+description: Build, launch, test, and deploy Neon Coaster XR (雨线城、魔导城堡与潮汐邮路 VR/MR 过山车, `dev.neoncoaster.xr`) on PICO Space Pro (PICO OS 6) or desktop WebXR browsers. Use when the user wants to play, preview, build the offline APK, wirelessly install via ADB, or verify WebXR/MR roller coaster tracks.
 ---
 
 # Neon Coaster XR — PICO Space Pro VR/MR Roller Coaster
 
-Build, preview, and deploy **NEON COASTER 2077 × ARCANE EXPRESS** (`dev.neoncoaster.xr`) — a three-route WebXR VR/MR roller coaster featuring *Night City 2077*, *Arcane Castle Express* and *Tidepost Run*, 4 challenge modes with leaderboard/titles, dynamic comfort vignette, MR passthrough cockpit, gaze/hand/controller rail shooting & spellcasting, procedural multi-voice WebAudio, and a 100% offline PICO OS 6 Android APK (`http://127.0.0.1:18477/`).
+Build, preview, and deploy **Neon Coaster XR** (`dev.neoncoaster.xr`) — a three-route WebXR VR/MR roller coaster featuring *Rainline City*, *Arcane Castle Express* and *Tidepost Run*, 4 challenge modes with leaderboard/titles, dynamic comfort vignette, MR passthrough cockpit, gaze/hand/controller rail shooting & spellcasting, procedural multi-voice WebAudio, and a 100% offline PICO OS 6 Android APK (`http://127.0.0.1:18477/`).
 
 ## Quickstart 1: Build & Install Offline APK on PICO Space Pro
 

@@ -1,13 +1,12 @@
 app:
-  name: "霓虹夜城 2077 × 魔导城堡 VR 过山车 (Neon Coaster XR)"
-  slogan: "90fps dual-world interactive VR & MR passthrough roller coaster rail-shooter for PICO Space Pro"
+  name: "霓虹过山车 XR (Neon Coaster XR)"
+  slogan: "Three offline coaster routes for PICO Space Pro"
   description: >
-    100% offline, open-source 90fps WebXR VR/MR roller coaster game engineered for PICO Space Pro.
-    Ride two procedural worlds — Night-City 2077 (neon megacity plunge & 360° glowing corkscrew)
-    and Arcane Castle Express (floating-candle gothic hall, astronomy spire & crystal cavern) —
-    with real energy-conserving spline physics, dynamic anti-nausea comfort vignette, seated MR
-    passthrough cockpit, active controller/gaze/hand-pinch drone & shadow-wraith shooting,
-    Quickhack & Starlight speed boosts, Breach Slow-Mo, and procedural spatial WebAudio.
+    Climb above Rainline City and dive 143 metres through its elevated rail network.
+    Cast at targets on the moonlit Arcane Castle Express or collect three postmarks
+    along Tidepost Run's harbour, sandstone arch and tidal cave. Switch between
+    arcade and sightseeing at the station. Window play works offline; compatible
+    headsets also offer VR and seated MR with optional comfort controls.
   tags:
     - WebXR
     - Roller Coaster
@@ -23,10 +22,9 @@ app:
 version:
   name: "V0.1.0"
   notes: >
-    Initial release with dual playable 90fps tracks (Night-City 2077 + Arcane Castle Express),
-    3 comfort modes (Full VR / Dynamic Comfort Vignette / MR Seated Passthrough Cockpit),
-    interactive rail shooting & spellcasting, procedural spatial WebAudio, Simplified Chinese +
-    English i18n, and 100% offline PICO OS 6 Android launcher APK with 3-layer spatial icon.
+    Three playable routes with Simplified Chinese and English menus, dynamic
+    spatial audio and offline assets. Rainline City keeps existing scores and
+    unlocks. Tidepost Run includes a collectible three-stamp postcard.
 
 build:
   repo_url: "https://github.com/Boulea7/neon-coaster-xr"

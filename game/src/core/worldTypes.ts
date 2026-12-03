@@ -153,7 +153,7 @@ export interface InteractiveTarget {
   /** Forgiving hit sphere radius in meters for smooth 90fps VR aiming. */
   readonly hitRadius: number;
   readonly points: number;
-  /** Extra forward velocity impulse (m/s) when triggered (e.g., Quickhack Boost Gate / Starlight Ring). */
+  /** Extra forward velocity impulse (m/s) when triggered (e.g., Signal Boost Gate / Starlight Ring). */
   readonly boostImpulse?: number;
   /** Breach Slow-Mo / Arcane Surge energy charge in [0, 1]. */
   readonly breachCharge?: number;

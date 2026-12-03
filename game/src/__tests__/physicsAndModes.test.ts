@@ -31,7 +31,8 @@ import {
   evaluateTitleForRun,
   type StorageLike,
 } from '../modes/index.ts';
-import { WORLDS, arcaneCastleWorld, nightCity2077World } from '../worlds/index.ts';
+import { isTrackId } from '../core/worldTypes.ts';
+import { WORLDS, arcaneCastleWorld, getWorldById, nightCity2077World } from '../worlds/index.ts';
 
 const CJK_REGEX = /[\u4e00-\u9fff]/;
 
@@ -130,7 +131,7 @@ describe('Closed-spline continuity & zero-NaN parallel-transport frames (real wo
     }
   });
 
-  it('executes a smooth 360-degree corkscrew barrel roll on Night City 2077', () => {
+  it('executes a smooth 360-degree corkscrew barrel roll on Rainline City', () => {
     const physics = new CoasterSplinePhysics(
       nightCity2077World.waypoints,
       nightCity2077World.physics,
@@ -511,6 +512,37 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
     expect(safeMgr.getBestScore('arcaneCastle', 'mr_cockpit')).toBe(12500);
   });
 
+  it('opens the original city deep link and preserves version 1 scores and titles under the new names', () => {
+    const deepLink = new URL('neoncoaster://ride?track=nightCity2077&mode=comfort_vignette&lang=en-US');
+    const route = deepLink.searchParams.get('track');
+    if (!isTrackId(route)) throw new Error('Existing city route link is no longer supported');
+    expect(getWorldById(route).name).toEqual({ zh: '雨线城', en: 'Rainline City' });
+
+    const oldTitle = { id: 'cyber_netrunner', zh: '夜城骇客王牌', en: 'Night City Netrunner Ace' };
+    const newTitle = { id: oldTitle.id, zh: '雨线王牌', en: 'Rainline Ace' };
+    const saved = {
+      trackId: route, modeId: 'arcade', score: 6200, maxCombo: 9,
+      lapTimeSec: 65.4, achievedAt: 1700000000000, titleZh: oldTitle.zh, titleEn: oldTitle.en,
+    };
+    const storage = new MemoryStorage();
+    const leaderboardKey = 'neon_coaster_xr_leaderboard_v1';
+    storage.setItem(leaderboardKey, JSON.stringify([saved]));
+    storage.setItem('neon_coaster_xr_unlocked_titles_v1', JSON.stringify([oldTitle]));
+    const manager = createChallengeModeManager({ storage });
+    const expected = { ...saved, titleZh: newTitle.zh, titleEn: newTitle.en };
+
+    expect(manager.getBestScore(route, 'arcade')).toBe(saved.score);
+    expect(manager.getLeaderboard(route)).toEqual([expected]);
+    expect(manager.getUnlockedTitles()).toEqual([newTitle]);
+    expect(storage.getItem(leaderboardKey)).toBe(JSON.stringify([saved]));
+
+    const next = manager.recordRun({ trackId: route, modeId: 'arcade', score: 6300, maxCombo: 9, lapTimeSec: 66 });
+    expect(next.unlockedTitle).toEqual(newTitle);
+    const reloaded = createChallengeModeManager({ storage });
+    expect(reloaded.getLeaderboard(route)[1]).toEqual(expected);
+    expect(reloaded.getUnlockedTitles().filter((t) => t.id === oldTitle.id)).toEqual([newTitle]);
+  });
+
   it('evaluates mode-specific titles accurately', () => {
     expect(
       evaluateTitleForRun({
@@ -534,7 +566,7 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
   });
 });
 
-describe('Procedural MusicComposer (2077 Dark-Synthwave & Arcane Celesta/Choir-Pad)', () => {
+describe('Procedural MusicComposer (Rainline City dark synthwave & Arcane Celesta/Choir-Pad)', () => {
   it('computes adaptive BPM and musical intensity across themes, modes, and Breach Slow-Mo', () => {
     expect(CYBER_PROGRESSION.length).toBe(4);
     expect(ARCANE_PROGRESSION.length).toBe(4);

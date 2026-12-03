@@ -123,13 +123,13 @@ describe('Coaster routes', () => {
     expect(arcaneCastleWorld.theme).toBe('arcane');
   });
 
-  it('Night City 2077 has ~900m+ closed spline, 140m+ vertical plunge, smooth 360° corkscrew, and balanced lap time', () => {
+  it('Rainline City has ~900m+ closed spline, 140m+ vertical plunge, smooth 360° corkscrew, and balanced lap time', () => {
     const physics = new CoasterSplinePhysics(nightCity2077World.waypoints, nightCity2077World.physics);
     const bounds = physics.getElevationBounds();
     const dropHeight = bounds.max - bounds.min;
 
     console.info(
-      `[NightCity2077] length=${physics.totalLength.toFixed(1)}m, minY=${bounds.min.toFixed(1)}m, maxY=${bounds.max.toFixed(1)}m, drop=${dropHeight.toFixed(1)}m`,
+      `[Rainline City] length=${physics.totalLength.toFixed(1)}m, minY=${bounds.min.toFixed(1)}m, maxY=${bounds.max.toFixed(1)}m, drop=${dropHeight.toFixed(1)}m`,
     );
 
     expect(physics.totalLength).toBeGreaterThan(850);
@@ -139,7 +139,7 @@ describe('Coaster routes', () => {
 
     const sim = simulateLapSeconds(nightCity2077World);
     console.info(
-      `[NightCity2077] lap=${sim.lapSeconds.toFixed(1)}s, speed=${sim.minSpeedKmh.toFixed(0)}..${sim.maxSpeedKmh.toFixed(0)} km/h`,
+      `[Rainline City] lap=${sim.lapSeconds.toFixed(1)}s, speed=${sim.minSpeedKmh.toFixed(0)}..${sim.maxSpeedKmh.toFixed(0)} km/h`,
     );
     expect(sim.lapSeconds).toBeGreaterThan(30);
     expect(sim.lapSeconds).toBeLessThan(110);
