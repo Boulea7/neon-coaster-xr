@@ -72,7 +72,7 @@ describe('XR comfort during display changes', () => {
   });
 
   it('keeps the window visible when AR ends before the renderer attaches', async () => {
-    const { engine, setSession } = createSessionHarness();
+    const { engine, setSession, audio } = createSessionHarness();
     engine.setComfortMode('comfort_vignette');
     let finishAttaching!: () => void;
     setSession.mockImplementationOnce(() => new Promise<void>((resolve) => { finishAttaching = resolve; }));
@@ -87,6 +87,7 @@ describe('XR comfort during display changes', () => {
     finishAttaching();
     expect(await launch).toBe(false);
     expect(engine.getUiSnapshot().atStation).toBe(true);
+    expect(audio.setInterrupted).toHaveBeenLastCalledWith(true);
   });
 });
 
@@ -144,6 +145,39 @@ describe('headset system menu', () => {
     expect(engine.getUiSnapshot().telemetry.paused).toBe(true);
     engine.setPaused(false);
     expect(engine.getUiSnapshot().telemetry.paused).toBe(false);
+  });
+
+  it('keeps station feedback after a delayed requested exit and mutes an unexpected XR end', async () => {
+    const { engine, sessions, visibility, audio } = createSessionHarness();
+    let interrupted = false;
+    const audibleClick = vi.fn();
+    audio.setInterrupted.mockImplementation((next: boolean) => { interrupted = next; });
+    audio.playUiClick.mockImplementation(() => { if (!interrupted) audibleClick(); });
+    Object.assign(audio, { resetRide: vi.fn() });
+    Object.assign(engine, { physics: { reset: vi.fn() }, input: { resetLook: vi.fn() }, syncRigToSpline: vi.fn() });
+
+    expect(await engine.startXrSession('immersive-vr')).toBe(true);
+    const requested = sessions[0]!;
+    let finishExit!: () => void;
+    requested.end = () => new Promise<void>((resolve) => {
+      finishExit = () => { requested.dispatchEvent(new Event('end')); resolve(); };
+    });
+    engine.returnToStation();
+    expect(engine.getUiSnapshot()).toMatchObject({ atStation: true, xrSessionMode: 'immersive-vr' });
+    // The runtime can hide the ending session before the ordinary window is back.
+    visibility('hidden', requested);
+    finishExit();
+    audibleClick.mockClear();
+    engine.setLocale('en-US');
+    expect(engine.getUiSnapshot()).toMatchObject({ atStation: true, xrSessionMode: 'none', locale: 'en-US' });
+    expect(audibleClick).toHaveBeenCalledOnce();
+
+    expect(await engine.startXrSession('immersive-ar')).toBe(true);
+    sessions[1]!.dispatchEvent(new Event('end'));
+    audibleClick.mockClear();
+    engine.setLocale('zh-CN');
+    expect(engine.getUiSnapshot()).toMatchObject({ atStation: false, xrSessionMode: 'none', telemetry: { paused: true } });
+    expect(audibleClick).not.toHaveBeenCalled();
   });
 
   it('cuts the audio output without a render frame and preserves the rider’s mute setting', () => {

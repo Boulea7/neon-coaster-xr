@@ -115,6 +115,7 @@ export class NeonCoasterEngine {
 
   // WebXR session state
   private xrSession: XRSession | null = null;
+  private stationReturnSession: XRSession | null = null;
   private xrSessionMode: 'none' | 'immersive-vr' | 'immersive-ar' = 'none';
   private xrSupportKnown = false;
   private vrSupported = false;
@@ -374,10 +375,13 @@ export class NeonCoasterEngine {
       acquired.addEventListener('end', () => {
         acquired.removeEventListener('visibilitychange', checkVisibility);
         if (this.xrSession !== acquired) return;
+        // A session can report hidden while completing the rider's return to the station.
+        const returnedToStation = this.stationReturnSession === acquired && this.atStation;
+        this.stationReturnSession = null;
         this.xrSession = null;
         this.xrSessionMode = 'none';
         this.paused = true;
-        this.audio.setInterrupted(true);
+        this.audio.setInterrupted(!returnedToStation);
         this.applyEnvironmentState();
         this.emitUiSnapshot(true);
       }, { once: true });
@@ -395,6 +399,7 @@ export class NeonCoasterEngine {
       if (session) {
         await session.end().catch(() => {});
         if (this.xrSession === session) {
+          this.stationReturnSession = null;
           this.xrSession = null;
           this.xrSessionMode = 'none';
         }
@@ -468,6 +473,7 @@ export class NeonCoasterEngine {
   }
 
   returnToStation(): void {
+    this.stationReturnSession = this.xrInputObscured ? null : this.xrSession;
     this.resetRide(true);
     void this.exitXrSession();
   }
@@ -978,6 +984,7 @@ export class NeonCoasterEngine {
 
   dispose(): void {
     this.disposed = true;
+    this.stationReturnSession = null;
     const session = this.xrSession;
     this.xrSession = null;
     void session?.end().catch(() => {});
