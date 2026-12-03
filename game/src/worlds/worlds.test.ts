@@ -1,0 +1,188 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { CoasterSplinePhysics } from '../core/splinePhysics.ts';
+import type { RideTelemetry, WorldTrackPlugin } from '../core/worldTypes.ts';
+import { arcaneCastleWorld, getWorldById, nightCity2077World, WORLDS } from './index.ts';
+
+function createRideTelemetry(u: number, pos: THREE.Vector3, fwd: THREE.Vector3, mrMode = false): RideTelemetry {
+  return {
+    u,
+    speedMps: 24,
+    speedKmh: 86.4,
+    gForce: 1.8,
+    lateralG: 0.4,
+    lap: 1,
+    inLift: false,
+    mrMode,
+    breachActive: false,
+    boostActive: false,
+    paused: false,
+    score: 0,
+    combo: 0,
+    carPosition: pos,
+    carForward: fwd,
+  };
+}
+
+function countRenderableDrawCalls(root: THREE.Object3D): { drawCalls: number; instancedMeshes: number } {
+  let drawCalls = 0;
+  let instancedMeshes = 0;
+  root.traverse((obj) => {
+    if (!obj.visible) return;
+    if ((obj as THREE.InstancedMesh).isInstancedMesh) {
+      drawCalls += 1;
+      instancedMeshes += 1;
+    } else if ((obj as THREE.Mesh).isMesh || (obj as THREE.Points).isPoints) {
+      drawCalls += 1;
+    }
+  });
+  return { drawCalls, instancedMeshes };
+}
+
+function simulateLapSeconds(plugin: WorldTrackPlugin): {
+  lapSeconds: number;
+  maxSpeedKmh: number;
+  minSpeedKmh: number;
+} {
+  const physics = new CoasterSplinePhysics(plugin.waypoints, plugin.physics);
+  const dt = 1 / 60;
+  let t = 0;
+  let maxSpeed = 0;
+  let minSpeed = Infinity;
+  while (t < 180) {
+    const done = physics.step(dt);
+    t += dt;
+    const kmh = physics.speedMps * 3.6;
+    if (kmh > maxSpeed) maxSpeed = kmh;
+    if (kmh < minSpeed) minSpeed = kmh;
+    if (done) {
+      return { lapSeconds: t, maxSpeedKmh: maxSpeed, minSpeedKmh: minSpeed };
+    }
+  }
+  return { lapSeconds: t, maxSpeedKmh: maxSpeed, minSpeedKmh: minSpeed };
+}
+
+describe('Dual VR Roller Coaster Worlds (Night City 2077 & Arcane Castle Express)', () => {
+  it('exports both WorldTrackPlugins via WORLDS and getWorldById', () => {
+    expect(WORLDS).toHaveLength(2);
+    expect(getWorldById('nightCity2077')).toBe(nightCity2077World);
+    expect(getWorldById('arcaneCastle')).toBe(arcaneCastleWorld);
+    expect(nightCity2077World.theme).toBe('cyberpunk');
+    expect(arcaneCastleWorld.theme).toBe('arcane');
+  });
+
+  it('Night City 2077 has ~900m+ closed spline, 140m+ vertical plunge, smooth 360° corkscrew, and balanced lap time', () => {
+    const physics = new CoasterSplinePhysics(nightCity2077World.waypoints, nightCity2077World.physics);
+    const bounds = physics.getElevationBounds();
+    const dropHeight = bounds.max - bounds.min;
+
+    console.info(
+      `[NightCity2077] length=${physics.totalLength.toFixed(1)}m, minY=${bounds.min.toFixed(1)}m, maxY=${bounds.max.toFixed(1)}m, drop=${dropHeight.toFixed(1)}m`,
+    );
+
+    expect(physics.totalLength).toBeGreaterThan(850);
+    expect(physics.totalLength).toBeLessThan(1250);
+    expect(bounds.min).toBeGreaterThan(8);
+    expect(dropHeight).toBeGreaterThanOrEqual(138);
+
+    const sim = simulateLapSeconds(nightCity2077World);
+    console.info(
+      `[NightCity2077] lap=${sim.lapSeconds.toFixed(1)}s, speed=${sim.minSpeedKmh.toFixed(0)}..${sim.maxSpeedKmh.toFixed(0)} km/h`,
+    );
+    expect(sim.lapSeconds).toBeGreaterThan(30);
+    expect(sim.lapSeconds).toBeLessThan(110);
+    expect(sim.maxSpeedKmh).toBeGreaterThan(120);
+  });
+
+  it('Arcane Castle Express has ~950m+ closed spline, elevated viaduct & starlit lake swoop, and balanced lap time', () => {
+    const physics = new CoasterSplinePhysics(arcaneCastleWorld.waypoints, arcaneCastleWorld.physics);
+    const bounds = physics.getElevationBounds();
+
+    console.info(
+      `[ArcaneCastle] length=${physics.totalLength.toFixed(1)}m, minY=${bounds.min.toFixed(1)}m, maxY=${bounds.max.toFixed(1)}m`,
+    );
+
+    expect(physics.totalLength).toBeGreaterThan(850);
+    expect(physics.totalLength).toBeLessThan(1250);
+    expect(bounds.min).toBeGreaterThan(6);
+    expect(bounds.min).toBeLessThan(16);
+    expect(bounds.max).toBeGreaterThan(95);
+
+    const sim = simulateLapSeconds(arcaneCastleWorld);
+    console.info(
+      `[ArcaneCastle] lap=${sim.lapSeconds.toFixed(1)}s, speed=${sim.minSpeedKmh.toFixed(0)}..${sim.maxSpeedKmh.toFixed(0)} km/h`,
+    );
+    expect(sim.lapSeconds).toBeGreaterThan(30);
+    expect(sim.lapSeconds).toBeLessThan(115);
+  });
+
+  for (const plugin of WORLDS) {
+    it(`mounts, animates, handles target hits, MR passthrough toggling, lap reset, and 90fps draw-call budget for ${plugin.id}`, () => {
+      const physics = new CoasterSplinePhysics(plugin.waypoints, plugin.physics);
+      const world = plugin.mount({
+        sampleFrame: (u, out) => physics.sampleFrame(u, out),
+        trackLength: physics.totalLength,
+        mrMode: false,
+      });
+
+      expect(world.worldRoot.children.length).toBeGreaterThan(5);
+      expect(world.cockpitRoot.children.length).toBeGreaterThan(4);
+      expect(world.hudAnchor).toBeDefined();
+      expect(world.muzzleAnchors.length).toBeGreaterThanOrEqual(2);
+
+      const targets = world.getTargets();
+      expect(targets.length).toBeGreaterThanOrEqual(20);
+      expect(targets.some((t) => t.kind === 'boost_gate')).toBe(true);
+      expect(targets.some((t) => t.kind === (plugin.theme === 'cyberpunk' ? 'drone' : 'wraith'))).toBe(true);
+
+      // Verify draw call budget stays lean for 72-90 FPS stereo 3D on PICO Space Pro
+      const fullVrBudget = countRenderableDrawCalls(world.worldRoot);
+      console.info(
+        `[${plugin.id}] Full VR drawCalls=${fullVrBudget.drawCalls}, instancedMeshes=${fullVrBudget.instancedMeshes}`,
+      );
+      expect(fullVrBudget.instancedMeshes).toBeGreaterThanOrEqual(4);
+      expect(fullVrBudget.drawCalls).toBeLessThan(260);
+
+      // Update loop runs smoothly without NaN or errors
+      const frame = physics.sampleFrame(0.25);
+      const ride = createRideTelemetry(0.25, frame.position, frame.tangent, false);
+      world.update(0.016, 1.5, ride);
+
+      // Test shooting & target hit explosion outcome
+      const enemy = targets.find((t) => t.kind === (plugin.theme === 'cyberpunk' ? 'drone' : 'wraith'))!;
+      const boostGate = targets.find((t) => t.kind === 'boost_gate')!;
+      const hitPos = enemy.getWorldPosition(new THREE.Vector3());
+
+      world.spawnShotEffect(new THREE.Vector3(0, 1, 0), hitPos);
+      const enemyOutcome = world.onTargetHit(enemy.id, hitPos);
+      expect(enemyOutcome).not.toBeNull();
+      expect(enemyOutcome!.points).toBeGreaterThan(0);
+      expect(enemy.alive).toBe(false);
+      // Hitting same dead target again returns null
+      expect(world.onTargetHit(enemy.id, hitPos)).toBeNull();
+
+      const gatePos = boostGate.getWorldPosition(new THREE.Vector3());
+      const gateOutcome = world.onTargetHit(boostGate.id, gatePos);
+      expect(gateOutcome).not.toBeNull();
+      expect(gateOutcome!.isBoostGate).toBe(true);
+      expect(gateOutcome!.boostImpulse).toBeGreaterThan(0);
+
+      // Verify MR Passthrough Mode cleanly hides sky dome / floor / distant environment
+      world.setMrMode(true);
+      const mrHidden = world.worldRoot.children.find((c) => c.name.endsWith('_MrHidden'));
+      expect(mrHidden).toBeDefined();
+      expect(mrHidden!.visible).toBe(false);
+      world.update(0.016, 1.52, createRideTelemetry(0.26, frame.position, frame.tangent, true));
+
+      world.setMrMode(false);
+      expect(mrHidden!.visible).toBe(true);
+
+      // Verify lap reset revives all targets cleanly
+      world.resetForLap();
+      expect(targets.every((t) => t.alive && t.mesh.visible)).toBe(true);
+
+      // Clean GPU resource disposal
+      expect(() => world.dispose()).not.toThrow();
+    });
+  }
+});

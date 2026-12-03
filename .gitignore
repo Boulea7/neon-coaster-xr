@@ -1,0 +1,52 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Secrets, keys & local configs
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Node / Vite / WebXR Game
+node_modules/
+game/node_modules/
+game/dist/
+game/.vite/
+game/coverage/
+game/playwright-report/
+game/test-results/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Android / Gradle
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/app/src/main/assets/web/
+android/local.properties
+android/captures/
+*.apk
+*.aab
+*.aar
+*.ap_
+*.dex
+*.onnx
+*.gguf
+tailcat.addr
+
+# Raw video captures & local artifacts (upload high-res MP4s to GitHub Releases)
+captures/
+*.mp4
+*.mov
+*.webm

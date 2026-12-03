@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">霓虹过山车 XR</string>
+    <string name="toolbar_title">霓虹夜城 2077 × 魔导城堡</string>
+    <string name="btn_launch_pico_vr">PICO 立体 VR</string>
+    <string name="btn_launch_pico_mr">PICO MR 透视</string>
+    <string name="btn_fullscreen">沉浸全屏</string>
+    <string name="btn_show_bar">XR 工具栏</string>
+    <string name="toast_offline_ready">离线 WebXR 引擎已就绪</string>
+    <string name="toast_browser_fallback">已调用系统 WebXR 浏览器启动</string>
+    <string name="toast_no_browser">未检测到外部 WebXR 浏览器，已在内置高速视图中游玩</string>
+</resources>

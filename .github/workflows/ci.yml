@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  game:
+    name: WebXR Game (typecheck, test, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+
+      - name: Install dependencies
+        working-directory: game
+        run: npm ci
+
+      - name: TypeScript typecheck
+        working-directory: game
+        run: npm run typecheck
+
+      - name: Run Vitest suite
+        working-directory: game
+        run: npm test
+
+      - name: Production Vite build
+        working-directory: game
+        run: npm run build
+
+      - name: Verify production bundle output
+        working-directory: game
+        run: |
+          test -f dist/index.html
+          ls -la dist dist/assets
+
+      - name: Upload built game/dist for Android offline APK packaging
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-dist
+          path: game/dist/
+          if-no-files-found: error
+
+  android:
+    name: PICO OS 6 Standalone Android APK (test, lint, assembleDebug, 16KB ELF, R1001)
+    needs: game
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download built game/dist
+        uses: actions/download-artifact@v4
+        with:
+          name: game-dist
+          path: game/dist
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Run unit tests, Android Lint, and assembleDebug APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon
+
+      - name: Verify offline web bundle, 16KB ELF alignment & PXRC-Package-R1001 icons
+        working-directory: android
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -name zipalign -type f | sort -V | tail -n1)"
+          "$ZIPALIGN" -c -P 16 4 "$APK"
+          python3 - <<'PY'
+          import pathlib, struct, zipfile
+
+          apk_path = "app/build/outputs/apk/debug/app-debug.apk"
+          with zipfile.ZipFile(apk_path, "r") as zf:
+              names = zf.namelist()
+              html_assets = [n for n in names if n.startswith("assets/web/") and n.endswith("index.html")]
+              js_assets = [n for n in names if n.startswith("assets/web/") and n.endswith(".js")]
+              assert html_assets, "Missing offline bundled assets/web/index.html inside APK"
+              assert js_assets, "Missing offline bundled JS chunks inside APK"
+
+              sos = [n for n in names if n.endswith(".so")]
+              abis = sorted({n.split("/")[1] for n in sos if n.startswith("lib/")})
+              assert not abis or abis == ["arm64-v8a"], f"Unexpected ABIs: {abis}"
+              for name in sos:
+                  info = zf.getinfo(name)
+                  assert info.compress_type == zipfile.ZIP_STORED, f"{name} must be uncompressed (ZIP_STORED)"
+                  data = zf.read(name)
+                  if data[:4] != b"\x7fELF":
+                      continue
+                  e_phoff = struct.unpack_from("<Q", data, 32)[0]
+                  e_phentsize = struct.unpack_from("<H", data, 54)[0]
+                  e_phnum = struct.unpack_from("<H", data, 56)[0]
+                  for i in range(e_phnum):
+                      off = e_phoff + i * e_phentsize
+                      p_type = struct.unpack_from("<I", data, off)[0]
+                      if p_type == 1:  # PT_LOAD
+                          p_align = struct.unpack_from("<Q", data, off + 48)[0]
+                          assert p_align >= 16384 and p_align % 16384 == 0, (
+                              f"{name}: PT_LOAD p_align={p_align} (requires 16KB multiple)"
+                          )
+
+          res_dir = pathlib.Path("app/src/main/res")
+          layers = sorted(res_dir.rglob("icon_3d_layer_*.png"))
+          sdfs = sorted(res_dir.rglob("icon_3d_sdf_*.png"))
+          assert len(layers) == 3 and len(sdfs) == 3, f"Expected 3 layers & 3 SDFs, got {len(layers)}/{len(sdfs)}"
+          for p in layers + sdfs:
+              data = p.read_bytes()
+              assert data[:8] == b"\x89PNG\r\n\x1a\n", f"{p} is not PNG"
+              w, h = struct.unpack_from(">II", data, 16)
+              assert (w, h) == (1024, 1024), f"{p}: expected 1024x1024, got {w}x{h}"
+
+          print(
+              f"Verified offline WebXR bundle ({len(html_assets)} html, {len(js_assets)} js), "
+              f"16KB ELF alignment ({len(sos)} native libs, ABIs={abis}), "
+              f"and PXRC-Package-R1001 3-layer 1024x1024 icons."
+          )
+          PY
+
+  audit:
+    name: Zero-Leak & Hygiene Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for private keys, secrets, and forbidden binaries
+        run: |
+          if git ls-files | grep -E '\.(pem|key|p12|jks|keystore|apk|aab|mp4|mov|onnx|gguf)$'; then
+            echo "Forbidden binary or key file tracked in git!"
+            exit 1
+          fi
+          if git grep -nE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|ghp_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{20,}' -- ':!.github/workflows/ci.yml'; then
+            echo "Potential secret pattern detected!"
+            exit 1
+          fi
+          echo "Zero-leak hygiene audit passed."

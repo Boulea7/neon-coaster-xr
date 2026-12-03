@@ -1,0 +1,42 @@
+app:
+  name: "霓虹夜城 2077 × 魔导城堡 VR 过山车 (Neon Coaster XR)"
+  slogan: "90fps dual-world interactive VR & MR passthrough roller coaster rail-shooter for PICO Space Pro"
+  description: >
+    100% offline, open-source 90fps WebXR VR/MR roller coaster game engineered for PICO Space Pro.
+    Ride two procedural worlds — Night-City 2077 (neon megacity plunge & 360° glowing corkscrew)
+    and Arcane Castle Express (floating-candle gothic hall, astronomy spire & crystal cavern) —
+    with real energy-conserving spline physics, dynamic anti-nausea comfort vignette, seated MR
+    passthrough cockpit, active controller/gaze/hand-pinch drone & shadow-wraith shooting,
+    Quickhack & Starlight speed boosts, Breach Slow-Mo, and procedural spatial WebAudio.
+  tags:
+    - WebXR
+    - Roller Coaster
+    - VR Game
+    - MR Passthrough
+    - PICO Space Pro
+    - Cyberpunk
+    - Arcane
+  category: Games
+  icon: app/src/main/res/mipmap-xxxhdpi/ic_spatial_launcher.png
+  videos: []
+
+version:
+  name: "V0.1.0"
+  notes: >
+    Initial release with dual playable 90fps tracks (Night-City 2077 + Arcane Castle Express),
+    3 comfort modes (Full VR / Dynamic Comfort Vignette / MR Seated Passthrough Cockpit),
+    interactive rail shooting & spellcasting, procedural spatial WebAudio, Simplified Chinese +
+    English i18n, and 100% offline PICO OS 6 Android launcher APK with 3-layer spatial icon.
+
+build:
+  repo_url: "https://github.com/Boulea7/neon-coaster-xr"
+  repo_visibility: public
+  tech_stack: webxr_android_hybrid
+  ai_tool: antigravity
+  ai_model: gemini-4-neon-xhigh
+  features:
+    - "Real Catmull-Rom spline physics with gravity energy conservation, banking roll & 360° corkscrew"
+    - "Full VR, dynamic peripheral Comfort Vignette shader, and MR Passthrough Cockpit"
+    - "Controller ray, gaze+pinch & touch rail shooting / spellcasting with combos & Breach Slow-Mo"
+    - "100% offline loopback HTTP server bundling Three.js WebXR build for instant PICO Browser stereo launch"
+    - "PICO OS 6 3-layer 1024x1024 spatial icon & 16 KB ELF page alignment"
