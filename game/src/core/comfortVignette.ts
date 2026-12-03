@@ -77,7 +77,7 @@ export class ComfortVignetteOverlay {
   }
 
   setTheme(theme: WorldTheme): void {
-    this.uniforms.uRimColor.value.setHex(theme === 'cyberpunk' ? 0x00e5ff : 0xffd166);
+    this.uniforms.uRimColor.value.setHex(theme === 'cyberpunk' ? 0x00e5ff : theme === 'maritime' ? 0x79999d : 0xffd166);
   }
 
   update(

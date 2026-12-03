@@ -1,11 +1,11 @@
 ---
 name: neon-coaster
-description: Build, launch, test, and deploy Neon Coaster XR (霓虹夜城 2077 × 魔导城堡 VR/MR 过山车, `dev.neoncoaster.xr`) on PICO Space Pro (PICO OS 6) or desktop WebXR browsers. Use when the user wants to play, preview, build the offline APK, wirelessly install via ADB, or verify WebXR/MR roller coaster tracks.
+description: Build, launch, test, and deploy Neon Coaster XR (雨线城、魔导城堡与潮汐邮路 VR/MR 过山车, `dev.neoncoaster.xr`) on PICO Space Pro (PICO OS 6) or desktop WebXR browsers. Use when the user wants to play, preview, build the offline APK, wirelessly install via ADB, or verify WebXR/MR roller coaster tracks.
 ---
 
-# Neon Coaster XR — PICO Space Pro Dual-World VR/MR Roller Coaster
+# Neon Coaster XR — PICO Space Pro VR/MR Roller Coaster
 
-Build, preview, and deploy **NEON COASTER 2077 × ARCANE EXPRESS** (`dev.neoncoaster.xr`) — a dual-world 90 FPS WebXR VR/MR interactive roller coaster featuring *Night-City 2077* and *Arcane Castle Express*, 4 challenge modes with leaderboard/titles, dynamic comfort vignette, MR passthrough cockpit, gaze/hand/controller rail shooting & spellcasting, procedural multi-voice WebAudio, and a 100% offline PICO OS 6 Android APK (`http://127.0.0.1:18477/`).
+Build, preview, and deploy **Neon Coaster XR** (`dev.neoncoaster.xr`) — a three-route WebXR VR/MR roller coaster featuring *Rainline City*, *Arcane Castle Express* and *Tidepost Run*, 4 challenge modes with leaderboard/titles, dynamic comfort vignette, MR passthrough cockpit, gaze/hand/controller rail shooting & spellcasting, procedural multi-voice WebAudio, and a 100% offline PICO OS 6 Android APK (`http://127.0.0.1:18477/`).
 
 ## Quickstart 1: Build & Install Offline APK on PICO Space Pro
 
@@ -76,7 +76,7 @@ Before releasing or updating the APK:
 
 1. **Game Checks**: `cd game && npm run typecheck && npm test && npm run build` all pass with zero warnings/errors.
 2. **Android Unit Tests & Lint**: `cd android && ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` passes cleanly.
-3. **Offline Bundle in APK**: Confirm `app-debug.apk` contains `assets/web/index.html` and compiled JS bundles so the headset launches without Wi-Fi or a host computer.
+3. **Offline Bundle in APK**: On the third route, verify the coastal scans, the game-captured card, and its three collectible stamps. Confirm `app-debug.apk` contains `assets/web/index.html` and compiled JS bundles so the headset launches without Wi-Fi or a host computer.
 4. **16 KB ELF Alignment & R1001 Icons**: Run `zipalign -c -P 16 4 app/build/outputs/apk/debug/app-debug.apk`, verify any `.so` has `PT_LOAD p_align >= 16384`, and confirm all 3 `icon_3d_layer_*.png` + 3 `icon_3d_sdf_*.png` are `1024x1024`.
 5. **Bilingual i18n**: Confirm UI defaults to **Simplified Chinese (`zh-CN`)** and toggles cleanly to **English (`en-US`)**.
 6. **MR Passthrough Safety**: Confirm toggling MR mode hides the skybox/ground dome cleanly while keeping the coaster car, twin rails, targets, and boost gates rendered with alpha compositing.

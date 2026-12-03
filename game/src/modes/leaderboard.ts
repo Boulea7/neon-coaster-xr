@@ -1,3 +1,4 @@
+import { isTrackId } from '../core/worldTypes.ts';
 import type {
   ChallengeModeId,
   ChallengeRunInput,
@@ -6,6 +7,7 @@ import type {
   UnlockedTitle,
 } from '../core/worldTypes.ts';
 import {
+  RAINLINE_ACE,
   TITLE_DEFINITIONS,
   evaluateTitleForRun,
   evaluateUnlockedTitlesForRun,
@@ -39,10 +41,6 @@ const TITLES_KEY = 'neon_coaster_xr_unlocked_titles_v1';
 const ACTIVE_MODE_KEY = 'neon_coaster_xr_active_mode_v1';
 const MAX_ENTRIES_PER_BUCKET = 10;
 const MAX_TOTAL_ENTRIES = 80;
-
-function isTrackId(value: unknown): value is TrackId {
-  return value === 'nightCity2077' || value === 'arcaneCastle';
-}
 
 function sanitizeFiniteNumber(value: unknown, min = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -121,14 +119,17 @@ function parseEntry(raw: unknown): LeaderboardEntry | null {
       ? obj.titleEn.trim()
       : 'Rail Initiate';
 
+  // Version 1 score rows stored both translated labels without a title ID.
+  const legacyRainlineTitle = titleZh === '夜城骇客王牌' || titleEn === 'Night City Netrunner Ace';
+
   return {
     trackId: obj.trackId,
     modeId: obj.modeId,
     score,
     maxCombo,
     lapTimeSec,
-    titleZh,
-    titleEn,
+    titleZh: legacyRainlineTitle ? RAINLINE_ACE.zh : titleZh,
+    titleEn: legacyRainlineTitle ? RAINLINE_ACE.en : titleEn,
     achievedAt,
   };
 }
@@ -148,8 +149,10 @@ function parseTitle(raw: unknown): UnlockedTitle | null {
   ) {
     return null;
   }
+  const id = obj.id.trim();
+  if (id === RAINLINE_ACE.id) return { ...RAINLINE_ACE };
   return {
-    id: obj.id.trim(),
+    id,
     zh: obj.zh.trim(),
     en: obj.en.trim(),
   };

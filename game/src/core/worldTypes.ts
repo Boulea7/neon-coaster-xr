@@ -1,7 +1,14 @@
 import type * as THREE from 'three';
 
-export type TrackId = 'nightCity2077' | 'arcaneCastle';
-export type WorldTheme = 'cyberpunk' | 'arcane';
+export const TRACK_IDS = ['nightCity2077', 'arcaneCastle', 'tidepost'] as const;
+export type TrackId = typeof TRACK_IDS[number];
+export function isTrackId(value: unknown): value is TrackId {
+  return TRACK_IDS.some((id) => id === value);
+}
+export function nextTrack(id: TrackId): TrackId {
+  return TRACK_IDS[(TRACK_IDS.indexOf(id) + 1) % TRACK_IDS.length];
+}
+export type WorldTheme = 'cyberpunk' | 'arcane' | 'maritime';
 export type Locale = 'zh-CN' | 'en-US';
 export type ComfortMode = 'full_vr' | 'comfort_vignette' | 'mr_passthrough';
 export type ChallengeModeId = 'arcade' | 'time_trial' | 'scenic' | 'mr_cockpit';
@@ -81,7 +88,7 @@ export type TrackZone =
   | 'tunnel'
   | 'scenic';
 
-export type TargetKind = 'drone' | 'wraith' | 'boost_gate' | 'barrier';
+export type TargetKind = 'drone' | 'wraith' | 'boost_gate' | 'barrier' | 'postmark';
 
 export interface TrackWaypoint {
   readonly pos: readonly [number, number, number];
@@ -141,10 +148,12 @@ export interface InteractiveTarget {
   readonly u: number;
   /** Renderable root object (engine supports both ray-sphere hit tests and Three.js raycast). */
   readonly mesh: THREE.Object3D;
+  /** Some targets are available only within sight of their own section. */
+  inRange?: boolean;
   /** Forgiving hit sphere radius in meters for smooth 90fps VR aiming. */
   readonly hitRadius: number;
   readonly points: number;
-  /** Extra forward velocity impulse (m/s) when triggered (e.g., Quickhack Boost Gate / Starlight Ring). */
+  /** Extra forward velocity impulse (m/s) when triggered (e.g., Signal Boost Gate / Starlight Ring). */
   readonly boostImpulse?: number;
   /** Breach Slow-Mo / Arcane Surge energy charge in [0, 1]. */
   readonly breachCharge?: number;
@@ -162,6 +171,7 @@ export interface HitOutcome {
 }
 
 export interface RideTelemetry {
+  readonly targetsEnabled?: boolean;
   readonly u: number;
   readonly speedMps: number;
   readonly speedKmh: number;

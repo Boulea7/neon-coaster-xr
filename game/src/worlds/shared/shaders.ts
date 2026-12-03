@@ -42,6 +42,7 @@ function createProceduralTexture(
 // ============================================================================
 
 export function createAnimatedRailMaterial(options: {
+  keyDirection: THREE.Vector3;
   baseColor: number;
   pulseColor: number;
   secondaryColor: number;
@@ -52,6 +53,7 @@ export function createAnimatedRailMaterial(options: {
     uniforms: {
       uTime: { value: 0 },
       uBaseColor: { value: new THREE.Color(options.baseColor) },
+      uKeyDirection: { value: options.keyDirection },
       uPulseColor: { value: new THREE.Color(options.pulseColor) },
       uSecondaryColor: { value: new THREE.Color(options.secondaryColor) },
       uPulseSpeed: { value: options.pulseSpeed ?? 0.28 },
@@ -75,6 +77,7 @@ export function createAnimatedRailMaterial(options: {
     fragmentShader: /* glsl */ `
       uniform float uTime;
       uniform vec3 uBaseColor;
+      uniform vec3 uKeyDirection;
       uniform vec3 uPulseColor;
       uniform vec3 uSecondaryColor;
       uniform float uPulseSpeed;
@@ -87,18 +90,23 @@ export function createAnimatedRailMaterial(options: {
       varying vec3 vViewDir;
 
       void main() {
-        float fresnel = pow(1.0 - max(0.0, dot(normalize(vNormalDir), normalize(vViewDir))), 2.2);
+        vec3 n = normalize(vNormalDir);
+        vec3 viewDir = normalize(vViewDir);
+        float fresnel = pow(1.0 - max(0.0, dot(n, viewDir)), 2.2);
+        float skyLight = max(dot(n, uKeyDirection), 0.0);
+        float specular = pow(max(dot(n, normalize(viewDir + uKeyDirection)), 0.0), 28.0);
         float speedMult = 1.0 + uBoost * 2.4;
         float wave = fract(vUv.x * uPulseRepeat - uTime * uPulseSpeed * speedMult);
-        float pulse = smoothstep(0.18, 0.0, abs(wave - 0.5));
+        float pulse = 1.0 - smoothstep(0.0, 0.18, abs(wave - 0.5));
         float fineRipple = 0.5 + 0.5 * sin(vUv.x * uPulseRepeat * 6.28318 * 3.0 - uTime * 7.0);
 
         vec3 accent = mix(uPulseColor, uSecondaryColor, 0.35 + 0.35 * sin(vUv.x * 37.0 + uTime * 1.4));
         accent = mix(accent, vec3(1.0, 0.94, 0.65), uBoost * 0.55);
         accent = mix(accent, vec3(0.45, 0.95, 1.0), uBreach * 0.45);
 
-        vec3 col = uBaseColor * (0.55 + 0.45 * fresnel);
-        col += accent * (pulse * (1.25 + uBoost * 0.85) + fresnel * 0.8 + fineRipple * 0.14);
+        vec3 col = (uBaseColor + vec3(0.11, 0.12, 0.14)) * (0.45 + 0.7 * skyLight);
+        col += vec3(0.85, 0.9, 0.96) * specular * (0.35 + 0.4 * fresnel);
+        col += accent * (pulse * (0.92 + uBoost * 0.85) + fresnel * 0.44 + fineRipple * 0.09);
         gl_FragColor = vec4(col, 1.0);
       }
     `,
@@ -106,7 +114,7 @@ export function createAnimatedRailMaterial(options: {
 }
 
 // ============================================================================
-// 2. CYBERPUNK 2077 SHADERS & HOLOGRAPHIC BILLBOARD ATLAS
+// 2. RAINLINE CITY SHADERS & HOLOGRAPHIC BILLBOARD ATLAS
 // ============================================================================
 
 /**
@@ -114,11 +122,12 @@ export function createAnimatedRailMaterial(options: {
  * Renders illuminated office grids, neon penthouse bands, vertical light edges,
  * and distance fog in a single instanced draw call.
  */
-export function createCyberSkyscraperMaterial(fogColor: number, fogDensity: number): THREE.ShaderMaterial {
+export function createCyberSkyscraperMaterial(fogColor: number, fogDensity: number, keyDirection: THREE.Vector3): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
+      uKeyDirection: { value: keyDirection },
       uTime: { value: 0 },
-      uFogColor: { value: new THREE.Color(fogColor) },
+      uFogColor: { value: new THREE.Color(fogColor).convertLinearToSRGB() },
       uFogDensity: { value: fogDensity },
     },
     vertexShader: /* glsl */ `
@@ -166,14 +175,15 @@ export function createCyberSkyscraperMaterial(fogColor: number, fogDensity: numb
         return fract(p.x * p.y);
       }
 
+      uniform vec3 uKeyDirection;
+
       void main() {
         vec3 n = normalize(vWorldNormal);
         float isRoof = step(0.75, n.y);
 
-        // Dark architectural gunmetal base
-        vec3 baseCol = vec3(0.032, 0.038, 0.068);
-        // Subtle sky gradient sheen on roofs & upper floors
-        baseCol += vec3(0.02, 0.015, 0.045) * clamp(vWorldPos.y / 140.0, 0.0, 1.0);
+        float skyLight = max(dot(n, uKeyDirection), 0.0);
+        vec3 baseCol = vec3(0.044, 0.063, 0.09) + vec3(0.16, 0.125, 0.105) * skyLight;
+        baseCol += vec3(0.025, 0.032, 0.045) * clamp(vWorldPos.y / 140.0, 0.0, 1.0);
 
         // World-space architectural window grid on vertical walls
         vec2 wallUv = abs(n.x) > 0.5 ? vWorldPos.zy : vWorldPos.xy;
@@ -182,17 +192,20 @@ export function createCyberSkyscraperMaterial(fogColor: number, fogDensity: numb
         vec2 cellId = floor(grid);
         vec2 cellUv = fract(grid);
 
-        float winMask = step(0.18, cellUv.x) * step(cellUv.x, 0.84)
-                      * step(0.26, cellUv.y) * step(cellUv.y, 0.78);
+        vec2 edge = clamp(fwidth(grid), vec2(0.012), vec2(0.12));
+        vec2 window = smoothstep(vec2(0.18, 0.28) - edge, vec2(0.18, 0.28) + edge, cellUv)
+                    * (1.0 - smoothstep(vec2(0.82, 0.76) - edge, vec2(0.82, 0.76) + edge, cellUv));
+        float winMask = window.x * window.y;
         vec2 seedBias = floor(vInstColor.rg * 41.0 + 0.5);
         float rnd = hash21(cellId + seedBias);
         float lit = step(0.46, rnd);
 
         // Occasional animated cyber floor scan
         float floorPulse = smoothstep(0.95, 1.0, sin(vWorldPos.y * 0.14 - uTime * 1.8 + vInstColor.b * 6.28));
-        vec3 warmWin = vec3(1.0, 0.78, 0.45);
-        vec3 coolWin = mix(vec3(0.35, 0.88, 1.0), vInstColor, 0.58);
-        vec3 winCol = mix(coolWin, warmWin, step(0.76, hash21(cellId * 1.7 + vec2(9.1, 4.3))));
+        vec3 warmWin = vec3(1.0, 0.77, 0.52);
+        vec3 coolWin = mix(vec3(0.59, 0.73, 0.86), vInstColor, 0.16);
+        vec3 winCol = mix(coolWin, warmWin, step(0.59, hash21(cellId * 1.7 + vec2(9.1, 4.3))));
+        winCol *= 0.71 + 0.29 * cellUv.y;
 
         // Vertical corner neon strip accents on building edges
         float edgeX = smoothstep(0.455, 0.495, abs(vLocalPos.x));
@@ -202,13 +215,13 @@ export function createCyberSkyscraperMaterial(fogColor: number, fogDensity: numb
 
         vec3 col = baseCol;
         if (isRoof < 0.5) {
-          col += winCol * winMask * lit * (0.48 + 0.52 * rnd);
-          col += vInstColor * (cornerStrip * 1.15 + floorPulse * winMask * 0.45);
-          col += vInstColor * roofTrim * 1.35;
+          col += winCol * winMask * lit * (0.32 + 0.48 * rnd);
+          col += vInstColor * (cornerStrip * 0.54 + floorPulse * winMask * 0.2);
+          col += vInstColor * roofTrim * 0.65;
         } else {
           // Rooftop helipad / neon rim border
           float rim = max(edgeX, edgeZ);
-          col += vInstColor * rim * 1.25;
+          col += vInstColor * rim * 0.62;
         }
 
         // Exponential squared distance fog
@@ -247,9 +260,9 @@ export function createHoloBillboardAtlas(): THREE.Texture {
         bgBot: 'rgba(18, 4, 42, 0.88)',
         border: '#00f5ff',
         accent: '#ff2a85',
-        title: '新夜城 2077',
-        sub: 'NEO-METRO SKYLINE',
-        tag: 'SECTOR 09 // 90Hz',
+        title: '雨线城',
+        sub: 'RAINLINE CITY',
+        tag: 'ELEVATED LINE 09',
         motif: 'wave',
       },
       {
@@ -287,8 +300,8 @@ export function createHoloBillboardAtlas(): THREE.Texture {
         bgBot: 'rgba(4, 18, 32, 0.88)',
         border: '#00ffaa',
         accent: '#00e1ff',
-        title: '量子入侵',
-        sub: 'QUICKHACK PROTOCOL',
+        title: '信号增幅',
+        sub: 'SIGNAL BOOST',
         tag: 'BREACH READY [OK]',
         motif: 'grid',
       },
@@ -544,23 +557,21 @@ export function createNeonRainMaterial(): THREE.ShaderMaterial {
 }
 
 /**
- * Reflective wet cyber-grid asphalt floor below Night City 2077 (hidden in MR mode).
+ * Reflective wet cyber-grid asphalt floor below Rainline City (hidden in MR mode).
  */
 export function createWetGridFloorMaterial(fogColor: number, fogDensity: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
-      uFogColor: { value: new THREE.Color(fogColor) },
+      uFogColor: { value: new THREE.Color(fogColor).convertLinearToSRGB() },
       uFogDensity: { value: fogDensity },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorldPos;
-      varying float vDist;
       void main() {
         vec4 wp = modelMatrix * vec4(position, 1.0);
         vWorldPos = wp.xyz;
         vec4 mv = viewMatrix * wp;
-        vDist = length(mv.xyz);
         gl_Position = projectionMatrix * mv;
       }
     `,
@@ -569,7 +580,6 @@ export function createWetGridFloorMaterial(fogColor: number, fogDensity: number)
       uniform vec3 uFogColor;
       uniform float uFogDensity;
       varying vec3 vWorldPos;
-      varying float vDist;
 
       void main() {
         vec2 p = vWorldPos.xz;
@@ -589,11 +599,13 @@ export function createWetGridFloorMaterial(fogColor: number, fogDensity: number)
         vec3 magenta = vec3(1.0, 0.16, 0.54);
         vec3 reflection = mix(cyan, magenta, shimmer) * (0.08 + 0.08 * ripple);
 
-        vec3 col = base + reflection;
-        col += cyan * majorLine * 0.72;
-        col += magenta * minorLine * (0.45 + 0.35 * shimmer);
+        vec3 col = base + reflection * 0.6;
+        col += cyan * majorLine * 0.4;
+        col += magenta * minorLine * (0.25 + 0.2 * shimmer);
 
-        float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vDist * vDist * 0.85);
+        // A single quad spans the whole ground plane, so fog uses the actual surface point.
+        vec3 toEye = cameraPosition - vWorldPos;
+        float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * dot(toEye, toEye) * 0.85);
         col = mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0));
         gl_FragColor = vec4(col, 1.0);
       }
@@ -604,19 +616,21 @@ export function createWetGridFloorMaterial(fogColor: number, fogDensity: number)
 /**
  * Cyberpunk smog-lit night sky dome with orbital ring & horizon neon glow (hidden in MR mode).
  */
-export function createCyberSkyDomeMaterial(): THREE.ShaderMaterial {
+export function createCyberSkyDomeMaterial(keyDirection: THREE.Vector3): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
+      uKeyDirection: { value: keyDirection },
       uTime: { value: 0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
       void main() {
-        vDir = normalize(position);
+        vDir = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `,
     fragmentShader: /* glsl */ `
+      uniform vec3 uKeyDirection;
       uniform float uTime;
       varying vec3 vDir;
 
@@ -624,22 +638,25 @@ export function createCyberSkyDomeMaterial(): THREE.ShaderMaterial {
         vec3 d = normalize(vDir);
         float h = clamp(d.y, 0.0, 1.0);
 
-        vec3 zenith = vec3(0.012, 0.016, 0.048);
-        vec3 midSky = vec3(0.055, 0.024, 0.115);
-        vec3 horizon = vec3(0.24, 0.05, 0.22);
+        vec3 zenith = vec3(0.035, 0.055, 0.105);
+        vec3 midSky = vec3(0.09, 0.14, 0.23);
+        vec3 horizon = vec3(0.23, 0.245, 0.295);
 
         vec3 col = mix(horizon, midSky, smoothstep(0.0, 0.24, h));
         col = mix(col, zenith, smoothstep(0.22, 0.78, h));
 
-        // Cyan/magenta megacity atmospheric glow along horizon
+        // Warm last light spreads through haze while the rest of the sky stays cool.
+        float sunset = pow(max(dot(d, uKeyDirection), 0.0), 5.0);
+        col += vec3(0.31, 0.17, 0.08) * sunset;
+
         float azim = atan(d.z, d.x);
         float cityGlow = (0.5 + 0.5 * sin(azim * 4.0 + uTime * 0.15)) * exp(-h * 7.5);
-        col += mix(vec3(0.0, 0.52, 0.75), vec3(0.88, 0.12, 0.48), 0.5 + 0.5 * cos(azim * 2.0)) * cityGlow * 0.42;
+        col += mix(vec3(0.0, 0.52, 0.75), vec3(0.88, 0.12, 0.48), 0.5 + 0.5 * cos(azim * 2.0)) * cityGlow * 0.17;
 
         // Subtle high-altitude orbital ring band across the night sky
         float ringPlane = abs(d.y - 0.34 - d.x * 0.22);
-        float orbitalBand = smoothstep(0.012, 0.0, ringPlane) * smoothstep(0.08, 0.25, h);
-        col += vec3(0.35, 0.85, 1.0) * orbitalBand * 0.48;
+        float orbitalBand = (1.0 - smoothstep(0.0, 0.012, ringPlane)) * smoothstep(0.08, 0.25, h);
+        col += vec3(0.35, 0.85, 1.0) * orbitalBand * 0.17;
 
         // Soft drifting cyber smog clouds
         float cloud = sin(d.x * 9.0 + uTime * 0.09) * cos(d.z * 8.0 - uTime * 0.07);
@@ -660,11 +677,12 @@ export function createCyberSkyDomeMaterial(): THREE.ShaderMaterial {
 /**
  * Instanced Gothic Castle Ashlar Stone + Glowing Warm Pointed-Arch Windows Shader.
  */
-export function createGothicStoneMaterial(fogColor: number, fogDensity: number): THREE.ShaderMaterial {
+export function createGothicStoneMaterial(fogColor: number, fogDensity: number, moonDirection: THREE.Vector3): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
+      uMoonDirection: { value: moonDirection },
       uTime: { value: 0 },
-      uFogColor: { value: new THREE.Color(fogColor) },
+      uFogColor: { value: new THREE.Color(fogColor).convertLinearToSRGB() },
       uFogDensity: { value: fogDensity },
     },
     vertexShader: /* glsl */ `
@@ -679,7 +697,9 @@ export function createGothicStoneMaterial(fogColor: number, fogDensity: number):
         vec3 instCol = vec3(1.0, 0.82, 0.48);
         #ifdef USE_INSTANCING
           localP = instanceMatrix * localP;
-          n = mat3(instanceMatrix) * n;
+          // Towers scale to different radii and heights. Correct the wall normal before lighting.
+          mat3 basis = mat3(instanceMatrix);
+          n = basis * (n / vec3(dot(basis[0], basis[0]), dot(basis[1], basis[1]), dot(basis[2], basis[2])));
         #endif
         #ifdef USE_INSTANCING_COLOR
           instCol = instanceColor;
@@ -694,6 +714,7 @@ export function createGothicStoneMaterial(fogColor: number, fogDensity: number):
       }
     `,
     fragmentShader: /* glsl */ `
+      uniform vec3 uMoonDirection;
       uniform float uTime;
       uniform vec3 uFogColor;
       uniform float uFogDensity;
@@ -711,8 +732,7 @@ export function createGothicStoneMaterial(fogColor: number, fogDensity: number):
 
       void main() {
         vec3 n = normalize(vWorldNormal);
-        vec3 moonDir = normalize(vec3(0.45, 0.78, -0.42));
-        float moonDiff = max(0.0, dot(n, moonDir));
+        float moonDiff = max(0.0, dot(n, uMoonDirection));
 
         // Ashlar stone blocks texture procedurally
         float wallX = abs(n.x) > 0.5 ? vWorldPos.z : vWorldPos.x;
@@ -721,9 +741,9 @@ export function createGothicStoneMaterial(fogColor: number, fogDensity: number):
         float stoneY = fract(vWorldPos.y * 0.7);
         float mortar = smoothstep(0.04, 0.09, stoneX) * smoothstep(0.05, 0.12, stoneY);
 
-        vec3 stoneDark = vec3(0.08, 0.085, 0.14);
-        vec3 stoneMoon = vec3(0.24, 0.27, 0.39);
-        vec3 col = mix(stoneDark, stoneMoon, moonDiff * 0.75 + 0.15) * (0.76 + 0.24 * mortar);
+        vec3 stoneDark = vec3(0.10, 0.115, 0.15);
+        vec3 stoneMoon = vec3(0.37, 0.42, 0.51);
+        vec3 col = mix(stoneDark, stoneMoon, moonDiff) * (0.82 + 0.18 * mortar);
 
         // Glowing warm arched castle windows on vertical walls
         if (abs(n.y) < 0.45) {
@@ -732,14 +752,23 @@ export function createGothicStoneMaterial(fogColor: number, fogDensity: number):
           vec2 wuv = fract(winGrid) - vec2(0.5);
 
           // Gothic pointed arch window silhouette
-          float archTop = 0.32 - abs(wuv.x) * 1.1;
-          float inArch = step(abs(wuv.x), 0.22) * step(-0.30, wuv.y) * step(wuv.y, archTop);
+          float archTop = 0.29 - abs(wuv.x) * 1.3;
+          float opening = min(0.16 - abs(wuv.x), min(wuv.y + 0.28, archTop - wuv.y));
+          float aa = clamp(max(fwidth(winGrid.x), fwidth(winGrid.y)), 0.012, 0.055);
+          float inArch = smoothstep(-aa, aa, opening);
+          float mullion = smoothstep(0.003, 0.018 + aa, abs(wuv.x));
+          float transom = smoothstep(0.005, 0.018 + aa, abs(wuv.y + 0.04));
           vec2 seedBias = floor(vInstColor.rb * 19.0 + 0.5);
-          float litChance = step(0.30, hash21(winId + seedBias));
-          float candleFlicker = 0.88 + 0.12 * sin(uTime * 5.2 + winId.x * 7.3 + winId.y * 4.1);
+          float litChance = smoothstep(0.38, 0.89, hash21(winId + seedBias));
+          float candleFlicker = 0.94 + 0.06 * sin(uTime * 5.2 + winId.x * 7.3 + winId.y * 4.1);
 
           vec3 warmGlow = mix(vec3(1.0, 0.76, 0.34), vInstColor, 0.35);
-          col += warmGlow * inArch * litChance * 1.85 * candleFlicker;
+          float lowerPane = 1.0 - smoothstep(-0.22, 0.27, wuv.y);
+          col *= 1.0 - inArch * 0.45;
+          col += warmGlow * inArch * litChance * candleFlicker * (0.45 + 0.45 * lowerPane)
+               * (0.23 + 0.77 * mullion * transom);
+          float sillGlow = 1.0 - smoothstep(0.0, 0.34, length((wuv + vec2(0.0, 0.20)) * vec2(1.25, 1.6)));
+          col += warmGlow * sillGlow * litChance * (1.0 - inArch) * 0.32;
         }
 
         float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vDist * vDist);
@@ -858,19 +887,21 @@ export function createFloatingCandleWaxMaterial(): THREE.ShaderMaterial {
 /**
  * Shimmering Aurora Borealis, Twinkling Starfield & Full Moon Night Sky Dome (hidden in MR mode).
  */
-export function createArcaneAuroraSkyMaterial(): THREE.ShaderMaterial {
+export function createArcaneAuroraSkyMaterial(moonDirection: THREE.Vector3): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
+      uMoonDirection: { value: moonDirection },
       uTime: { value: 0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
       void main() {
-        vDir = normalize(position);
+        vDir = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `,
     fragmentShader: /* glsl */ `
+      uniform vec3 uMoonDirection;
       uniform float uTime;
       varying vec3 vDir;
 
@@ -902,13 +933,12 @@ export function createArcaneAuroraSkyMaterial(): THREE.ShaderMaterial {
         vec3 auroraGold = vec3(1.0, 0.82, 0.42);
         vec3 auroraCol = mix(auroraA, auroraB, smoothstep(0.18, 0.58, h));
         auroraCol = mix(auroraCol, auroraGold, 0.22 * sin(az * 2.0 + uTime * 0.4) + 0.22);
-        col += auroraCol * curtain * 0.95;
+        col += auroraCol * curtain * 0.53;
 
         // Luminous Full Moon + Silver Halo
-        vec3 moonDir = normalize(vec3(0.45, 0.52, -0.72));
-        float mDot = max(0.0, dot(d, moonDir));
-        float moonDisc = smoothstep(0.9965, 0.9982, mDot);
-        float moonHalo = pow(mDot, 22.0) * 0.42 + pow(mDot, 6.0) * 0.14;
+        float mDot = max(0.0, dot(d, uMoonDirection));
+        float moonDisc = smoothstep(0.99955, 0.99985, mDot);
+        float moonHalo = pow(mDot, 48.0) * 0.3 + pow(mDot, 7.0) * 0.085;
         col += vec3(0.88, 0.92, 1.0) * moonHalo;
         col = mix(col, vec3(1.0, 0.98, 0.90), moonDisc);
 
@@ -935,30 +965,29 @@ export function createArcaneAuroraSkyMaterial(): THREE.ShaderMaterial {
 /**
  * Starlit Reflective Midnight Lake Surface Shader (hidden in MR mode).
  */
-export function createStarlitLakeMaterial(fogColor: number, fogDensity: number): THREE.ShaderMaterial {
+export function createStarlitLakeMaterial(fogColor: number, fogDensity: number, moonDirection: THREE.Vector3): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
+      uMoonDirection: { value: moonDirection },
       uTime: { value: 0 },
-      uFogColor: { value: new THREE.Color(fogColor) },
+      uFogColor: { value: new THREE.Color(fogColor).convertLinearToSRGB() },
       uFogDensity: { value: fogDensity },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorldPos;
-      varying float vDist;
       void main() {
         vec4 wp = modelMatrix * vec4(position, 1.0);
         vWorldPos = wp.xyz;
         vec4 mv = viewMatrix * wp;
-        vDist = length(mv.xyz);
         gl_Position = projectionMatrix * mv;
       }
     `,
     fragmentShader: /* glsl */ `
+      uniform vec3 uMoonDirection;
       uniform float uTime;
       uniform vec3 uFogColor;
       uniform float uFogDensity;
       varying vec3 vWorldPos;
-      varying float vDist;
 
       void main() {
         vec2 p = vWorldPos.xz;
@@ -967,21 +996,22 @@ export function createStarlitLakeMaterial(fogColor: number, fogDensity: number):
         float ripple = (w1 + w2 * 0.5) * 0.5 + 0.5;
 
         // Deep midnight water
-        vec3 water = vec3(0.02, 0.032, 0.085);
+        vec3 water = vec3(0.044, 0.065, 0.096);
 
         // Reflected aurora shimmer bands
         float auroraReflect = pow(0.5 + 0.5 * sin(p.x * 0.045 + ripple * 1.4 + uTime * 0.45), 3.0);
         water += mix(vec3(0.1, 0.58, 0.52), vec3(0.45, 0.26, 0.78), 0.5 + 0.5 * sin(p.y * 0.03)) * auroraReflect * 0.26;
 
-        // Golden starlight & moonlight glints across ripples
-        float sparkle = pow(max(0.0, sin(p.x * 0.9 + uTime * 1.7) * cos(p.y * 0.85 - uTime * 1.4)), 10.0);
-        water += vec3(1.0, 0.9, 0.65) * sparkle * 0.75;
+        // The reflected moon follows the viewer and breaks up across the existing ripples.
+        vec3 waveNormal = normalize(vec3(w1 * 0.08, 1.0, w2 * 0.075));
+        vec3 halfDir = normalize(uMoonDirection + normalize(cameraPosition - vWorldPos));
+        float facing = max(dot(waveNormal, halfDir), 0.0);
+        float moonGlint = pow(facing, 116.0) + 0.13 * pow(facing, 14.0);
+        water += vec3(0.76, 0.85, 1.0) * moonGlint;
 
-        // Soft moonbeam path along +X / -Z reflection axis
-        float moonAxis = exp(-abs(p.x * 0.72 + p.y * 0.45) * 0.015);
-        water += vec3(0.75, 0.84, 1.0) * moonAxis * (0.12 + 0.14 * ripple);
-
-        float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vDist * vDist * 0.8);
+        // A single quad spans the whole ground plane, so fog uses the actual surface point.
+        vec3 toEye = cameraPosition - vWorldPos;
+        float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * dot(toEye, toEye) * 0.8);
         water = mix(water, uFogColor, clamp(fogFactor, 0.0, 1.0));
         gl_FragColor = vec4(water, 1.0);
       }

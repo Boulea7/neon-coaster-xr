@@ -18,6 +18,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -33,20 +34,58 @@ import androidx.core.view.WindowInsetsControllerCompat
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
+    private val gameBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            webView.evaluateJavascript("window.__NEON_COASTER__?.handleBack?.()") { handled ->
+                if (handled != "true" && !isFinishing && !isDestroyed) {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        }
+    }
 
     private inner class HostJsBridge(private val baseUrl: String) {
         @JavascriptInterface
         fun isAndroidHost(): Boolean = true
 
         @JavascriptInterface
+        fun setBackEnabled(enabled: Boolean) {
+            runOnUiThread { gameBack.isEnabled = enabled }
+        }
+
+        @JavascriptInterface
         fun openPicoBrowser(track: String?, mode: String?, lang: String?) {
-            val safeTrack = if (track == "arcaneCastle") "arcaneCastle" else "nightCity2077"
+            openPicoBrowserWithSettings(track, mode, lang, null, false)
+        }
+
+        @JavascriptInterface
+        fun openPicoBrowserWithSettings(
+            track: String?, mode: String?, lang: String?, challenge: String?, muted: Boolean,
+        ) {
+            val safeTrack = when (track) {
+                "arcaneCastle", "tidepost" -> track
+                else -> "nightCity2077"
+            }
             val safeMode = when (mode) {
                 "full_vr", "comfort_vignette", "mr_passthrough" -> mode
                 else -> "comfort_vignette"
             }
             val safeLang = if (lang == "en-US") "en-US" else "zh-CN"
-            val targetUrl = "$baseUrl/?track=$safeTrack&mode=$safeMode&lang=$safeLang"
+            val display = if (safeMode == "mr_passthrough") "immersive-ar" else "immersive-vr"
+            val targetUrl = Uri.parse(baseUrl).buildUpon()
+                .appendQueryParameter("track", safeTrack)
+                .appendQueryParameter("mode", safeMode)
+                .appendQueryParameter("lang", safeLang)
+                .appendQueryParameter("display", display)
+                .appendQueryParameter("muted", if (muted) "1" else "0")
+                .apply {
+                    if (challenge in setOf("arcade", "time_trial", "scenic", "mr_cockpit")) {
+                        appendQueryParameter("challenge", challenge)
+                    }
+                }
+                .build()
+                .toString()
             runOnUiThread {
                 launchInPicoWebXrBrowser(targetUrl)
             }
@@ -63,6 +102,7 @@ class MainActivity : AppCompatActivity() {
 
         val root = buildUi(app.localServer.baseUrl)
         setContentView(root)
+        onBackPressedDispatcher.addCallback(this, gameBack)
 
         handleLaunchIntent(intent, app.localServer.baseUrl)
     }
@@ -94,7 +134,6 @@ class MainActivity : AppCompatActivity() {
 
         webView = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#050814"))
-            setLayerType(View.LAYER_TYPE_HARDWARE, null)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
@@ -149,6 +188,7 @@ class MainActivity : AppCompatActivity() {
             ?: "zh-CN"
 
         val launchUrl = "$baseUrl/?track=${Uri.encode(track)}&mode=${Uri.encode(mode)}&lang=${Uri.encode(lang)}"
+        gameBack.isEnabled = false
         webView.loadUrl(launchUrl)
 
         val autoBrowser = intent?.getBooleanExtra("launch_pico_browser", false) == true
@@ -182,14 +222,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
+    override fun onStart() {
+        super.onStart()
+        // A visible spatial window can lose input focus while another panel is active.
         webView.onResume()
     }
 
-    override fun onPause() {
-        super.onPause()
+    override fun onStop() {
         webView.onPause()
+        super.onStop()
     }
 
     override fun onDestroy() {

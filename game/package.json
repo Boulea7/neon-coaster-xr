@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "NEON COASTER 2077 x ARCANE EXPRESS — 90fps WebXR VR/MR Roller Coaster Game for PICO Space Pro",
+  "description": "Neon Coaster XR — three offline WebXR rides for PICO Space Pro",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",

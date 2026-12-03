@@ -31,8 +31,9 @@ import {
 } from './shared/trackGeometry.ts';
 
 const BG_COLOR = 0x050819;
-const FOG_COLOR = 0x0b1026;
+const FOG_COLOR = 0x252d40;
 const FOG_DENSITY = 0.0021;
+const MOON_DIRECTION = new THREE.Vector3(-0.42, 0.49, -0.76).normalize();
 
 /**
  * ~1060m closed-loop Grand Arcane Castle magical roller coaster spline:
@@ -45,8 +46,8 @@ const FOG_DENSITY = 0.0021;
  */
 const ARCANE_CASTLE_WAYPOINTS: ReadonlyArray<TrackWaypoint> = [
   // 0-1: Moonlit stone station launch (heading -Z)
-  { pos: [0, 22, 28], zone: 'station' },
-  { pos: [0, 22, -16], zone: 'station' },
+  { pos: [0, 22, 28], zone: 'station', bankOverride: 0 },
+  { pos: [0, 22, -16], zone: 'station', bankOverride: 0 },
   // 2-5: Soaring Gothic Castle Viaduct Archways (22m -> 92m enchanted climb)
   { pos: [4, 34, -58], zone: 'lift' },
   { pos: [18, 56, -104], zone: 'lift' },
@@ -160,22 +161,22 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
     // ------------------------------------------------------------------------
     // 1. MOONLIT & CANDLELIT ATMOSPHERIC LIGHTING
     // ------------------------------------------------------------------------
-    const hemiLight = new THREE.HemisphereLight(0x7ca2ff, 0x261a3d, 1.0);
+    const hemiLight = new THREE.HemisphereLight(0xb9cbe2, 0x5c4b3d, 1.05);
     worldRoot.add(hemiLight);
 
-    const moonLight = new THREE.DirectionalLight(0xb8d0ff, 1.35);
-    moonLight.position.set(110, 180, -160);
+    const moonLight = new THREE.DirectionalLight(0xd3e4ff, 2.15);
+    moonLight.position.copy(MOON_DIRECTION);
     worldRoot.add(moonLight);
 
-    const candleBounce = new THREE.DirectionalLight(0xffb84d, 0.72);
-    candleBounce.position.set(-90, 75, 110);
+    const candleBounce = new THREE.DirectionalLight(0xffc593, 0.5);
+    candleBounce.position.set(96, 38, 104);
     worldRoot.add(candleBounce);
 
     // ------------------------------------------------------------------------
     // 2. AURORA & STARFIELD SKY DOME + STARLIT REFLECTIVE LAKE (Hidden in MR)
     // ------------------------------------------------------------------------
     const skyGeo = new THREE.SphereGeometry(780, 30, 22);
-    const skyMat = createArcaneAuroraSkyMaterial();
+    const skyMat = createArcaneAuroraSkyMaterial(MOON_DIRECTION);
     disposables.push(skyGeo, skyMat);
     const skyDome = new THREE.Mesh(skyGeo, skyMat);
     skyDome.position.set(85, 30, 20);
@@ -184,7 +185,7 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
 
     const lakeGeo = new THREE.PlaneGeometry(1450, 1450);
     lakeGeo.rotateX(-Math.PI / 2);
-    const lakeMat = createStarlitLakeMaterial(FOG_COLOR, FOG_DENSITY);
+    const lakeMat = createStarlitLakeMaterial(FOG_COLOR, FOG_DENSITY, MOON_DIRECTION);
     disposables.push(lakeGeo, lakeMat);
     const lakeMesh = new THREE.Mesh(lakeGeo, lakeMat);
     lakeMesh.position.set(85, 0, 20);
@@ -194,6 +195,7 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
     // 3. ENCHANTED GOLD-RUNE TWIN RAILS, OAK/BRASS TIES & STONE VIADUCT PIERS
     // ------------------------------------------------------------------------
     const railMat = createAnimatedRailMaterial({
+      keyDirection: MOON_DIRECTION,
       baseColor: 0x3b2c1a,
       pulseColor: 0xffd86b,
       secondaryColor: 0x9b5cff,
@@ -219,7 +221,7 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
       emissive: 0x5c3c08,
       emissiveIntensity: 0.5,
     });
-    const stonePierMat = createGothicStoneMaterial(FOG_COLOR, FOG_DENSITY);
+    const stonePierMat = createGothicStoneMaterial(FOG_COLOR, FOG_DENSITY, MOON_DIRECTION);
     disposables.push(railMat, spineMat, tieMat, brassTieAccentMat, stonePierMat);
 
     const builtTrack = buildRollerCoasterTrack(ctx, {
@@ -248,10 +250,10 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
     // ------------------------------------------------------------------------
     const pointedArchGeo = createGothicPointedArchGeometry(5.6, 8.2, 0.48);
     const hallArchMat = new THREE.MeshStandardMaterial({
-      color: 0x2c3045,
-      metalness: 0.25,
-      roughness: 0.72,
-      emissive: 0x281e12,
+      color: 0x5a6472,
+      metalness: 0.12,
+      roughness: 0.83,
+      emissive: 0x252d3d,
       emissiveIntensity: 0.32,
     });
     disposables.push(pointedArchGeo, hallArchMat);
@@ -644,7 +646,7 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
     // ------------------------------------------------------------------------
     // 10. ORNATE WOODEN & BRASS ENCHANTED COASTER CAR + WAND FOCUS CRYSTAL
     // ------------------------------------------------------------------------
-    const { cockpitRoot, hudAnchor, muzzleAnchors, wandCrystal, cockpitDisposables } =
+    const { cockpitRoot, hudAnchor, muzzleAnchors, updateWand, cockpitDisposables } =
       buildArcaneCockpit();
     disposables.push(...cockpitDisposables);
 
@@ -940,10 +942,8 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
           b.hexMesh.rotation.z = elapsed * 1.9 + b.phase;
         }
 
-        wandFlash = Math.max(0, wandFlash - dt * 4.5);
-        wandCrystal.rotation.y = elapsed * 2.6;
-        wandCrystal.position.y = 0.74 + Math.sin(elapsed * 3.2) * 0.025;
-        wandCrystal.scale.setScalar(1 + wandFlash * 0.45);
+        wandFlash = ride.paused ? 0 : Math.max(0, wandFlash - dt * 4.5);
+        updateWand(elapsed, wandFlash);
 
         fxPool.update(dt, elapsed, ride.carPosition);
       },
@@ -1084,12 +1084,14 @@ function buildArcaneCockpit(): {
   cockpitRoot: THREE.Group;
   hudAnchor: THREE.Object3D;
   muzzleAnchors: THREE.Object3D[];
-  wandCrystal: THREE.Object3D;
+  updateWand(elapsed: number, flash: number): void;
   cockpitDisposables: Array<{ dispose(): void }>;
 } {
   const disposables: Array<{ dispose(): void }> = [];
   const cockpitRoot = new THREE.Group();
   cockpitRoot.name = 'Arcane_Cockpit';
+  const fallbackProw = new THREE.Group();
+  cockpitRoot.add(fallbackProw);
 
   const mahoganyMat = new THREE.MeshStandardMaterial({
     color: 0x3b1f14,
@@ -1121,13 +1123,13 @@ function buildArcaneCockpit(): {
   const prowMesh = new THREE.Mesh(prowGeo, mahoganyMat);
   prowMesh.position.set(0, 0.42, -1.2);
   prowMesh.rotation.x = 0.14;
-  cockpitRoot.add(prowMesh);
+  fallbackProw.add(prowMesh);
 
   const dashBarGeo = new THREE.CylinderGeometry(0.036, 0.036, 1.28, 10);
   dashBarGeo.rotateZ(Math.PI / 2);
   const dashBar = new THREE.Mesh(dashBarGeo, brassMat);
   dashBar.position.set(0, 0.64, -1.16);
-  cockpitRoot.add(dashBar);
+  fallbackProw.add(dashBar);
 
   const sidePanelGeo = new THREE.BoxGeometry(0.14, 0.44, 1.86);
   const brassRailGeo = new THREE.CylinderGeometry(0.026, 0.026, 1.82, 8);
@@ -1165,7 +1167,7 @@ function buildArcaneCockpit(): {
     cap.position.set(side * 0.62, 0.77, -1.2);
     const glass = new THREE.Mesh(lanternGlassGeo, goldGlowMat);
     glass.position.set(side * 0.62, 0.71, -1.2);
-    cockpitRoot.add(cap, glass);
+    fallbackProw.add(cap, glass);
 
     const sideMuzzle = new THREE.Object3D();
     sideMuzzle.name = side < 0 ? 'ArcaneSconceLeft' : 'ArcaneSconceRight';
@@ -1178,18 +1180,18 @@ function buildArcaneCockpit(): {
   forkGeo.rotateZ(Math.PI * 0.88);
   const fork = new THREE.Mesh(forkGeo, brassMat);
   fork.position.set(0, 0.66, -1.44);
-  cockpitRoot.add(fork);
+  fallbackProw.add(fork);
 
   const wandCrystalGeo = new THREE.OctahedronGeometry(0.085, 0);
   wandCrystalGeo.scale(0.68, 1.45, 0.68);
   const wandCrystal = new THREE.Mesh(wandCrystalGeo, crystalMat);
   wandCrystal.position.set(0, 0.74, -1.44);
-  cockpitRoot.add(wandCrystal);
+  fallbackProw.add(wandCrystal);
 
   const wandHaloGeo = new THREE.TorusGeometry(0.14, 0.012, 6, 20);
   const wandHalo = new THREE.Mesh(wandHaloGeo, goldGlowMat);
   wandHalo.position.set(0, 0.74, -1.44);
-  cockpitRoot.add(wandHalo);
+  fallbackProw.add(wandHalo);
   disposables.push(forkGeo, wandCrystalGeo, wandHaloGeo);
 
   const wandMuzzle = new THREE.Object3D();
@@ -1198,8 +1200,8 @@ function buildArcaneCockpit(): {
   cockpitRoot.add(wandMuzzle);
   muzzleAnchors.unshift(wandMuzzle);
 
-  const lanternLight = new THREE.PointLight(0xffcb66, 1.55, 5.2);
-  lanternLight.position.set(0, 0.86, -0.92);
+  const lanternLight = new THREE.PointLight(0xffd8b0, 0.48, 4);
+  lanternLight.position.set(0.52, 0.79, -1.24);
   cockpitRoot.add(lanternLight);
 
   const hudAnchor = new THREE.Object3D();
@@ -1208,5 +1210,69 @@ function buildArcaneCockpit(): {
   hudAnchor.rotation.x = -0.26;
   cockpitRoot.add(hudAnchor);
 
-  return { cockpitRoot, hudAnchor, muzzleAnchors, wandCrystal, cockpitDisposables: disposables };
+  let lens: THREE.MeshStandardMaterial | undefined;
+  let restingIntensity = 1;
+  const reducedMotion = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : undefined;
+  if (typeof window !== 'undefined') {
+    disposables.push(loadCastleProw(cockpitRoot, fallbackProw, (material) => {
+      lens = material;
+      restingIntensity = material.emissiveIntensity;
+    }));
+  }
+  function updateWand(elapsed: number, flash: number): void {
+    const amount = reducedMotion?.matches ? 0 : flash;
+    if (lens) lens.emissiveIntensity = restingIntensity * (1 + 1.25 * amount);
+    if (fallbackProw.visible) {
+      wandCrystal.rotation.y = elapsed * 2.6;
+      wandCrystal.position.y = 0.74 + Math.sin(elapsed * 3.2) * 0.025;
+      wandCrystal.scale.setScalar(1 + amount * 0.45);
+    }
+  }
+  return { cockpitRoot, hudAnchor, muzzleAnchors, updateWand, cockpitDisposables: disposables };
+}
+
+function loadCastleProw(cockpit: THREE.Group, fallback: THREE.Group, onLens: (material: THREE.MeshStandardMaterial) => void): { dispose(): void } {
+  let disposed = false;
+  const resources = new Set<THREE.BufferGeometry | THREE.Material | THREE.Texture>();
+  function release(): void {
+    for (const resource of resources) {
+      if (resource instanceof THREE.Texture && typeof ImageBitmap !== 'undefined' && resource.image instanceof ImageBitmap) {
+        resource.image.close();
+      }
+      resource.dispose();
+    }
+    resources.clear();
+  }
+  // The procedural prow remains usable while the model loads or if the rider changes routes.
+  void import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
+    if (disposed) return;
+    const url = new URL('models/castle-cowling.glb', document.baseURI);
+    const { scene } = await new GLTFLoader().loadAsync(url.href);
+    scene.traverse((part) => {
+      if (!(part instanceof THREE.Mesh)) return;
+      resources.add(part.geometry);
+      for (const material of Array.isArray(part.material) ? part.material : [part.material]) {
+        resources.add(material);
+        if (!disposed && material instanceof THREE.MeshStandardMaterial && material.name.endsWith('Warm opaline lantern glass')) {
+          onLens(material);
+        }
+        for (const value of Object.values(material)) {
+          if (value instanceof THREE.Texture) resources.add(value);
+        }
+      }
+    });
+    if (disposed) {
+      release();
+      return;
+    }
+    cockpit.add(scene);
+    fallback.visible = false;
+  }).catch(() => { /* The procedural model is already in place. */ });
+
+  return {
+    dispose() {
+      disposed = true;
+      release();
+    },
+  };
 }

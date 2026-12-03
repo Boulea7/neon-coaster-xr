@@ -50,8 +50,8 @@ export const CHALLENGE_MODES: Readonly<Record<ChallengeModeId, ChallengeModeDesc
       en: 'Scenic Cruise',
     },
     description: {
-      zh: '0.82× 舒缓巡航并关闭战斗目标，纯粹沉浸欣赏夜城天际线与星夜城堡',
-      en: '0.82× tranquil cruise with combat targets disabled for pure skyline and castle sightseeing',
+      zh: '以 0.82 倍速欣赏雨线城、魔导城堡或潮汐邮路的风景，沿途关闭互动目标。',
+      en: 'Cruise at 0.82× speed through Rainline City, Arcane Castle or Tidepost Run with targets off.',
     },
     speedMultiplier: 0.82,
     targetsEnabled: false,
@@ -65,14 +65,20 @@ export const CHALLENGE_MODES: Readonly<Record<ChallengeModeId, ChallengeModeDesc
       en: 'MR Passthrough Cockpit',
     },
     description: {
-      zh: '启用 PICO 彩色透视座舱，让光轨与目标悬浮于真实房间实现零晕动畅玩',
-      en: 'Enable real-room VST passthrough cockpit with floating track and targets for ultra-comfortable MR play',
+      zh: '在支持透视的头显中，轨道和目标会显示在房间内。',
+      en: 'View the track and targets in your room on a headset that supports passthrough.',
     },
     speedMultiplier: 0.96,
     targetsEnabled: true,
     forcesMrPassthrough: true,
     comboWindowSec: 5.0,
   },
+};
+
+export const RAINLINE_ACE: UnlockedTitle = {
+  id: 'cyber_netrunner',
+  zh: '雨线王牌',
+  en: 'Rainline Ace',
 };
 
 export interface TitleDefinition extends UnlockedTitle {
@@ -113,9 +119,7 @@ export const TITLE_DEFINITIONS: ReadonlyArray<TitleDefinition> = [
     matches: (run) => run.maxCombo >= 8,
   },
   {
-    id: 'cyber_netrunner',
-    zh: '夜城骇客王牌',
-    en: 'Night City Netrunner Ace',
+    ...RAINLINE_ACE,
     tier: 4,
     matches: (run) => run.trackId === 'nightCity2077' && run.score >= 5000,
   },

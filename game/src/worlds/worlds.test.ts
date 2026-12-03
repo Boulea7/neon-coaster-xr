@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { describe, expect, it, vi } from 'vitest';
 import { CoasterSplinePhysics } from '../core/splinePhysics.ts';
 import type { RideTelemetry, WorldTrackPlugin } from '../core/worldTypes.ts';
-import { arcaneCastleWorld, getWorldById, nightCity2077World, WORLDS } from './index.ts';
+import { arcaneCastleWorld, getWorldById, nightCity2077World, tidepostWorld, WORLDS } from './index.ts';
 
 function createRideTelemetry(u: number, pos: THREE.Vector3, fwd: THREE.Vector3, mrMode = false): RideTelemetry {
   return {
@@ -62,22 +63,73 @@ function simulateLapSeconds(plugin: WorldTrackPlugin): {
   return { lapSeconds: t, maxSpeedKmh: maxSpeed, minSpeedKmh: minSpeed };
 }
 
-describe('Dual VR Roller Coaster Worlds (Night City 2077 & Arcane Castle Express)', () => {
-  it('exports both WorldTrackPlugins via WORLDS and getWorldById', () => {
-    expect(WORLDS).toHaveLength(2);
+describe('Coaster routes', () => {
+  it('pulses the visible castle lamp on fire unless the rider prefers reduced motion', async () => {
+    const preference = { matches: false };
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: URL): Uint8Array }>('node:fs');
+    const glb = readFileSync(new URL('../../public/models/castle-cowling.glb', import.meta.url));
+    vi.stubGlobal('window', { matchMedia: () => preference });
+    vi.stubGlobal('document', { baseURI: 'http://localhost/' });
+    vi.stubGlobal('self', globalThis);
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 64, height: 64 }));
+    vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(function (this: GLTFLoader) {
+      return this.parseAsync(Uint8Array.from(glb).buffer, '');
+    });
+
+    const physics = new CoasterSplinePhysics(arcaneCastleWorld.waypoints, arcaneCastleWorld.physics);
+    const world = arcaneCastleWorld.mount({
+      sampleFrame: (u, out) => physics.sampleFrame(u, out), trackLength: physics.totalLength, mrMode: false,
+    });
+    try {
+      const lens = await vi.waitFor(() => {
+        let found: THREE.MeshStandardMaterial | undefined;
+        world.cockpitRoot.traverseVisible((part) => {
+          if (part instanceof THREE.Mesh && part.material.name.includes('Warm opaline lantern glass')) found = part.material;
+        });
+        expect(found).toBeDefined();
+        return found!;
+      });
+      const restingLight = lens.emissiveIntensity;
+      const frame = physics.sampleFrame(0);
+      const ride = createRideTelemetry(0, frame.position, frame.tangent);
+      const fire = () => world.spawnShotEffect(new THREE.Vector3(), new THREE.Vector3(0, 1, -10));
+      fire();
+      world.update(1 / 90, 1, ride);
+      expect(lens.emissiveIntensity).toBeGreaterThan(restingLight);
+      world.update(.3, 1.3, ride);
+      expect(lens.emissiveIntensity).toBe(restingLight);
+      preference.matches = true;
+      fire();
+      world.update(1 / 90, 2, ride);
+      expect(lens.emissiveIntensity).toBe(restingLight);
+    } finally {
+      world.dispose();
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each(WORLDS)('boards with a level horizon on $id', (world) => {
+    const physics = new CoasterSplinePhysics(world.waypoints, world.physics);
+    expect(Math.abs(physics.sampleFrame(0).bankAngle)).toBeLessThan(0.05);
+  });
+
+  it('registers the three playable track IDs', () => {
+    expect(WORLDS).toHaveLength(3);
     expect(getWorldById('nightCity2077')).toBe(nightCity2077World);
     expect(getWorldById('arcaneCastle')).toBe(arcaneCastleWorld);
+    expect(getWorldById('tidepost')).toBe(tidepostWorld);
     expect(nightCity2077World.theme).toBe('cyberpunk');
     expect(arcaneCastleWorld.theme).toBe('arcane');
   });
 
-  it('Night City 2077 has ~900m+ closed spline, 140m+ vertical plunge, smooth 360° corkscrew, and balanced lap time', () => {
+  it('Rainline City has ~900m+ closed spline, 140m+ vertical plunge, smooth 360° corkscrew, and balanced lap time', () => {
     const physics = new CoasterSplinePhysics(nightCity2077World.waypoints, nightCity2077World.physics);
     const bounds = physics.getElevationBounds();
     const dropHeight = bounds.max - bounds.min;
 
     console.info(
-      `[NightCity2077] length=${physics.totalLength.toFixed(1)}m, minY=${bounds.min.toFixed(1)}m, maxY=${bounds.max.toFixed(1)}m, drop=${dropHeight.toFixed(1)}m`,
+      `[Rainline City] length=${physics.totalLength.toFixed(1)}m, minY=${bounds.min.toFixed(1)}m, maxY=${bounds.max.toFixed(1)}m, drop=${dropHeight.toFixed(1)}m`,
     );
 
     expect(physics.totalLength).toBeGreaterThan(850);
@@ -87,7 +139,7 @@ describe('Dual VR Roller Coaster Worlds (Night City 2077 & Arcane Castle Express
 
     const sim = simulateLapSeconds(nightCity2077World);
     console.info(
-      `[NightCity2077] lap=${sim.lapSeconds.toFixed(1)}s, speed=${sim.minSpeedKmh.toFixed(0)}..${sim.maxSpeedKmh.toFixed(0)} km/h`,
+      `[Rainline City] lap=${sim.lapSeconds.toFixed(1)}s, speed=${sim.minSpeedKmh.toFixed(0)}..${sim.maxSpeedKmh.toFixed(0)} km/h`,
     );
     expect(sim.lapSeconds).toBeGreaterThan(30);
     expect(sim.lapSeconds).toBeLessThan(110);
@@ -116,7 +168,35 @@ describe('Dual VR Roller Coaster Worlds (Night City 2077 & Arcane Castle Express
     expect(sim.lapSeconds).toBeLessThan(115);
   });
 
-  for (const plugin of WORLDS) {
+  it('carries three postmarks through a lap, including scenic mode, restart and the MR environment', () => {
+    const track = new CoasterSplinePhysics(tidepostWorld.waypoints, tidepostWorld.physics);
+    const world = tidepostWorld.mount({ sampleFrame: (u, frame) => track.sampleFrame(u, frame), trackLength: track.totalLength, mrMode: false });
+    const ride = (u: number, targetsEnabled = true) => {
+      const frame = track.sampleFrame(u);
+      world.update(1 / 60, 1, { ...createRideTelemetry(u, frame.position, frame.tangent), targetsEnabled });
+    };
+    try {
+      const marks = world.getTargets();
+      expect(marks.map((mark) => mark.id)).toEqual(['postmark-harbor', 'postmark-strait', 'postmark-grotto']);
+      expect(track.totalLength).toBeCloseTo(598, -1);
+      expect(track.getElevationBounds().max - track.getElevationBounds().min).toBeGreaterThan(48);
+      expect(simulateLapSeconds(tidepostWorld).lapSeconds).toBeCloseTo(39, -1);
+      for (const mark of marks) {
+        const point = mark.getWorldPosition(new THREE.Vector3());
+        ride(mark.u - .15); expect(world.onTargetHit(mark.id, point)).toBeNull();
+        ride(mark.u - .025, false); expect(world.onTargetHit(mark.id, point)).toBeNull();
+        ride(mark.u - .025); expect(world.onTargetHit(mark.id, point)).toMatchObject({ kind: 'postmark', points: 240 });
+        expect(world.onTargetHit(mark.id, point)).toBeNull();
+      }
+      world.resetForLap();
+      expect(marks.every((mark) => mark.alive)).toBe(true);
+      const cave = world.worldRoot.getObjectByName('Tidepost sea, limestone cavern and offshore islands')!;
+      world.setMrMode(true); expect(cave.visible).toBe(false); expect(world.cockpitRoot.visible).toBe(true);
+      world.setMrMode(false); expect(cave.visible).toBe(true);
+    } finally { world.dispose(); }
+  });
+
+  for (const plugin of [nightCity2077World, arcaneCastleWorld]) {
     it(`mounts, animates, handles target hits, MR passthrough toggling, lap reset, and 90fps draw-call budget for ${plugin.id}`, () => {
       const physics = new CoasterSplinePhysics(plugin.waypoints, plugin.physics);
       const world = plugin.mount({

@@ -13,7 +13,7 @@ export interface BarHarmony {
 }
 
 /**
- * 2077 Dark-Synthwave 4-bar D minor progression (Dm -> Bbmaj7 -> Cadd9 -> A7)
+ * Rainline City dark synthwave 4-bar D minor progression (Dm -> Bbmaj7 -> Cadd9 -> A7)
  * across 16 sixteenth-note steps per bar (64-step phrase).
  */
 export const CYBER_PROGRESSION: ReadonlyArray<BarHarmony> = [
@@ -157,7 +157,7 @@ export function computeEffectiveBpm(
 
 /**
  * Procedural multi-layer WebAudio soundtrack composer driving:
- * - Cyberpunk 2077: dark detuned saw bass, sweeping 16th-note neon arpeggiator,
+ * - Rainline City: dark detuned saw bass, sweeping 16th-note neon arpeggiator,
  *   warm analog pad swells, gated synthwave drums, and high-combo cyber lead.
  * - Arcane Castle: crystalline celesta waltz, plucked enchanted harp, dual-formant
  *   ethereal choir pad, and deep timpani/starlight bell accents.
