@@ -45,7 +45,11 @@
 
 打开应用会先停在站台。点选夜城或城堡的路线图，再点 **开始乘坐**。在支持的头显上可选择窗口、沉浸 VR 或透视 MR。如果应用打开 PICO 浏览器，请在浏览器中再次点 **开始乘坐** 授权进入沉浸模式。乘坐时点 **暂停** 可以继续、重新开始或返回站台。**设置** 包含玩法、转弯视野、声音和语言。
 
+在 PICO 应用窗口按系统返回，或在桌面浏览器按 Esc，会先关闭打开的设置。乘坐时按一下暂停，再按一下回到所选路线的站台。在站台按 PICO 系统返回可离开应用窗口。
+
 站台的两张路线封面是原创插画。发车后，夜城的暮光、城堡的月光和湖面随视角变化的倒影由 WebGL 实时绘制。城堡的墨绿车头在 Blender 中建模，和游戏一起离线安装。
+
+浏览器标签页图标由 v0.1.0 已发布的 1024 × 1024 启动图标等比缩小生成，保留夜城、城堡、光轨和车厢的完整构图。[图标原稿](android/app/src/main/res/mipmap-xxxhdpi/ic_spatial_launcher.png)
 
 ### 核心亮点
 
@@ -229,6 +233,8 @@ npm run dev
 ### Quickstart (English)
 
 The car waits at the station until you select **Start ride**. Choose either track from its image card and, on supported headsets, Window, Immersive VR or Passthrough MR. If the app opens PICO Browser, select **Start ride** there to authorize the session. Pause opens **Resume ride**, **Restart ride** and **Return to station**. Settings contains the play mode, comfort view, sound and language.
+
+Use system Back in the PICO app window or Esc in a desktop browser to close Settings. During a ride, press once to pause and again to return to the selected track's station. At the station, system Back leaves the PICO app window.
 
 #### Option A: Build & Install the Offline PICO Space Pro APK
 

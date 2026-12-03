@@ -18,6 +18,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -33,10 +34,25 @@ import androidx.core.view.WindowInsetsControllerCompat
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
+    private val gameBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            webView.evaluateJavascript("window.__NEON_COASTER__?.handleBack?.()") { handled ->
+                if (handled != "true" && !isFinishing && !isDestroyed) {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        }
+    }
 
     private inner class HostJsBridge(private val baseUrl: String) {
         @JavascriptInterface
         fun isAndroidHost(): Boolean = true
+
+        @JavascriptInterface
+        fun setBackEnabled(enabled: Boolean) {
+            runOnUiThread { gameBack.isEnabled = enabled }
+        }
 
         @JavascriptInterface
         fun openPicoBrowser(track: String?, mode: String?, lang: String?) {
@@ -83,6 +99,7 @@ class MainActivity : AppCompatActivity() {
 
         val root = buildUi(app.localServer.baseUrl)
         setContentView(root)
+        onBackPressedDispatcher.addCallback(this, gameBack)
 
         handleLaunchIntent(intent, app.localServer.baseUrl)
     }
@@ -168,6 +185,7 @@ class MainActivity : AppCompatActivity() {
             ?: "zh-CN"
 
         val launchUrl = "$baseUrl/?track=${Uri.encode(track)}&mode=${Uri.encode(mode)}&lang=${Uri.encode(lang)}"
+        gameBack.isEnabled = false
         webView.loadUrl(launchUrl)
 
         val autoBrowser = intent?.getBooleanExtra("launch_pico_browser", false) == true

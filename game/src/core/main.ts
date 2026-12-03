@@ -8,6 +8,7 @@ import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes
 type DisplayMode = 'screen' | 'immersive-vr' | 'immersive-ar';
 
 interface NeonCoasterAndroidHost {
+  setBackEnabled?: (enabled: boolean) => void;
   openPicoBrowserWithSettings?: (track: TrackId, mode: ComfortMode, lang: Locale, challenge: ChallengeModeId, muted: boolean) => void;
   openPicoBrowser?: (track: TrackId, mode: ComfortMode, lang: Locale) => void;
 }
@@ -24,6 +25,7 @@ declare global {
       fireCenterShot: () => void;
       triggerBreach: () => boolean;
       setPaused: (paused: boolean) => void;
+      handleBack: () => boolean;
       restart: () => void;
     };
   }
@@ -57,6 +59,7 @@ function bootstrap(): void {
   const start = element<HTMLButtonElement>('btn-board');
   const resume = element<HTMLButtonElement>('btn-resume');
   const pause = element<HTMLButtonElement>('btn-pause');
+  const returnToStation = element<HTMLButtonElement>('btn-station');
   const breach = element<HTMLButtonElement>('btn-breach');
   const trackChoices = overlay.querySelectorAll<HTMLInputElement>('input[name="track"]');
   const trackNames = overlay.querySelectorAll<HTMLElement>('[data-track-name]');
@@ -107,12 +110,17 @@ function bootstrap(): void {
   let launchNote: TextKey | undefined;
   let lastLocale: Locale | undefined;
   let lastView = '';
+  let backTarget: HTMLButtonElement | undefined;
 
   function render(snap: EngineUiSnapshot): void {
     const dict = getDictionary(snap.locale);
     const inXr = snap.xrSessionMode !== 'none';
     const atRest = snap.telemetry.paused;
     const view = inXr ? 'immersive' : !atRest ? 'ride' : showingSettings ? 'settings' : snap.atStation ? 'station' : 'paused';
+    const couldHandleBack = Boolean(backTarget);
+    backTarget = view === 'ride' ? pause : view === 'paused' ? returnToStation
+      : view === 'settings' && !pendingLaunch ? back : undefined;
+    if (couldHandleBack !== Boolean(backTarget)) host?.setBackEnabled?.(Boolean(backTarget));
 
     if (lastLocale !== snap.locale) {
       lastLocale = snap.locale;
@@ -195,6 +203,12 @@ function bootstrap(): void {
 
   function refresh(): void { render(engine.getUiSnapshot()); }
 
+  function handleBack(): boolean {
+    if (!backTarget) return false;
+    backTarget.click();
+    return true;
+  }
+
   settingsButton.onclick = () => { showingSettings = true; launchNote = undefined; refresh(); };
   back.onclick = () => { showingSettings = false; refresh(); };
   for (const choice of trackChoices) {
@@ -250,18 +264,22 @@ function bootstrap(): void {
   pause.onclick = () => engine.setPaused(true);
   resume.onclick = () => engine.setPaused(false);
   element('btn-restart').onclick = () => engine.restartRide();
-  element('btn-station').onclick = () => { launchNote = undefined; engine.returnToStation(); };
+  returnToStation.onclick = () => { launchNote = undefined; engine.returnToStation(); };
   breach.onclick = () => engine.triggerBreachSlowMo();
 
   window.addEventListener('keydown', (event) => {
-    if (event.repeat || event.altKey || event.metaKey || event.ctrlKey) return;
-    const snap = engine.getUiSnapshot();
+    if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.metaKey || event.ctrlKey) return;
     const key = event.key.toLowerCase();
-    if (key === 'escape' && showingSettings) { back.click(); return; }
+    if (key === 'escape') {
+      // Let the browser close an expanded picker before leaving its settings panel.
+      if (event.target instanceof HTMLSelectElement && CSS.supports('selector(select:open)') && event.target.matches(':open')) return;
+      if (handleBack()) event.preventDefault();
+      return;
+    }
     if (event.target instanceof Element && event.target.closest('input, select, textarea')) return;
-    if ((key === 'escape' || key === 'p') && !snap.atStation) {
-      if (showingSettings) return;
-      if (!snap.telemetry.paused || key === 'p') engine.togglePaused();
+    const snap = engine.getUiSnapshot();
+    if (key === 'p' && !snap.atStation && !showingSettings) {
+      engine.togglePaused();
       return;
     }
     if (snap.telemetry.paused) return;
@@ -293,6 +311,7 @@ function bootstrap(): void {
     fireCenterShot: () => engine.fireCenterShot(),
     triggerBreach: () => engine.triggerBreachSlowMo(),
     setPaused: (value) => engine.setPaused(value),
+    handleBack,
     restart: () => engine.restartRide(),
   };
   engine.onUiChange(render);
