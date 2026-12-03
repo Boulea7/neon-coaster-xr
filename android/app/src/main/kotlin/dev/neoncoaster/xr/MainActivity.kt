@@ -114,7 +114,6 @@ class MainActivity : AppCompatActivity() {
 
         webView = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#050814"))
-            setLayerType(View.LAYER_TYPE_HARDWARE, null)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
@@ -202,14 +201,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
+    override fun onStart() {
+        super.onStart()
+        // A visible spatial window can lose input focus while another panel is active.
         webView.onResume()
     }
 
-    override fun onPause() {
-        super.onPause()
+    override fun onStop() {
         webView.onPause()
+        super.onStop()
     }
 
     override fun onDestroy() {

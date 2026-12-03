@@ -41,6 +41,8 @@ export class CockpitHud3D {
   readonly hitMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private readonly ctx: CanvasRenderingContext2D | null;
   private readonly texture: THREE.CanvasTexture;
+  private readonly panelFill?: CanvasGradient;
+  private readonly panelReflection?: CanvasGradient;
   private hitAreas: HitArea[] = [];
   private lastDrawTime = -1;
   private lastSignature = '';
@@ -50,6 +52,17 @@ export class CockpitHud3D {
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
     this.ctx = canvas.getContext('2d');
+    if (this.ctx) {
+      this.panelFill = this.ctx.createLinearGradient(10, 0, WIDTH - 10, HEIGHT);
+      this.panelFill.addColorStop(0, 'rgba(255,255,255,.91)');
+      this.panelFill.addColorStop(.66, 'rgba(241,246,250,.72)');
+      this.panelFill.addColorStop(1, 'rgba(247,251,254,.82)');
+      this.panelReflection = this.ctx.createLinearGradient(10, 0, WIDTH - 10, HEIGHT);
+      this.panelReflection.addColorStop(0, 'rgba(255,255,255,.98)');
+      this.panelReflection.addColorStop(.42, 'rgba(255,255,255,0)');
+      this.panelReflection.addColorStop(.73, 'rgba(255,255,255,0)');
+      this.panelReflection.addColorStop(1, 'rgba(220,239,255,.56)');
+    }
     this.texture = new THREE.CanvasTexture(canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.minFilter = this.texture.magFilter = THREE.LinearFilter;
@@ -79,11 +92,14 @@ export class CockpitHud3D {
     this.lastDrawTime = now;
 
     const ctx = this.ctx;
-    if (!ctx) return;
+    if (!ctx || !this.panelFill || !this.panelReflection) return;
     const dict = getDictionary(state.locale);
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
     const top = t.paused ? 10 : 94;
-    fillRect(ctx, 10, top, WIDTH - 20, HEIGHT - top - 10, 28, 'rgba(250,250,251,.93)');
+    fillRect(ctx, 10, top, WIDTH - 20, HEIGHT - top - 10, 28, this.panelFill);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = this.panelReflection;
+    ctx.stroke();
     this.write(dict.trackNames[state.trackId], 44, top + 42, 34, 640);
     this.write(t.paused ? dict.paused : zoneLabel(state.zone, dict), WIDTH - 44, top + 42, 27, 500, 'right');
 
@@ -159,7 +175,7 @@ export class CockpitHud3D {
   }
 }
 
-function fillRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, color: string): void {
+function fillRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, color: string | CanvasGradient): void {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
   ctx.fillStyle = color;

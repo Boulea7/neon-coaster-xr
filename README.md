@@ -45,6 +45,8 @@
 
 打开应用会先停在站台。点选夜城或城堡的路线图，再点 **开始乘坐**。在支持的头显上可选择窗口、沉浸 VR 或透视 MR。如果应用打开 PICO 浏览器，请在浏览器中再次点 **开始乘坐** 授权进入沉浸模式。乘坐时点 **暂停** 可以继续、重新开始或返回站台。**设置** 包含玩法、转弯视野、声音和语言。
 
+站台的两张路线封面是原创插画。发车后，夜城的暮光、城堡的月光和湖面随视角变化的倒影由 WebGL 实时绘制。城堡的墨绿车头在 Blender 中建模，和游戏一起离线安装。
+
 ### 核心亮点
 
 1. **双世界史诗轨道（车厢内一键无缝切换，场景测试记录 114–123 个绘制对象）**
@@ -73,13 +75,13 @@
 
 4. **多模态互动操控 + 车厢 3D 全息仪表盘**
    - 原生支持 **PICO 6DoF 手柄射线 + 扳机/握持键**、**眼动/凝视 + 手势捏合（Gaze + Hand Pinch）**，以及 **桌面鼠标/触屏/键盘**。
-   - 车厢前杠内嵌 3D 悬浮仪表盘：实时时速、过载 G 值、得分与连击、轨道切换（`2077 霓虹夜城` / `魔导高空城堡`）、舒适/MR 模式切换、挑战模式切换、语言切换（默认 **简体中文**，一键切换 **English**）、暂停与重开。
+   - 沉浸模式里可在车厢前方查看时速、过载 G 值、得分和圈数。暂停后可换轨道、调整舒适视野、重新乘坐或返回站台。窗口模式使用屏幕上的精简仪表。两种界面均支持简体中文和 English。
 
 5. **100% 程序化多声部 WebAudio 空间音轨**
    - 零外部 MP3 依赖，离线永不失效：实时合成随车速变化的呼啸风声、链条爬升棘轮咔嗒声、立体声脉冲激光/魔咒/命中/加速音效，并叠加实时驱动的多声部程序化配乐引擎（轨道 1 为 D 小调暗黑合成波贝斯 + 16 分音符霓虹琶音 + 门控鼓组；轨道 2 为 6/8 拍魔法钢片琴 + 拨弦竖琴 + 双共振峰空灵合唱铺底；进入时空骇入时自动触发 460Hz 低通滤波与 0.56× 变慢）。
 
 6. **100% 离线 PICO OS 6 原生 APK (`dev.neoncoaster.xr`) + WebXR 浏览器双启动**
-   - Android APK 内置本机回环 HTTP/1.1 静态服务（`http://127.0.0.1:18477/`，含 `/__health` 健康检查与路径穿越防护），直接托管打包在 APK 内的 `assets/web/`（由 Gradle `syncWebGameDist` 从 `game/dist/` 自动同步）。因为 `127.0.0.1` 满足 W3C Secure Context，**完全无需外网或电脑服务端**即可一键拉起 PICO OS 6 OpenXR 浏览器 (`com.picoxr.browser`) 进入真 3D 立体 `immersive-vr` / `immersive-ar`，或直接在内嵌硬件加速 WebView 游玩。
+   - APK 通过设备本地地址 `http://127.0.0.1:18477/` 提供完整游戏，可直接在应用窗口离线乘坐。选择沉浸 VR 或透视 MR 时，如果内嵌 WebView 缺少相应能力，应用会将同一条路线交给 PICO 浏览器。在浏览器站台选择「开始乘坐」后，支持该模式的设备会请求 `immersive-vr` 或 `immersive-ar` 会话。
    - 严格满足 **16 KB ELF 页对齐**（`arm64-v8a` + `useLegacyPackaging=false` + `zipalign -c -P 16 4`）、**PXRC-Package-R1001 三层 1024×1024 空间图标**，以及版权纯净要求（零商业盗版模型/贴图/音频）。
 
 ---
@@ -219,8 +221,8 @@ npm run dev
    - Zero external MP3 dependencies: synthesizes velocity-reactive wind rush, rhythmic chain-lift clacks, stereo-panned laser/spell/hit/boost SFX, plus a live multi-voice **MusicComposer** (4-bar D-minor Dark-Synthwave bass/16th arp/pad/gated drums for Track 1 vs. 6/8 Celesta/plucked harp/dual-formant choir pad for Track 2, complete with Breach Slow-Mo lowpass + tempo dilation).
 
 5. **100% Offline Standalone PICO OS 6 APK (`dev.neoncoaster.xr`) + Instant WebXR Browser Launch**
-   - Packages the production `game/dist/` bundle inside `assets/web/` via Gradle `syncWebGameDist` and serves it locally via `LocalGameHttpServer` (`http://127.0.0.1:18477/`, W3C Secure Context) — launching true stereoscopic WebXR (`immersive-vr` / `immersive-ar`) in PICO Browser (`com.picoxr.browser`) or embedded WebView **completely offline**.
-   - Verified `arm64-v8a` **16 KB ELF page alignment** (`zipalign -c -P 16 4`), **PXRC-Package-R1001 3-layer 1024×1024 spatial icons**, and 100% original copyright-clean procedural geometry, shaders, and audio.
+   - The APK serves the complete game offline at `http://127.0.0.1:18477/` for windowed play. If its embedded WebView lacks the selected VR or MR mode, the app opens the same route in PICO Browser. Choose **Start ride** in the browser to request an `immersive-vr` or `immersive-ar` session on supported headsets.
+   - The APK passes the 16 KB ZIP alignment check (`zipalign -c -P 16 4`) and includes three 1024×1024 spatial icon layers. The station features original route illustrations. During the ride, WebGL renders the scenery and the original Blender-built castle carriage with its enamel, bronze and leather materials.
 
 ---
 

@@ -149,8 +149,6 @@ function bootstrap(): void {
     language.value = snap.locale;
     challenge.value = snap.challengeModeId;
     audio.checked = !snap.muted;
-    comfort.checked = snap.comfortMode === 'comfort_vignette';
-    comfort.disabled = snap.challengeModeId === 'mr_cockpit';
 
     const vr = snap.vrSupported || canOpenBrowser;
     const ar = snap.arSupported || canOpenBrowser;
@@ -160,6 +158,8 @@ function bootstrap(): void {
     displayRow.hidden = !vr && !ar;
     display.value = (preferredDisplay === 'immersive-vr' && vr) || (preferredDisplay === 'immersive-ar' && ar)
       ? preferredDisplay : 'screen';
+    comfort.disabled = snap.xrSessionMode === 'immersive-ar' || (snap.atStation && display.value === 'immersive-ar');
+    comfort.checked = !comfort.disabled && snap.comfortMode === 'comfort_vignette';
     start.disabled = pendingLaunch;
     writeText(hint, display.value === 'screen' ? dict.controlsHintDesktop : dict.controlsHintXr);
 

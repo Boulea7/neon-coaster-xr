@@ -30,8 +30,9 @@ import {
 } from './shared/trackGeometry.ts';
 
 const BG_COLOR = 0x050714;
-const FOG_COLOR = 0x0a0920;
+const FOG_COLOR = 0x353646;
 const FOG_DENSITY = 0.0024;
+const TWILIGHT_DIRECTION = new THREE.Vector3(-0.52, 0.32, -0.79).normalize();
 
 /**
  * ~1060m closed-loop cyberpunk roller coaster spline (clean clock-face loop, zero crossings):
@@ -171,22 +172,22 @@ export const nightCity2077World: WorldTrackPlugin = {
     // ------------------------------------------------------------------------
     // 1. ATMOSPHERIC CYBERPUNK LIGHTING
     // ------------------------------------------------------------------------
-    const hemiLight = new THREE.HemisphereLight(0x2ce8ff, 0x2c0a3d, 1.05);
+    const hemiLight = new THREE.HemisphereLight(0xbacfeb, 0x484350, 0.92);
     worldRoot.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0x66e8ff, 1.35);
-    keyLight.position.set(85, 190, -110);
+    const keyLight = new THREE.DirectionalLight(0xffe1be, 1.85);
+    keyLight.position.copy(TWILIGHT_DIRECTION);
     worldRoot.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xff2a85, 0.95);
-    rimLight.position.set(-120, 95, 140);
+    const rimLight = new THREE.DirectionalLight(0x8abfda, 0.55);
+    rimLight.position.set(110, 45, 75);
     worldRoot.add(rimLight);
 
     // ------------------------------------------------------------------------
     // 2. SKY DOME & REFLECTIVE WET-GRID FLOOR (Hidden in MR Mode)
     // ------------------------------------------------------------------------
     const skyGeo = new THREE.SphereGeometry(760, 28, 20);
-    const skyMat = createCyberSkyDomeMaterial();
+    const skyMat = createCyberSkyDomeMaterial(TWILIGHT_DIRECTION);
     disposables.push(skyGeo, skyMat);
     const skyDome = new THREE.Mesh(skyGeo, skyMat);
     skyDome.position.set(100, 30, 25);
@@ -205,6 +206,7 @@ export const nightCity2077World: WorldTrackPlugin = {
     // 3. GLOWING TWIN-RAIL TRACK, CROSS-TIES & SUPPORT PYLONS
     // ------------------------------------------------------------------------
     const railMat = createAnimatedRailMaterial({
+      keyDirection: TWILIGHT_DIRECTION,
       baseColor: 0x0b1a2e,
       pulseColor: 0x00f5ff,
       secondaryColor: 0xff2a85,
@@ -308,8 +310,8 @@ export const nightCity2077World: WorldTrackPlugin = {
       color: 0x161f38,
       metalness: 0.82,
       roughness: 0.22,
-      emissive: 0x00e5ff,
-      emissiveIntensity: 0.95,
+      emissive: 0x257581,
+      emissiveIntensity: 0.48,
     });
     disposables.push(stationArchGeo, stationArchMat);
     const bridgeSamples = [0.945, 0.96, 0.975, 0.99, 0.015, 0.04];
@@ -326,7 +328,7 @@ export const nightCity2077World: WorldTrackPlugin = {
     // 5. INSTANCED CYBERPUNK MEGACITY SKYLINE (240 SKYSCRAPERS IN 1 DRAW CALL!)
     // ------------------------------------------------------------------------
     const buildingGeo = new THREE.BoxGeometry(1, 1, 1);
-    const buildingMat = createCyberSkyscraperMaterial(FOG_COLOR, FOG_DENSITY);
+    const buildingMat = createCyberSkyscraperMaterial(FOG_COLOR, FOG_DENSITY, TWILIGHT_DIRECTION);
     const spireGeo = new THREE.CylinderGeometry(0.08, 0.28, 1, 5);
     const spireMat = new THREE.MeshBasicMaterial({ color: 0xff2a85 });
     disposables.push(buildingGeo, buildingMat, spireGeo, spireMat);
@@ -1001,17 +1003,17 @@ function buildCyberpunkCockpit(): {
   cockpitRoot.name = 'Cyberpunk_Cockpit';
 
   const gunmetalMat = new THREE.MeshStandardMaterial({
-    color: 0x1a2030,
-    metalness: 0.84,
-    roughness: 0.26,
+    color: 0x35424f,
+    metalness: 0.52,
+    roughness: 0.38,
   });
   const trimDarkMat = new THREE.MeshStandardMaterial({
-    color: 0x0d1220,
-    metalness: 0.72,
-    roughness: 0.35,
+    color: 0x242d36,
+    metalness: 0.42,
+    roughness: 0.49,
   });
-  const cyanGlowMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
-  const amberGlowMat = new THREE.MeshBasicMaterial({ color: 0xffa600 });
+  const cyanGlowMat = new THREE.MeshBasicMaterial({ color: 0x6ba5ab });
+  const amberGlowMat = new THREE.MeshBasicMaterial({ color: 0xc9985e });
   disposables.push(gunmetalMat, trimDarkMat, cyanGlowMat, amberGlowMat);
 
   const floorGeo = new THREE.BoxGeometry(1.36, 0.14, 2.25);
@@ -1083,8 +1085,8 @@ function buildCyberpunkCockpit(): {
     muzzleAnchors.push(muzzle);
   }
 
-  const dashLight = new THREE.PointLight(0x00f5ff, 1.4, 4.5);
-  dashLight.position.set(0, 0.82, -0.88);
+  const dashLight = new THREE.PointLight(0xc0e8f1, 0.58, 4);
+  dashLight.position.set(-0.49, 0.84, -1.07);
   cockpitRoot.add(dashLight);
 
   const hudAnchor = new THREE.Object3D();

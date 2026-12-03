@@ -24,6 +24,7 @@ class LocalGameHttpServerTest {
         assertTrue(LocalGameHttpServer.mimeTypeFor("assets/app.js").startsWith("application/javascript"))
         assertTrue(LocalGameHttpServer.mimeTypeFor("assets/style.css").startsWith("text/css"))
         assertEquals("application/wasm", LocalGameHttpServer.mimeTypeFor("engine.wasm"))
+        assertEquals("model/gltf-binary", LocalGameHttpServer.mimeTypeFor("models/castle-cowling.glb"))
     }
 
     @Test

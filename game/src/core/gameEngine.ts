@@ -78,7 +78,7 @@ export class NeonCoasterEngine {
   private locale: Locale = resolveInitialLocale(
     typeof window !== 'undefined' ? window.location.search : undefined,
   );
-  private comfortMode: ComfortMode = 'comfort_vignette';
+  private comfortPreference: ComfortMode = 'comfort_vignette';
   private challengeManager: ChallengeModeManager | null = null;
   private challengeModeId: ChallengeModeId = 'arcade';
   private atStation = true;
@@ -184,7 +184,7 @@ export class NeonCoasterEngine {
       paramMode === 'comfort_vignette' ||
       paramMode === 'mr_passthrough'
     ) {
-      this.comfortMode = paramMode;
+      this.comfortPreference = paramMode;
     }
 
     this.mountTrack(this.trackId);
@@ -224,6 +224,12 @@ export class NeonCoasterEngine {
     };
   }
 
+  private get rideComfortMode(): ComfortMode {
+    // MR deep links request a display. Window and VR rides still need a comfort setting.
+    if (this.xrSessionMode === 'immersive-ar') return 'mr_passthrough';
+    return this.comfortPreference === 'mr_passthrough' ? 'comfort_vignette' : this.comfortPreference;
+  }
+
   getUiSnapshot(): EngineUiSnapshot {
     const modeDesc = this.challengeManager?.getMode(this.challengeModeId);
     const challengeModeLabel = modeDesc
@@ -237,7 +243,7 @@ export class NeonCoasterEngine {
       trackId: this.trackId,
       theme: this.activePlugin.theme,
       locale: this.locale,
-      comfortMode: this.comfortMode,
+      comfortMode: this.rideComfortMode,
       challengeModeId: this.challengeModeId,
       challengeModeLabel,
       bestScore: this.challengeManager?.getBestScore(this.trackId, this.challengeModeId) ?? 0,
@@ -268,14 +274,7 @@ export class NeonCoasterEngine {
     this.audio.unlock();
     this.audio.playUiClick();
     this.challengeModeId = modeId;
-    const desc = this.challengeManager?.setMode(modeId);
-    if (desc?.forcesMrPassthrough) {
-      this.comfortMode = 'mr_passthrough';
-      this.applyEnvironmentState();
-    } else if (this.comfortMode === 'mr_passthrough' && this.xrSessionMode !== 'immersive-ar') {
-      this.comfortMode = 'comfort_vignette';
-      this.applyEnvironmentState();
-    }
+    this.challengeManager?.setMode(modeId);
     this.emitUiSnapshot(true);
   }
 
@@ -340,7 +339,6 @@ export class NeonCoasterEngine {
       });
       const acquired = session;
       this.xrSession = acquired;
-      this.xrSessionMode = mode;
       acquired.addEventListener('end', () => {
         if (this.xrSession !== acquired) return;
         this.xrSession = null;
@@ -352,6 +350,7 @@ export class NeonCoasterEngine {
 
       await this.renderer.xr.setSession(acquired);
       if (this.xrSession !== acquired) return false;
+      this.xrSessionMode = mode;
       this.atStation = false;
       this.paused = false;
       this.applyEnvironmentState();
@@ -389,14 +388,13 @@ export class NeonCoasterEngine {
   setComfortMode(mode: ComfortMode): void {
     this.audio.unlock();
     this.audio.playUiClick();
-    this.comfortMode = mode;
-    this.applyEnvironmentState();
+    this.comfortPreference = mode;
     this.emitUiSnapshot(true);
   }
 
   cycleComfortMode(): void {
     if (this.xrSessionMode === 'immersive-ar') return;
-    this.setComfortMode(this.comfortMode === 'comfort_vignette' ? 'full_vr' : 'comfort_vignette');
+    this.setComfortMode(this.rideComfortMode === 'comfort_vignette' ? 'full_vr' : 'comfort_vignette');
   }
 
   setLocale(locale: Locale): void {
@@ -827,7 +825,7 @@ export class NeonCoasterEngine {
 
     this.vignette.update(
       rawDt,
-      telemetry.mrMode ? 'mr_passthrough' : this.comfortMode,
+      this.rideComfortMode,
       telemetry.speedKmh,
       telemetry.gForce,
       this.tmpFrame.curvature,
@@ -857,7 +855,7 @@ export class NeonCoasterEngine {
       trackId: this.trackId,
       targetsEnabled: modeDesc?.targetsEnabled ?? true,
       locale: this.locale,
-      comfortMode: this.comfortMode,
+      comfortMode: this.rideComfortMode,
       challengeModeLabel: modeLabel,
       zone: this.tmpFrame.zone,
       telemetry,
