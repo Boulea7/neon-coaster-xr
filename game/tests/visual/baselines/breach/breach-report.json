@@ -1,37 +1,37 @@
 {
   "task": "T11",
-  "generatedAt": "2026-12-04T13:06:30.638Z",
+  "generatedAt": "2026-12-04T13:44:50.239Z",
   "updateMode": true,
-  "port": 62466,
+  "port": 51570,
   "shots": [
     {
       "name": "breach-live-zh-390",
-      "bytes": 230166,
+      "bytes": 230536,
       "gated": false
     },
     {
       "name": "breach-zh-charging-clip-390",
-      "bytes": 8404,
+      "bytes": 7723,
       "gated": false
     },
     {
       "name": "breach-live-en-390",
-      "bytes": 234440,
+      "bytes": 244162,
       "gated": false
     },
     {
       "name": "breach-en-charging-clip-390",
-      "bytes": 10049,
+      "bytes": 9260,
       "gated": false
     },
     {
       "name": "breach-live-zh-320",
-      "bytes": 171918,
+      "bytes": 175822,
       "gated": false
     },
     {
       "name": "breach-zh-charging-clip-320",
-      "bytes": 8314,
+      "bytes": 7725,
       "gated": false
     },
     {
@@ -41,22 +41,22 @@
     },
     {
       "name": "breach-zh-charging",
-      "bytes": 9110,
+      "bytes": 9144,
       "gated": true
     },
     {
       "name": "breach-zh-ready",
-      "bytes": 8994,
+      "bytes": 9033,
       "gated": true
     },
     {
       "name": "breach-zh-active",
-      "bytes": 9465,
+      "bytes": 9560,
       "gated": true
     },
     {
       "name": "breach-en-ready",
-      "bytes": 11709,
+      "bytes": 11661,
       "gated": true
     },
     {
@@ -98,7 +98,7 @@
           },
           "controlsRect": {
             "left": 14,
-            "right": 259.5625
+            "right": 317.5625
           },
           "viewport": {
             "w": 390,
@@ -156,7 +156,7 @@
           },
           "controlsRect": {
             "left": 14,
-            "right": 314.78125
+            "right": 372.78125
           },
           "viewport": {
             "w": 390,
@@ -206,15 +206,15 @@
           "active": false,
           "hudHidden": false,
           "rect": {
-            "x": 112.640625,
-            "y": 494,
-            "w": 142.921875,
+            "x": 106,
+            "y": 490.8125,
+            "w": 138,
             "h": 56,
-            "right": 255.5625
+            "right": 244
           },
           "controlsRect": {
             "left": 14,
-            "right": 259.5625
+            "right": 306
           },
           "viewport": {
             "w": 320,
@@ -244,11 +244,11 @@
       "name": "zh@320 breach fits width",
       "pass": true,
       "detail": {
-        "x": 112.640625,
-        "y": 494,
-        "w": 142.921875,
+        "x": 106,
+        "y": 490.8125,
+        "w": 138,
         "h": 56,
-        "right": 255.5625
+        "right": 244
       }
     },
     {
@@ -256,7 +256,7 @@
       "pass": true,
       "detail": {
         "left": 14,
-        "right": 259.5625
+        "right": 306
       }
     },
     {
@@ -364,7 +364,7 @@
       },
       "controlsRect": {
         "left": 14,
-        "right": 259.5625
+        "right": 317.5625
       },
       "viewport": {
         "w": 390,
@@ -391,7 +391,7 @@
       },
       "controlsRect": {
         "left": 14,
-        "right": 314.78125
+        "right": 372.78125
       },
       "viewport": {
         "w": 390,
@@ -410,15 +410,15 @@
       "active": false,
       "hudHidden": false,
       "rect": {
-        "x": 112.640625,
-        "y": 494,
-        "w": 142.921875,
+        "x": 106,
+        "y": 490.8125,
+        "w": 138,
         "h": 56,
-        "right": 255.5625
+        "right": 244
       },
       "controlsRect": {
         "left": 14,
-        "right": 259.5625
+        "right": 306
       },
       "viewport": {
         "w": 320,

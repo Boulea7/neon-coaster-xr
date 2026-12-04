@@ -1,46 +1,46 @@
 {
   "task": "T08",
-  "generatedAt": "2026-12-04T12:59:37.480Z",
+  "generatedAt": "2026-12-04T13:43:27.928Z",
   "shots": [
     {
       "name": "glass-320-light",
       "file": "glass-320-light.png",
-      "bytes": 208400
+      "bytes": 220008
     },
     {
       "name": "glass-320-dark",
       "file": "glass-320-dark.png",
-      "bytes": 93026
+      "bytes": 92179
     },
     {
       "name": "glass-390-light",
       "file": "glass-390-light.png",
-      "bytes": 348511
+      "bytes": 378491
     },
     {
       "name": "glass-390-dark",
       "file": "glass-390-dark.png",
-      "bytes": 132898
+      "bytes": 131605
     },
     {
       "name": "glass-1280-light",
       "file": "glass-1280-light.png",
-      "bytes": 1228525
+      "bytes": 910540
     },
     {
       "name": "glass-1280-dark",
       "file": "glass-1280-dark.png",
-      "bytes": 326722
+      "bytes": 319833
     },
     {
       "name": "glass-390-light-reduced-motion",
       "file": "glass-390-light-reduced-motion.png",
-      "bytes": 348511
+      "bytes": 378491
     },
     {
       "name": "glass-390-light-forced-colors",
       "file": "glass-390-light-forced-colors.png",
-      "bytes": 302475
+      "bytes": 334069
     }
   ],
   "contrast": [

@@ -55,7 +55,9 @@ function telemetry(over: Partial<RideTelemetry> = {}): RideTelemetry {
 
 function state(over: Partial<CockpitHudRenderState> = {}): CockpitHudRenderState {
   return {
-    trackId: 'nightCity2077',
+    // T04 closure: the harness mirrors the real engine snapshot, which now
+    // carries the canonical id so dictionary lookups resolve track names.
+    trackId: 'rainlineCity',
     locale: 'zh-CN',
     comfortMode: 'comfort_vignette',
     challengeModeLabel: '街机连击',

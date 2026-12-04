@@ -1,11 +1,11 @@
 {
   "task": "T09",
-  "generatedAt": "2026-12-04T13:08:51.201Z",
+  "generatedAt": "2026-12-04T13:42:41.185Z",
   "shots": [
     {
       "name": "responsive-320-zh",
       "file": "responsive-320-zh.png",
-      "bytes": 208400,
+      "bytes": 220008,
       "layout": {
         "viewport": {
           "w": 320,
@@ -81,7 +81,7 @@
     {
       "name": "responsive-320-en",
       "file": "responsive-320-en.png",
-      "bytes": 203138,
+      "bytes": 212860,
       "layout": {
         "viewport": {
           "w": 320,
@@ -157,7 +157,7 @@
     {
       "name": "responsive-375-zh",
       "file": "responsive-375-zh.png",
-      "bytes": 281237,
+      "bytes": 302228,
       "layout": {
         "viewport": {
           "w": 375,
@@ -233,7 +233,7 @@
     {
       "name": "responsive-375-en",
       "file": "responsive-375-en.png",
-      "bytes": 282461,
+      "bytes": 303110,
       "layout": {
         "viewport": {
           "w": 375,
@@ -309,7 +309,7 @@
     {
       "name": "responsive-390-zh",
       "file": "responsive-390-zh.png",
-      "bytes": 348511,
+      "bytes": 378491,
       "layout": {
         "viewport": {
           "w": 390,
@@ -385,7 +385,7 @@
     {
       "name": "responsive-390-en",
       "file": "responsive-390-en.png",
-      "bytes": 349361,
+      "bytes": 379410,
       "layout": {
         "viewport": {
           "w": 390,
@@ -461,7 +461,7 @@
     {
       "name": "responsive-400x300-station",
       "file": "responsive-400x300-station.png",
-      "bytes": 121682,
+      "bytes": 111617,
       "layout": {
         "viewport": {
           "w": 400,
@@ -537,7 +537,7 @@
     {
       "name": "responsive-400x300-settings",
       "file": "responsive-400x300-settings.png",
-      "bytes": 86989,
+      "bytes": 76118,
       "layout": {
         "viewport": {
           "w": 400,
@@ -613,7 +613,7 @@
     {
       "name": "responsive-400x300-settings-scrolled",
       "file": "responsive-400x300-settings-scrolled.png",
-      "bytes": 96503,
+      "bytes": 86487,
       "layout": {
         "viewport": {
           "w": 400,

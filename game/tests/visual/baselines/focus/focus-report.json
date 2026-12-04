@@ -1,30 +1,30 @@
 {
   "task": "T12",
-  "generatedAt": "2026-12-04T13:09:36.657Z",
+  "generatedAt": "2026-12-04T13:44:09.339Z",
   "shots": [
     {
       "name": "focus-settings",
-      "bytes": 350497
+      "bytes": 380354
     },
     {
       "name": "focus-route-light",
-      "bytes": 350150
+      "bytes": 380259
     },
     {
       "name": "focus-route-dark",
-      "bytes": 134611
+      "bytes": 133394
     },
     {
       "name": "focus-start",
-      "bytes": 348934
+      "bytes": 378927
     },
     {
       "name": "focus-settings-select",
-      "bytes": 283299
+      "bytes": 291635
     },
     {
       "name": "focus-settings-checkbox",
-      "bytes": 282831
+      "bytes": 291137
     }
   ],
   "assertions": [

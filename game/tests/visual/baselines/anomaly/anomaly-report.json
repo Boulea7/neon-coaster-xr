@@ -1,6 +1,6 @@
 {
   "task": "T16",
-  "generatedAt": "2026-12-04T13:15:16.280Z",
+  "generatedAt": "2026-12-04T13:46:40.354Z",
   "anomalyDescription": "320x568 English forced-colors tier: pure-black card, white stroke, cyan Highlight ring, missing settings icon (recon ux20)",
   "shots": [
     {
@@ -22,6 +22,38 @@
           "left": 14,
           "right": 306
         },
+        "routeImageRects": [
+          {
+            "x": 31,
+            "y": 346.453125,
+            "w": 80.65625,
+            "h": 45.359375,
+            "top": 346.453125,
+            "bottom": 391.8125,
+            "left": 31,
+            "right": 111.65625
+          },
+          {
+            "x": 119.65625,
+            "y": 346.453125,
+            "w": 80.671875,
+            "h": 45.375,
+            "top": 346.453125,
+            "bottom": 391.828125,
+            "left": 119.65625,
+            "right": 200.328125
+          },
+          {
+            "x": 208.328125,
+            "y": 346.453125,
+            "w": 80.65625,
+            "h": 45.359375,
+            "top": 346.453125,
+            "bottom": 391.8125,
+            "left": 208.328125,
+            "right": 288.984375
+          }
+        ],
         "sheetBackgroundImage": "linear-gradient(168deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 251, 253, 0.86) 42%, rgba(241, 247, 251, 0.8) 100%)",
         "sheetBackgroundColor": "rgba(0, 0, 0, 0)",
         "headerTool": {
@@ -71,21 +103,34 @@
           "height": 568
         },
         "wholeImage": {
-          "meanLuma": 129.81,
-          "darkRatio": 0.0472,
-          "cyanPixels": 0,
-          "cyanRatio": 0,
-          "cyanBBox": null
+          "meanLuma": 114.28,
+          "darkRatio": 0.0475,
+          "cyanPixels": 779,
+          "cyanRatio": 0.00429,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
         },
         "sheetRegion": {
           "pixels": 90520,
-          "meanLuma": 178.42,
-          "darkRatio": 0.2232,
-          "brightRatio": 0.6935
+          "meanLuma": 174.66,
+          "darkRatio": 0.2499,
+          "brightRatio": 0.696
         },
+        "sheetChromeRegion": {
+          "pixels": 79296,
+          "meanLuma": 188,
+          "darkRatio": 0.1995,
+          "brightRatio": 0.7773
+        },
+        "sheetCyanPixels": 0,
+        "sheetChromeCyanPixels": 0,
         "headerToolRegion": {
           "pixels": 3192,
-          "meanLuma": 242.56,
+          "meanLuma": 242.54,
           "darkRatio": 0.0147,
           "brightRatio": 0.9718
         },
@@ -112,6 +157,38 @@
           "left": 14,
           "right": 306
         },
+        "routeImageRects": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          }
+        ],
         "sheetBackgroundImage": "linear-gradient(168deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 251, 253, 0.86) 42%, rgba(241, 247, 251, 0.8) 100%)",
         "sheetBackgroundColor": "rgba(0, 0, 0, 0)",
         "headerTool": {
@@ -161,21 +238,34 @@
           "height": 568
         },
         "wholeImage": {
-          "meanLuma": 196.66,
-          "darkRatio": 0.034,
-          "cyanPixels": 0,
-          "cyanRatio": 0,
-          "cyanBBox": null
+          "meanLuma": 190.64,
+          "darkRatio": 0.0342,
+          "cyanPixels": 175,
+          "cyanRatio": 0.00096,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
         },
         "sheetRegion": {
           "pixels": 153884,
-          "meanLuma": 219.46,
-          "darkRatio": 0.0379,
-          "brightRatio": 0.9241
+          "meanLuma": 217.35,
+          "darkRatio": 0.0394,
+          "brightRatio": 0.9228
         },
+        "sheetChromeRegion": {
+          "pixels": 153884,
+          "meanLuma": 217.35,
+          "darkRatio": 0.0394,
+          "brightRatio": 0.9228
+        },
+        "sheetCyanPixels": 2,
+        "sheetChromeCyanPixels": 2,
         "headerToolRegion": {
           "pixels": 3192,
-          "meanLuma": 245.92,
+          "meanLuma": 245.86,
           "darkRatio": 0.0053,
           "brightRatio": 0.9931
         },
@@ -202,6 +292,38 @@
           "left": 14,
           "right": 306
         },
+        "routeImageRects": [
+          {
+            "x": 32,
+            "y": 345.828125,
+            "w": 80,
+            "h": 45,
+            "top": 345.828125,
+            "bottom": 390.828125,
+            "left": 32,
+            "right": 112
+          },
+          {
+            "x": 120,
+            "y": 345.828125,
+            "w": 80,
+            "h": 45,
+            "top": 345.828125,
+            "bottom": 390.828125,
+            "left": 120,
+            "right": 200
+          },
+          {
+            "x": 208,
+            "y": 345.828125,
+            "w": 80,
+            "h": 45,
+            "top": 345.828125,
+            "bottom": 390.828125,
+            "left": 208,
+            "right": 288
+          }
+        ],
         "sheetBackgroundImage": "none",
         "sheetBackgroundColor": "rgb(0, 0, 0)",
         "headerTool": {
@@ -251,26 +373,34 @@
           "height": 568
         },
         "wholeImage": {
-          "meanLuma": 54.12,
-          "darkRatio": 0.4304,
-          "cyanPixels": 412,
-          "cyanRatio": 0.00227,
+          "meanLuma": 39.34,
+          "darkRatio": 0.4574,
+          "cyanPixels": 1217,
+          "cyanRatio": 0.0067,
           "cyanBBox": {
-            "x": 29,
-            "y": 343,
-            "w": 86,
-            "h": 51
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 370
           }
         },
         "sheetRegion": {
           "pixels": 91104,
-          "meanLuma": 26.2,
-          "darkRatio": 0.8663,
-          "brightRatio": 0.058
+          "meanLuma": 24.19,
+          "darkRatio": 0.8916,
+          "brightRatio": 0.0612
         },
+        "sheetChromeRegion": {
+          "pixels": 80064,
+          "meanLuma": 18.75,
+          "darkRatio": 0.919,
+          "brightRatio": 0.0614
+        },
+        "sheetCyanPixels": 412,
+        "sheetChromeCyanPixels": 372,
         "headerToolRegion": {
           "pixels": 3192,
-          "meanLuma": 6.06,
+          "meanLuma": 6.59,
           "darkRatio": 0.9759,
           "brightRatio": 0.015
         },
@@ -297,6 +427,38 @@
           "left": 14,
           "right": 306
         },
+        "routeImageRects": [
+          {
+            "x": 31,
+            "y": 363.34375,
+            "w": 80.65625,
+            "h": 45.359375,
+            "top": 363.34375,
+            "bottom": 408.703125,
+            "left": 31,
+            "right": 111.65625
+          },
+          {
+            "x": 119.65625,
+            "y": 363.34375,
+            "w": 80.671875,
+            "h": 45.375,
+            "top": 363.34375,
+            "bottom": 408.71875,
+            "left": 119.65625,
+            "right": 200.328125
+          },
+          {
+            "x": 208.328125,
+            "y": 363.34375,
+            "w": 80.65625,
+            "h": 45.359375,
+            "top": 363.34375,
+            "bottom": 408.703125,
+            "left": 208.328125,
+            "right": 288.984375
+          }
+        ],
         "sheetBackgroundImage": "linear-gradient(168deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 251, 253, 0.86) 42%, rgba(241, 247, 251, 0.8) 100%)",
         "sheetBackgroundColor": "rgba(0, 0, 0, 0)",
         "headerTool": {
@@ -346,21 +508,34 @@
           "height": 568
         },
         "wholeImage": {
-          "meanLuma": 125.64,
-          "darkRatio": 0.05,
-          "cyanPixels": 0,
-          "cyanRatio": 0,
-          "cyanBBox": null
+          "meanLuma": 110.07,
+          "darkRatio": 0.0497,
+          "cyanPixels": 807,
+          "cyanRatio": 0.00444,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
         },
         "sheetRegion": {
           "pixels": 85556,
-          "meanLuma": 176.27,
-          "darkRatio": 0.2327,
-          "brightRatio": 0.6753
+          "meanLuma": 172.08,
+          "darkRatio": 0.2632,
+          "brightRatio": 0.6773
         },
+        "sheetChromeRegion": {
+          "pixels": 74332,
+          "meanLuma": 185.93,
+          "darkRatio": 0.2115,
+          "brightRatio": 0.7612
+        },
+        "sheetCyanPixels": 0,
+        "sheetChromeCyanPixels": 0,
         "headerToolRegion": {
           "pixels": 3192,
-          "meanLuma": 242.53,
+          "meanLuma": 242.52,
           "darkRatio": 0.0147,
           "brightRatio": 0.9718
         },
@@ -414,10 +589,10 @@
       "name": "sheet-remains-light-glass",
       "pass": true,
       "detail": {
-        "pixels": 90520,
-        "meanLuma": 178.42,
-        "darkRatio": 0.2232,
-        "brightRatio": 0.6935
+        "pixels": 79296,
+        "meanLuma": 188,
+        "darkRatio": 0.1995,
+        "brightRatio": 0.7773
       }
     },
     {
@@ -425,10 +600,10 @@
       "name": "no-pure-black-card",
       "pass": true,
       "detail": {
-        "pixels": 90520,
-        "meanLuma": 178.42,
-        "darkRatio": 0.2232,
-        "brightRatio": 0.6935
+        "pixels": 79296,
+        "meanLuma": 188,
+        "darkRatio": 0.1995,
+        "brightRatio": 0.7773
       }
     },
     {
@@ -436,11 +611,9 @@
       "name": "no-cyan-ring-signature",
       "pass": true,
       "detail": {
-        "meanLuma": 129.81,
-        "darkRatio": 0.0472,
-        "cyanPixels": 0,
-        "cyanRatio": 0,
-        "cyanBBox": null
+        "sheetChromeCyanPixels": 0,
+        "sheetCyanPixels": 0,
+        "wholeImageCyanPixels": 779
       }
     },
     {
@@ -453,21 +626,34 @@
           "height": 568
         },
         "wholeImage": {
-          "meanLuma": 129.81,
-          "darkRatio": 0.0472,
-          "cyanPixels": 0,
-          "cyanRatio": 0,
-          "cyanBBox": null
+          "meanLuma": 114.28,
+          "darkRatio": 0.0475,
+          "cyanPixels": 779,
+          "cyanRatio": 0.00429,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
         },
         "sheetRegion": {
           "pixels": 90520,
-          "meanLuma": 178.42,
-          "darkRatio": 0.2232,
-          "brightRatio": 0.6935
+          "meanLuma": 174.66,
+          "darkRatio": 0.2499,
+          "brightRatio": 0.696
         },
+        "sheetChromeRegion": {
+          "pixels": 79296,
+          "meanLuma": 188,
+          "darkRatio": 0.1995,
+          "brightRatio": 0.7773
+        },
+        "sheetCyanPixels": 0,
+        "sheetChromeCyanPixels": 0,
         "headerToolRegion": {
           "pixels": 3192,
-          "meanLuma": 242.56,
+          "meanLuma": 242.54,
           "darkRatio": 0.0147,
           "brightRatio": 0.9718
         },
@@ -520,9 +706,9 @@
       "pass": true,
       "detail": {
         "pixels": 153884,
-        "meanLuma": 219.46,
-        "darkRatio": 0.0379,
-        "brightRatio": 0.9241
+        "meanLuma": 217.35,
+        "darkRatio": 0.0394,
+        "brightRatio": 0.9228
       }
     },
     {
@@ -531,9 +717,9 @@
       "pass": true,
       "detail": {
         "pixels": 153884,
-        "meanLuma": 219.46,
-        "darkRatio": 0.0379,
-        "brightRatio": 0.9241
+        "meanLuma": 217.35,
+        "darkRatio": 0.0394,
+        "brightRatio": 0.9228
       }
     },
     {
@@ -541,11 +727,9 @@
       "name": "no-cyan-ring-signature",
       "pass": true,
       "detail": {
-        "meanLuma": 196.66,
-        "darkRatio": 0.034,
-        "cyanPixels": 0,
-        "cyanRatio": 0,
-        "cyanBBox": null
+        "sheetChromeCyanPixels": 2,
+        "sheetCyanPixels": 2,
+        "wholeImageCyanPixels": 175
       }
     },
     {
@@ -558,21 +742,34 @@
           "height": 568
         },
         "wholeImage": {
-          "meanLuma": 196.66,
-          "darkRatio": 0.034,
-          "cyanPixels": 0,
-          "cyanRatio": 0,
-          "cyanBBox": null
+          "meanLuma": 190.64,
+          "darkRatio": 0.0342,
+          "cyanPixels": 175,
+          "cyanRatio": 0.00096,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
         },
         "sheetRegion": {
           "pixels": 153884,
-          "meanLuma": 219.46,
-          "darkRatio": 0.0379,
-          "brightRatio": 0.9241
+          "meanLuma": 217.35,
+          "darkRatio": 0.0394,
+          "brightRatio": 0.9228
         },
+        "sheetChromeRegion": {
+          "pixels": 153884,
+          "meanLuma": 217.35,
+          "darkRatio": 0.0394,
+          "brightRatio": 0.9228
+        },
+        "sheetCyanPixels": 2,
+        "sheetChromeCyanPixels": 2,
         "headerToolRegion": {
           "pixels": 3192,
-          "meanLuma": 245.92,
+          "meanLuma": 245.86,
           "darkRatio": 0.0053,
           "brightRatio": 0.9931
         },
@@ -637,26 +834,34 @@
           "height": 568
         },
         "wholeImage": {
-          "meanLuma": 54.12,
-          "darkRatio": 0.4304,
-          "cyanPixels": 412,
-          "cyanRatio": 0.00227,
+          "meanLuma": 39.34,
+          "darkRatio": 0.4574,
+          "cyanPixels": 1217,
+          "cyanRatio": 0.0067,
           "cyanBBox": {
-            "x": 29,
-            "y": 343,
-            "w": 86,
-            "h": 51
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 370
           }
         },
         "sheetRegion": {
           "pixels": 91104,
-          "meanLuma": 26.2,
-          "darkRatio": 0.8663,
-          "brightRatio": 0.058
+          "meanLuma": 24.19,
+          "darkRatio": 0.8916,
+          "brightRatio": 0.0612
         },
+        "sheetChromeRegion": {
+          "pixels": 80064,
+          "meanLuma": 18.75,
+          "darkRatio": 0.919,
+          "brightRatio": 0.0614
+        },
+        "sheetCyanPixels": 412,
+        "sheetChromeCyanPixels": 372,
         "headerToolRegion": {
           "pixels": 3192,
-          "meanLuma": 6.06,
+          "meanLuma": 6.59,
           "darkRatio": 0.9759,
           "brightRatio": 0.015
         },
@@ -669,15 +874,15 @@
       "name": "forced-highlight-cyan-ring-present",
       "pass": true,
       "detail": {
-        "meanLuma": 54.12,
-        "darkRatio": 0.4304,
-        "cyanPixels": 412,
-        "cyanRatio": 0.00227,
+        "meanLuma": 39.34,
+        "darkRatio": 0.4574,
+        "cyanPixels": 1217,
+        "cyanRatio": 0.0067,
         "cyanBBox": {
-          "x": 29,
-          "y": 343,
-          "w": 86,
-          "h": 51
+          "x": 0,
+          "y": 24,
+          "w": 320,
+          "h": 370
         }
       }
     },
@@ -725,10 +930,10 @@
       "name": "sheet-remains-light-glass",
       "pass": true,
       "detail": {
-        "pixels": 85556,
-        "meanLuma": 176.27,
-        "darkRatio": 0.2327,
-        "brightRatio": 0.6753
+        "pixels": 74332,
+        "meanLuma": 185.93,
+        "darkRatio": 0.2115,
+        "brightRatio": 0.7612
       }
     },
     {
@@ -736,10 +941,10 @@
       "name": "no-pure-black-card",
       "pass": true,
       "detail": {
-        "pixels": 85556,
-        "meanLuma": 176.27,
-        "darkRatio": 0.2327,
-        "brightRatio": 0.6753
+        "pixels": 74332,
+        "meanLuma": 185.93,
+        "darkRatio": 0.2115,
+        "brightRatio": 0.7612
       }
     },
     {
@@ -747,11 +952,9 @@
       "name": "no-cyan-ring-signature",
       "pass": true,
       "detail": {
-        "meanLuma": 125.64,
-        "darkRatio": 0.05,
-        "cyanPixels": 0,
-        "cyanRatio": 0,
-        "cyanBBox": null
+        "sheetChromeCyanPixels": 0,
+        "sheetCyanPixels": 0,
+        "wholeImageCyanPixels": 807
       }
     },
     {
@@ -764,21 +967,34 @@
           "height": 568
         },
         "wholeImage": {
-          "meanLuma": 125.64,
-          "darkRatio": 0.05,
-          "cyanPixels": 0,
-          "cyanRatio": 0,
-          "cyanBBox": null
+          "meanLuma": 110.07,
+          "darkRatio": 0.0497,
+          "cyanPixels": 807,
+          "cyanRatio": 0.00444,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
         },
         "sheetRegion": {
           "pixels": 85556,
-          "meanLuma": 176.27,
-          "darkRatio": 0.2327,
-          "brightRatio": 0.6753
+          "meanLuma": 172.08,
+          "darkRatio": 0.2632,
+          "brightRatio": 0.6773
         },
+        "sheetChromeRegion": {
+          "pixels": 74332,
+          "meanLuma": 185.93,
+          "darkRatio": 0.2115,
+          "brightRatio": 0.7612
+        },
+        "sheetCyanPixels": 0,
+        "sheetChromeCyanPixels": 0,
         "headerToolRegion": {
           "pixels": 3192,
-          "meanLuma": 242.53,
+          "meanLuma": 242.52,
           "darkRatio": 0.0147,
           "brightRatio": 0.9718
         },

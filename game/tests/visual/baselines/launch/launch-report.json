@@ -1,6 +1,6 @@
 {
   "task": "T15",
-  "generatedAt": "2026-12-04T13:21:12.941Z",
+  "generatedAt": "2026-12-04T13:44:34.114Z",
   "scenarios": [
     {
       "name": "launch-handoff-en-vr",
@@ -15,24 +15,24 @@
           "bottom": 568
         },
         "boxRect": {
-          "x": 16.310791015625,
-          "y": 78.13716125488281,
-          "w": 287.37841796875,
-          "h": 414.603271484375,
-          "top": 78.13716125488281,
-          "bottom": 492.7404327392578,
-          "left": 16.310791015625,
-          "right": 303.689208984375
+          "x": 16.1910400390625,
+          "y": 77.41007995605469,
+          "w": 287.617919921875,
+          "h": 414.94873046875,
+          "top": 77.41007995605469,
+          "bottom": 492.3588104248047,
+          "left": 16.1910400390625,
+          "right": 303.8089599609375
         },
         "title": "Ready for Immersive VR",
         "summary": "Tidepost Run · Play mode Arcade Combo · Display Immersive VR",
         "okLabel": "Enter Immersive VR",
         "hint": "Confirm to request the headset immersive session. Inside the Android shell this hands off to the PICO headset browser for the final step.",
         "okRect": {
-          "x": 38.263309478759766,
-          "y": 356.84686279296875,
-          "w": 243.473388671875,
-          "h": 56.06622314453125
+          "x": 38.1618537902832,
+          "y": 356.35205078125,
+          "w": 243.67628479003906,
+          "h": 56.1129150390625
         },
         "okHitTag": "launch-confirm-ok-label",
         "okHitOnButton": true,
@@ -152,7 +152,7 @@
         "statusText": "",
         "onboardingHidden": true,
         "snap": {
-          "trackId": "nightCity2077",
+          "trackId": "rainlineCity",
           "locale": "en-US",
           "challengeModeId": "arcade",
           "muted": false,
@@ -185,14 +185,14 @@
       "pass": true,
       "detail": {
         "boxRect": {
-          "x": 16.310791015625,
-          "y": 78.13716125488281,
-          "w": 287.37841796875,
-          "h": 414.603271484375,
-          "top": 78.13716125488281,
-          "bottom": 492.7404327392578,
-          "left": 16.310791015625,
-          "right": 303.689208984375
+          "x": 16.1910400390625,
+          "y": 77.41007995605469,
+          "w": 287.617919921875,
+          "h": 414.94873046875,
+          "top": 77.41007995605469,
+          "bottom": 492.3588104248047,
+          "left": 16.1910400390625,
+          "right": 303.8089599609375
         },
         "viewport": {
           "w": 320,
@@ -283,10 +283,10 @@
       "detail": {
         "hitTag": "launch-confirm-ok-label",
         "rect": {
-          "x": 38.263309478759766,
-          "y": 356.84686279296875,
-          "w": 243.473388671875,
-          "h": 56.06622314453125
+          "x": 38.1618537902832,
+          "y": 356.35205078125,
+          "w": 243.67628479003906,
+          "h": 56.1129150390625
         }
       }
     },
@@ -495,7 +495,7 @@
         "statusText": "",
         "onboardingHidden": true,
         "snap": {
-          "trackId": "nightCity2077",
+          "trackId": "rainlineCity",
           "locale": "en-US",
           "challengeModeId": "arcade",
           "muted": false,
@@ -547,7 +547,7 @@
         "statusText": "",
         "onboardingHidden": true,
         "snap": {
-          "trackId": "nightCity2077",
+          "trackId": "rainlineCity",
           "locale": "en-US",
           "challengeModeId": "arcade",
           "muted": false,
@@ -564,7 +564,7 @@
       "name": "snapshot-at-station",
       "pass": true,
       "detail": {
-        "trackId": "nightCity2077",
+        "trackId": "rainlineCity",
         "locale": "en-US",
         "challengeModeId": "arcade",
         "muted": false,

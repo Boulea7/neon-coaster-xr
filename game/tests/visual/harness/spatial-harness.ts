@@ -50,10 +50,10 @@ const ZH_DATA: SpatialPanelData = {
   leaderboard: [
     { rank: 1, trackId: 'tidepost', modeId: 'arcade', score: 52300, lapTimeSec: 58.42, titleZh: '海邮大师', titleEn: 'Harbour Master', achievedAt: 1_732_900_000_000 },
     { rank: 2, trackId: 'arcaneCastle', modeId: 'time_trial', score: 41200, lapTimeSec: 57.1, titleZh: '城堡法师', titleEn: 'Castle Mage', achievedAt: 1_732_800_000_000 },
-    { rank: 3, trackId: 'nightCity2077', modeId: 'arcade', score: 38950, lapTimeSec: 59.9, titleZh: '雨线疾行者', titleEn: 'Rainline Runner', achievedAt: 1_732_700_000_000 },
+    { rank: 3, trackId: 'rainlineCity', modeId: 'arcade', score: 38950, lapTimeSec: 59.9, titleZh: '雨线疾行者', titleEn: 'Rainline Runner', achievedAt: 1_732_700_000_000 },
     { rank: 4, trackId: 'tidepost', modeId: 'challenge', score: 31200, lapTimeSec: 56.8, titleZh: '潮汐信使', titleEn: 'Tide Courier', achievedAt: 1_732_600_000_000 },
     { rank: 5, trackId: 'arcaneCastle', modeId: 'arcade', score: 27400, lapTimeSec: 58.7, titleZh: '星湖骑手', titleEn: 'Starlake Rider', achievedAt: 1_732_500_000_000 },
-    { rank: 6, trackId: 'nightCity2077', modeId: 'time_trial', score: 24100, lapTimeSec: 60.4, titleZh: '霓虹夜客', titleEn: 'Neon Night Owl', achievedAt: 1_732_400_000_000 },
+    { rank: 6, trackId: 'rainlineCity', modeId: 'time_trial', score: 24100, lapTimeSec: 60.4, titleZh: '霓虹夜客', titleEn: 'Neon Night Owl', achievedAt: 1_732_400_000_000 },
   ],
   titles: [
     { id: 'first_ride', zh: '初次乘坐', en: 'First Ride', tier: 1, unlocked: true },
@@ -67,7 +67,7 @@ const ZH_DATA: SpatialPanelData = {
     { id: 'full_collection', zh: '邮戳全收', en: 'Stamp Collector', tier: 3, unlocked: false },
   ],
   tracks: [
-    { id: 'nightCity2077', nameZh: '雨线城', nameEn: 'Rainline City', bestScore: 38950, bestLapTimeSec: 59.9, postmarksCollected: 0, postmarksTotal: 0 },
+    { id: 'rainlineCity', nameZh: '雨线城', nameEn: 'Rainline City', bestScore: 38950, bestLapTimeSec: 59.9, postmarksCollected: 0, postmarksTotal: 0 },
     { id: 'arcaneCastle', nameZh: '魔导城堡', nameEn: 'Arcane Castle', bestScore: 41200, bestLapTimeSec: 57.1, postmarksCollected: 0, postmarksTotal: 0 },
     { id: 'tidepost', nameZh: '潮汐邮路', nameEn: 'Tidepost Run', bestScore: 52300, bestLapTimeSec: 55.2, postmarksCollected: 3, postmarksTotal: 3 },
   ],

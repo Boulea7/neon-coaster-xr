@@ -86,9 +86,15 @@ const COLLECT_EVIDENCE = `(() => {
     naturalWidth: img.naturalWidth,
     naturalHeight: img.naturalHeight,
   }));
+  // D-T17 replaced the route card art with dark neon rendered frames, which
+  // contribute many cyan/dark pixels inside the sheet. The anomaly probes must
+  // judge the glass chrome itself, so expose the route thumbnail rects to
+  // exclude their imagery from the card-signature measurements.
+  const routeImageRects = [...document.querySelectorAll('#track-choices .route-art')].map((img) => rectOf(img));
   return {
     viewport: { w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio || 1 },
     sheetRect: rectOf('#ride-sheet'),
+    routeImageRects,
     sheetBackgroundImage: sheetCs ? sheetCs.backgroundImage.slice(0, 220) : null,
     sheetBackgroundColor: sheetCs ? sheetCs.backgroundColor : null,
     headerTool,
@@ -157,7 +163,71 @@ function measureSignature(pngBuffer, evidence) {
     };
   };
 
+  // Same region statistics but skipping pixels inside the route thumbnail
+  // rectangles (D-T17 dark neon rendered card art).
+  const regionStatsExcluding = (rect, excludeRects) => {
+    if (!rect || rect.w <= 0 || rect.h <= 0) return null;
+    const excluded = (x, y) =>
+      excludeRects.some(
+        (r) => r && r.w > 0 && r.h > 0
+          && x >= Math.floor(r.x) && y >= Math.floor(r.y)
+          && x < Math.ceil(r.x + r.w) && y < Math.ceil(r.y + r.h),
+      );
+    const x0 = Math.max(0, Math.floor(rect.x));
+    const y0 = Math.max(0, Math.floor(rect.y));
+    const x1 = Math.min(width, Math.ceil(rect.x + rect.w));
+    const y1 = Math.min(height, Math.ceil(rect.y + rect.h));
+    let pixels = 0;
+    let dark = 0;
+    let bright = 0;
+    let lumaSum = 0;
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        if (excluded(x, y)) continue;
+        const lum = lumaOf(px(x, y));
+        pixels++;
+        lumaSum += lum;
+        if (lum < 80) dark++;
+        if (lum > 180) bright++;
+      }
+    }
+    if (pixels === 0) return null;
+    return {
+      pixels,
+      meanLuma: Number((lumaSum / pixels).toFixed(2)),
+      darkRatio: Number((dark / pixels).toFixed(4)),
+      brightRatio: Number((bright / pixels).toFixed(4)),
+    };
+  };
+
   const sheetRegion = regionStats(evidence?.sheetRect);
+  const routeImageRects = Array.isArray(evidence?.routeImageRects) ? evidence.routeImageRects : [];
+  const sheetChromeRegion = regionStatsExcluding(evidence?.sheetRect, routeImageRects);
+
+  // Cyan Highlight-ring probe scoped to the glass sheet chrome outside the
+  // route thumbnails: a forced-colors selection outline sits just outside the
+  // card image, while D-T17 neon art lives inside the excluded thumbnails and
+  // the full-screen backdrop lies outside the sheet rect.
+  let sheetCyanPixels = 0;
+  let sheetChromeCyanPixels = 0;
+  if (evidence?.sheetRect && evidence.sheetRect.w > 0) {
+    const rect = evidence.sheetRect;
+    const isCyan = ([r, g, b]) => r < 130 && g > 170 && b > 180 && (b - r) > 80 && (g - r) > 80;
+    const excluded = (x, y) =>
+      routeImageRects.some(
+        (r) => r && r.w > 0 && r.h > 0
+          && x >= Math.floor(r.x) && y >= Math.floor(r.y)
+          && x < Math.ceil(r.x + r.w) && y < Math.ceil(r.y + r.h),
+      );
+    for (let y = Math.max(0, Math.floor(rect.y)); y < Math.min(height, Math.ceil(rect.y + rect.h)); y++) {
+      for (let x = Math.max(0, Math.floor(rect.x)); x < Math.min(width, Math.ceil(rect.x + rect.w)); x++) {
+        if (!isCyan(px(x, y))) continue;
+        sheetCyanPixels++;
+        if (!excluded(x, y)) sheetChromeCyanPixels++;
+      }
+    }
+  }
+
   const headerToolRegion = regionStats(evidence?.headerTool?.rect);
   // Icon strokes must contrast strongly with the card behind them. Before the
   // T16 inline-icon fix the forced-colors gear was black on the black Canvas
@@ -191,6 +261,9 @@ function measureSignature(pngBuffer, evidence) {
       cyanBBox: cyanPixels > 0 ? { x: cyanMinX, y: cyanMinY, w: cyanMaxX - cyanMinX + 1, h: cyanMaxY - cyanMinY + 1 } : null,
     },
     sheetRegion,
+    sheetChromeRegion,
+    sheetCyanPixels,
+    sheetChromeCyanPixels,
     headerToolRegion,
     iconContrastRatio,
     // The recon anomaly: the card itself was near-pure-black with a cyan ring.
@@ -296,14 +369,19 @@ async function main() {
             signature.wholeImage.cyanPixels > 120, signature.wholeImage);
         } else {
           // Normal (non-forced) tiers keep the T08+ light liquid-glass sheet.
-          if (signature.sheetRegion) {
+          // Judge the glass chrome outside the D-T17 route thumbnail art.
+          if (signature.sheetChromeRegion) {
             addAssertion(report, shot, 'sheet-remains-light-glass',
-              signature.sheetRegion.meanLuma >= 150, signature.sheetRegion);
+              signature.sheetChromeRegion.meanLuma >= 150, signature.sheetChromeRegion);
             addAssertion(report, shot, 'no-pure-black-card',
-              signature.sheetRegion.darkRatio < 0.25, signature.sheetRegion);
+              signature.sheetChromeRegion.darkRatio < 0.25, signature.sheetChromeRegion);
           }
           addAssertion(report, shot, 'no-cyan-ring-signature',
-            signature.wholeImage.cyanPixels < 120, signature.wholeImage);
+            signature.sheetChromeCyanPixels < 60, {
+              sheetChromeCyanPixels: signature.sheetChromeCyanPixels,
+              sheetCyanPixels: signature.sheetCyanPixels,
+              wholeImageCyanPixels: signature.wholeImage.cyanPixels,
+            });
           addAssertion(report, shot, 'anomaly-signature-not-reproduced',
             !signature.signatureReproduced, signature);
         }

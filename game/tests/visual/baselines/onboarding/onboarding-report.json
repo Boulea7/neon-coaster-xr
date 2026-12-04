@@ -1,47 +1,47 @@
 {
   "task": "T10",
-  "generatedAt": "2026-12-04T13:00:18.263Z",
+  "generatedAt": "2026-12-04T13:44:16.047Z",
   "updateMode": true,
   "shots": [
     {
       "name": "onboarding-zh-step1",
       "file": "onboarding-zh-step1.png",
-      "bytes": 208370
+      "bytes": 224207
     },
     {
       "name": "onboarding-zh-step2",
       "file": "onboarding-zh-step2.png",
-      "bytes": 210473
+      "bytes": 225920
     },
     {
       "name": "onboarding-zh-step3",
       "file": "onboarding-zh-step3.png",
-      "bytes": 213742
+      "bytes": 230659
     },
     {
       "name": "onboarding-zh-finished",
       "file": "onboarding-zh-finished.png",
-      "bytes": 348511
+      "bytes": 378491
     },
     {
       "name": "onboarding-zh-reload-hidden",
       "file": "onboarding-zh-reload-hidden.png",
-      "bytes": 348436
+      "bytes": 378491
     },
     {
       "name": "onboarding-replay-from-settings",
       "file": "onboarding-replay-from-settings.png",
-      "bytes": 208411
+      "bytes": 224207
     },
     {
       "name": "onboarding-en-step1",
       "file": "onboarding-en-step1.png",
-      "bytes": 210814
+      "bytes": 226345
     },
     {
       "name": "onboarding-en-step3",
       "file": "onboarding-en-step3.png",
-      "bytes": 218011
+      "bytes": 236724
     }
   ],
   "assertions": [
