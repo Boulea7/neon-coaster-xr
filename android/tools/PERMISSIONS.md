@@ -52,3 +52,33 @@ container/activity.
   offline; `android/tools/check-vibelab.mjs` and its 9 tests green;
   `tools/spatial-lint` clean on `android/`. Real device permission prompts
   and the cloud/side-load authorization state remain part of T07/U7.
+
+## Round-2 cross-check against the B T21 capability table (2026-12-04)
+
+After the parallel B zone landed T21 (`claude/nc-xr-B` commit `eb9b5a6`,
+contract `B/docs/iterate/contracts/B-T21.md`), its code-side capability table
+was reconciled with this A-side record on branch `claude/nc-xr-A` (round-2
+commits `7dda246` T23 bridge alignment, `5c4a943` T04 normalization
+parity, `b88c8fe` T28 thread fixes — none of which touch the Manifest or
+permissions):
+
+| B T21 code-side fact | A-side confirmation |
+| --- | --- |
+| Shell Kotlin calls no PICO eye/hand/spatial-data API; zero PICO SDK dependency | `android/app/src/main/kotlin/**` imports only AndroidX/appcompat/JUnit and `java.*`; the only PICO-specific surface is the browser package queries and the `pico.spatial.windowcontainer.*` metadata for the single planar stage. |
+| The APK declares no `EYE_TRACKING` / `HAND_TRACKING` / `SPATIAL_DATA` permissions | `AndroidManifest.xml` declares only `android.permission.INTERNET` (plus the AndroidX auto-generated `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` in merged manifests); T30 commit `32fa745` removed all three custom PICO permissions. |
+| Immersive VR/MR WebXR runs inside the external PICO Browser (`com.picoxr.browser` / `com.pico.browser`), which owns the WebXR runtime and its permissions | `MainActivity.launchInPicoWebXrBrowser` hands the normalized loopback URL to those packages; `<queries>` and the loopback-only network security config are the only shell-side enablers. |
+| Implemented input claims are controller rays/trigger/grip, runtime-detected haptics, head-center gaze fallback and desktop pointer/keyboard/touch | `vibelab.yaml` `build.features` declares exactly `controller_support` and `mixed_reality`; no `eye_tracking`/`hand_tracking` feature is declared, and `check-vibelab.mjs` enforces feature↔permission consistency. |
+
+Conclusion: the T21 A-seam requested in B-T21.md (Manifest/meta-data
+minimization and four-way claim consistency) is satisfied by T30 and remains
+consistent after round 2; A has no further T21 code action. The remaining
+T21 wording seams are owned by other zones and tracked in their contracts:
+C must correct the `controlsHintXr` "pinch/捏合" wording in
+`game/src/core/i18n.ts` (B-T21.md lists exact lines; C's T15/T10 workstream
+is active in `claude/nc-xr-C`), and F must align `README.md`,
+`docs/CONTEST_SUBMISSION_KIT.md` and the T26 bilingual privacy policy with
+this minimal permission set (the shell itself uses INTERNET only for the
+loopback server; the PICO Browser's permissions are not requested by this
+APK). A-side evidence for the T07 campaign: `aapt dump permissions` on the
+debug APK shows only INTERNET plus the AndroidX automatic permission; real
+PICO OS 6 permission behavior is 真机待验.
