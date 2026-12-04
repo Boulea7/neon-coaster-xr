@@ -73,7 +73,37 @@ python3 android/tools/verify_apk.py \
   android/app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
-Release signing is handled by T03: with no `keystore.properties` / signing
-environment and no `-Pneoncoaster.debugSigning=true`, the default release APK
-is unsigned (`app-release-unsigned.apk`) for the Vibe Lab unified signing
-cloud build; local signed builds use the documented template.
+## Release signing (T03)
+
+The default `./gradlew :app:assembleRelease` configures **no signing config**
+when no signing material is present, producing
+`app/build/outputs/apk/release/app-release-unsigned.apk`; this is the path the
+Vibe Lab cloud uses (the platform signs centrally) and the path exercised by
+the CI `android-release` job. The build still succeeds with no keystore.
+
+Three signing modes are implemented in `android/app/build.gradle.kts`:
+
+1. **Owner long-term keystore (U2, real release chain)**: provide
+   `android/keystore.properties` (copy `android/keystore.properties.example`;
+   gitignored) with `storeFile/storePassword/keyAlias/keyPassword`, or set the
+   `NEONCOASTER_KEYSTORE_FILE`, `NEONCOASTER_KEYSTORE_PASSWORD`,
+   `NEONCOASTER_KEY_ALIAS`, `NEONCOASTER_KEY_PASSWORD` environment variables.
+   The signed output is `app-release.apk` and passes `apksigner verify`.
+   The CI `android-release-signing` job runs only when the
+   `NEONCOASTER_KEYSTORE_BASE64` (+ password/alias) repository secrets are
+   configured; it materializes the keystore under `$RUNNER_TEMP`, writes
+   `android/keystore.properties`, builds and verifies the signature.
+2. **Debug-signed local headset regression**: pass
+   `-Pneoncoaster.debugSigning=true` (or `NEONCOASTER_DEBUG_SIGNING=1`) to
+   sign the release APK with the Android debug key, matching the existing
+   debug-signed install chain on the test headset.
+3. **Unsigned cloud default**: neither of the above →
+   `app-release-unsigned.apk`.
+
+Verified locally with a throwaway 7-day keystore in `/tmp` (deleted after):
+the env-var path produced an APK that `apksigner verify` accepted with the
+temp certificate DN; the debug switch produced the `CN=Android Debug` signer;
+the default produced the unsigned APK (apksigner reports missing signature as
+expected) while `zipalign -c -P 16` and `verify_apk.py` passed. No real
+keystore or credential is stored in the repository; the owner creates and
+keeps the long-term keystore offline (U2).

@@ -162,6 +162,64 @@ jobs:
           "$ZIPALIGN" -c -P 16 4 "$APK"
           python3 android/tools/verify_apk.py --apk "$APK" --res-dir android/app/src/main/res
 
+  android-release-signing:
+    name: Signed release APK with the owner keystore (only when signing secrets are set)
+    if: ${{ secrets.NEONCOASTER_KEYSTORE_BASE64 != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Configure pre-installed Android SDK (API 35)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n1)"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Materialize the release keystore and keystore.properties from secrets
+        env:
+          NEONCOASTER_KEYSTORE_BASE64: ${{ secrets.NEONCOASTER_KEYSTORE_BASE64 }}
+          NEONCOASTER_KEYSTORE_PASSWORD: ${{ secrets.NEONCOASTER_KEYSTORE_PASSWORD }}
+          NEONCOASTER_KEY_ALIAS: ${{ secrets.NEONCOASTER_KEY_ALIAS }}
+          NEONCOASTER_KEY_PASSWORD: ${{ secrets.NEONCOASTER_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/neoncoaster-release.jks"
+          printf '%s' "$NEONCOASTER_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          cat > android/keystore.properties <<EOF
+          storeFile=$KEYSTORE
+          storePassword=$NEONCOASTER_KEYSTORE_PASSWORD
+          keyAlias=$NEONCOASTER_KEY_ALIAS
+          keyPassword=$NEONCOASTER_KEY_PASSWORD
+          EOF
+          chmod 600 android/keystore.properties
+
+      - name: Build signed release APK
+        working-directory: android
+        run: ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Verify signature, alignment and package gates
+        working-directory: android
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n1)"
+          "$APKSIGNER" verify --verbose "$APK"
+          ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -name zipalign -type f | sort -V | tail -n1)"
+          "$ZIPALIGN" -c -P 16 4 "$APK"
+          python3 tools/verify_apk.py --apk "$APK" --res-dir app/src/main/res
+
   audit:
     name: Zero-Leak & Hygiene Audit
     runs-on: ubuntu-latest

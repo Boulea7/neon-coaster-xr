@@ -14,6 +14,9 @@ Thumbs.db
 *.p12
 *.jks
 *.keystore
+# T03 release signing material (template is android/keystore.properties.example)
+keystore.properties
+android/keystore.properties
 
 # Node / Vite / WebXR Game
 node_modules/
