@@ -63,6 +63,24 @@ SP-VIBELAB / SP-ANDROID consistency rules. The independent Python reference
 checker (`vibelab-starter/tools/vibelab_check.py`) was used to reproduce the
 original 16 manifest FAILs and to verify this rewrite reaches 0 FAIL.
 
+## JavaScript bridge and cross-zone contracts
+
+- [JS_BRIDGE.md](JS_BRIDGE.md) — the stable `window.NeonCoasterHost` contract
+  injected into the embedded WebView: `isAndroidHost`, `setBackEnabled`,
+  `openPicoBrowser` / `openPicoBrowserWithSettings` (six normalized URL
+  parameters, T04/T15) and the canonical T23/T24 image share bridge
+  `shareImagePng(filename, dataUrl, mimeType): boolean` with the
+  `sharePostcard` compatibility alias.
+- [PR_THREADS_A.md](PR_THREADS_A.md) — T28 A-zone slice of the PR #1 review
+  thread triage (the three threads touching `android/`, their disposition and
+  commit references; GitHub replies/resolve await U10).
+- `docs/iterate/contracts/` (repository root) holds the per-task alignment
+  records exchanged with the parallel zones: `A-T23.md` (share bridge matched
+  to E's `canvasExport.ts`), `A-T04.md` (Kotlin track normalization mirrored
+  from B's `game/src/core/trackIds.ts`). Sibling zones' contracts
+  (`B-T04.md`, `B-T21.md`, `E-T23.md`, `E-T24.md`, `D-T04.md`, …) live in
+  their own worktree branches and are combined at integration.
+
 ## Contract notes for parallel zones
 
 - Store artwork paths in `vibelab.yaml` are resolved relative to `android/`
