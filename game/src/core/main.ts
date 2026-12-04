@@ -12,6 +12,7 @@ import { OnboardingState, pickControlsHintKey } from './onboarding.ts';
 import { breachButtonLabel, describeBreachButton } from './breachButton.ts';
 import { parseLaunchParams, type LaunchDisplayMode } from './launchParams.ts';
 import { RAINLINE_CITY_TRACK_ID } from './trackIds.ts';
+import { buildTidepostPostcardData, exportPostcard } from '../features/collect/postcardExport.ts';
 import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes.ts';
 
 type DisplayMode = 'screen' | 'immersive-vr' | 'immersive-ar';
@@ -114,6 +115,7 @@ function bootstrap(): void {
   const launchConfirmOk = element<HTMLButtonElement>('launch-confirm-ok');
   const launchConfirmOkLabel = element('launch-confirm-ok-label');
   const launchConfirmCancel = element<HTMLButtonElement>('launch-confirm-cancel');
+  const exportPostcardButton = element<HTMLButtonElement>('btn-export-postcard');
   const onboarding = new OnboardingState();
 
   let engine: NeonCoasterEngine;
@@ -183,6 +185,11 @@ function bootstrap(): void {
 
   function render(snap: EngineUiSnapshot): void {
     const dict = getDictionary(snap.locale);
+    // T23: mirror this lap's stamped ids into the lifetime collection store.
+    // recordPostmark is idempotent and only persists when a new stamp appears.
+    for (const stampId of snap.postmarkStampIds) {
+      collection.recordPostmark('tidepost', stampId);
+    }
     const inXr = snap.xrSessionMode !== 'none';
     const atRest = snap.telemetry.paused;
     const view = inXr ? 'immersive' : !atRest ? 'ride' : showingSettings ? 'settings' : snap.atStation ? 'station' : 'paused';
@@ -219,6 +226,8 @@ function bootstrap(): void {
     station.hidden = view !== 'station';
     paused.hidden = view !== 'paused';
     settings.hidden = view !== 'settings';
+    // T23: the postcard export belongs to the Tidepost Run collection loop.
+    exportPostcardButton.hidden = snap.trackId !== 'tidepost';
     mailHint.hidden = !snap.section;
     writeText(mailHint, snap.challengeModeId === 'scenic' ? dict.mailPostcard
       : !host && keyboardHint.matches && preferredDisplay === 'screen' ? dict.mailKeyboardHint : dict.mailHint);
@@ -462,6 +471,44 @@ function bootstrap(): void {
   element('btn-restart').onclick = () => engine.restartRide();
   returnToStation.onclick = () => { launchNote = undefined; engine.returnToStation(); };
   breach.onclick = () => engine.triggerBreachSlowMo();
+
+  // T23/E-T23: compose the 1600x1000 Tidepost postcard from the lifetime
+  // stamp collection and deliver via the A shareImagePng bridge, Web Share or
+  // download (the E pipeline picks the channel and reports the outcome).
+  let exportingPostcard = false;
+  exportPostcardButton.onclick = () => {
+    if (exportingPostcard) return;
+    const snap = engine.getUiSnapshot();
+    const dict = getDictionary(snap.locale);
+    exportingPostcard = true;
+    exportPostcardButton.disabled = true;
+    void (async () => {
+      try {
+        const progress = collection.getTidepostProgress();
+        const data = buildTidepostPostcardData({
+          locale: snap.locale,
+          collectedIds: progress.collectedIds,
+          routeNameZh: getDictionary('zh-CN').trackNames.tidepost,
+          routeNameEn: getDictionary('en-US').trackNames.tidepost,
+        });
+        const result = await exportPostcard({ data });
+        collection.recordPostcardExport();
+        refreshSpatialPanels(true);
+        const message =
+          result.via === 'share-cancelled'
+            ? dict.postcardShareCancelled
+            : result.via === 'download'
+              ? dict.postcardBridgeUnavailable
+              : dict.postcardExported;
+        engine.showToast(message, 2.8);
+      } catch {
+        engine.showToast(dict.postcardFailed, 2.8);
+      } finally {
+        exportingPostcard = false;
+        exportPostcardButton.disabled = false;
+      }
+    })();
+  };
 
   onboardingNext.onclick = () => {
     const wasLast = onboarding.isLastStep;

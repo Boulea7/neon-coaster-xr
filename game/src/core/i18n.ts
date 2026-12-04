@@ -93,6 +93,11 @@ const ZH_CN = {
   spatialBestLap: '最佳圈速',
   spatialPostmarks: '邮戳',
   spatialLapTime: '圈速',
+  exportPostcard: '导出邮戳明信片',
+  postcardExported: '明信片已生成，正在打开分享…',
+  postcardShareCancelled: '已取消分享',
+  postcardBridgeUnavailable: '分享不可用，明信片已改为下载',
+  postcardFailed: '明信片导出失败，请重试',
 };
 
 export type UiDictionary = typeof ZH_CN;
@@ -191,6 +196,11 @@ const EN_US: UiDictionary = {
   spatialBestLap: 'Best lap',
   spatialPostmarks: 'Postmarks',
   spatialLapTime: 'Lap',
+  exportPostcard: 'Export postcard',
+  postcardExported: 'Postcard ready — opening share…',
+  postcardShareCancelled: 'Share cancelled',
+  postcardBridgeUnavailable: 'Sharing unavailable — postcard downloaded instead',
+  postcardFailed: 'Postcard export failed, please try again',
 };
 
 export function getDictionary(locale: Locale): UiDictionary {

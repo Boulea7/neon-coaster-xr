@@ -230,6 +230,7 @@ describe('T19 engine event wiring', () => {
       elapsed: 10,
       score: 0,
       postmarks: 0,
+      postmarkStampIds: new Set<string>(),
       combo: 0,
       maxCombo: 0,
       comboTimer: 0,
@@ -270,6 +271,9 @@ describe('T19 engine event wiring', () => {
       1, expect.any(THREE.Vector3), 0,
     );
     expect(harness.input.pulseHaptic).toHaveBeenCalledWith('postmark_stamp');
+    // T23 seam: the bare stamp id (after the `postmark-` target prefix) is
+    // tracked for the lifetime CollectionStore feed.
+    expect(harness.engine.postmarkStampIds.has('1')).toBe(true);
   });
 
   it('pulses boost_gate (not shot_hit) and applies the boost impulse', () => {

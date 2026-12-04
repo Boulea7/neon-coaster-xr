@@ -41,6 +41,12 @@ export interface EngineUiSnapshot {
   readonly zone: TrackZone;
   readonly section: TidepostSection | null;
   readonly postmarks: number;
+  /**
+   * T23 E-T23: stamp ids (`harbor`/`strait`/`grotto`) stamped this lap,
+   * deduped. main.ts feeds new ids into the lifetime CollectionStore so the
+   * postcard export and spatial route panel can distinguish the three stamps.
+   */
+  readonly postmarkStampIds: readonly string[];
   readonly keyboardStampReady: boolean;
   readonly lastDelivery: { readonly postmarks: number; readonly seconds: number; readonly handedOff: boolean } | null;
   readonly telemetry: RideTelemetry;
@@ -103,6 +109,7 @@ export class NeonCoasterEngine {
   // Gameplay state
   private score = 0;
   private postmarks = 0;
+  private readonly postmarkStampIds = new Set<string>();
   private deliveryStartScore = 0;
   private lastDelivery: EngineUiSnapshot['lastDelivery'] = null;
   private combo = 0;
@@ -278,6 +285,7 @@ export class NeonCoasterEngine {
       zone: this.tmpFrame.zone,
       section: this.trackId === 'tidepost' ? tidepostSection(this.physics.u) : null,
       postmarks: this.postmarks,
+      postmarkStampIds: [...this.postmarkStampIds],
       keyboardStampReady: Boolean(this.keyboardPostmark()),
       lastDelivery: this.lastDelivery,
       telemetry: this.buildTelemetry(),
@@ -513,6 +521,7 @@ export class NeonCoasterEngine {
     this.audio.resetRide();
     this.score = 0;
     this.postmarks = 0;
+    this.postmarkStampIds.clear();
     this.deliveryStartScore = 0;
     this.lastDelivery = null;
     this.combo = 0;
@@ -649,6 +658,7 @@ export class NeonCoasterEngine {
 
     this.score = 0;
     this.postmarks = 0;
+    this.postmarkStampIds.clear();
     this.deliveryStartScore = 0;
     this.lastDelivery = null;
     this.combo = 0;
@@ -764,6 +774,12 @@ export class NeonCoasterEngine {
 
     if (outcome.kind === 'postmark') {
       this.postmarks += 1;
+      // Tidepost targets are named `postmark-<stampId>` (tidepostMail.ts);
+      // keep the bare stable stamp id for the E collection store.
+      const stampId = targetId.startsWith('postmark-')
+        ? targetId.slice('postmark-'.length)
+        : targetId;
+      this.postmarkStampIds.add(stampId);
       this.audio.playPostmark(this.postmarks, hitPoint, pan);
       this.input.pulseHaptic('postmark_stamp');
       if (this.postmarks === 3) this.score += 600;
@@ -877,9 +893,11 @@ export class NeonCoasterEngine {
     }
   }
 
-  private showToast(msg: string, durationSec: number): void {
+  /** Show a transient HUD toast through the existing snapshot/toast pipeline. */
+  showToast(msg: string, durationSec: number): void {
     this.toastMessage = msg;
     this.toastRemaining = durationSec;
+    this.emitUiSnapshot(true);
   }
 
   private syncRigToSpline(): void {
@@ -973,6 +991,7 @@ export class NeonCoasterEngine {
           this.maxCombo = 0;
         }
         this.postmarks = 0;
+        this.postmarkStampIds.clear();
         this.lapElapsed = 0;
         this.showToast(lapBanner, this.trackId === 'tidepost' ? 4 : 2.5);
       }
