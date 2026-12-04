@@ -22,7 +22,12 @@ import type {
   WorldTheme,
 } from './worldTypes.ts';
 import { getWorldById } from '../worlds/index.ts';
-import { isTrackId, nextTrack } from './worldTypes.ts';
+import { nextTrack } from './worldTypes.ts';
+import {
+  LEGACY_RAINLINE_CITY_TRACK_ID,
+  RAINLINE_CITY_TRACK_ID,
+  resolveTrackId,
+} from './trackIds.ts';
 import { tidepostSection, type TidepostSection } from '../worlds/tidepostRoute.ts';
 
 export interface EngineUiSnapshot {
@@ -82,7 +87,7 @@ export class NeonCoasterEngine {
   private activeWorld: WorldInstance | null = null;
   private physics!: CoasterSplinePhysics;
 
-  private trackId: TrackId = 'nightCity2077';
+  private trackId: TrackId = LEGACY_RAINLINE_CITY_TRACK_ID;
   private locale: Locale = resolveInitialLocale(
     typeof window !== 'undefined' ? window.location.search : undefined,
   );
@@ -191,8 +196,15 @@ export class NeonCoasterEngine {
     const params = new URLSearchParams(window.location.search);
     this.audio.setMuted(params.get('muted') === '1');
     const paramTrack = params.get('track');
-    if (isTrackId(paramTrack)) {
-      this.trackId = paramTrack;
+    const resolvedParamTrack = resolveTrackId(paramTrack);
+    if (resolvedParamTrack) {
+      // T04 contract: canonical ids are the permanent surface. The live world
+      // plugin still registers the legacy city literal until the D-zone rename
+      // seam merges (docs/iterate/contracts/B-T04.md); map canonical -> runtime.
+      this.trackId =
+        resolvedParamTrack === RAINLINE_CITY_TRACK_ID
+          ? LEGACY_RAINLINE_CITY_TRACK_ID
+          : resolvedParamTrack;
     }
     const paramMode = params.get('mode');
     if (

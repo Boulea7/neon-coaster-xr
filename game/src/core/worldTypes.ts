@@ -1,5 +1,26 @@
 import type * as THREE from 'three';
 
+// T04: the canonical track-id contract (rainlineCity + permanent legacy
+// nightCity2077 alias resolution) lives in trackIds.ts. The TRACK_IDS /
+// TrackId union below is the current runtime plugin-id domain until the
+// D-zone world rename and C-zone dictionary keys merge; boundary code should
+// prefer resolveTrackId / parseTrackParam from trackIds.ts.
+export {
+  ARCANE_CASTLE_TRACK_ID,
+  CANONICAL_TRACK_IDS,
+  LEGACY_RAINLINE_CITY_TRACK_ID,
+  LEGACY_TRACK_ID_ALIASES,
+  RAINLINE_CITY_TRACK_ID,
+  TIDEPOST_TRACK_ID,
+  isCanonicalTrackId,
+  isTrackIdInput,
+  migrateStoredTrackId,
+  normalizeTrackIdKey,
+  parseTrackParam,
+  resolveTrackId,
+} from './trackIds.ts';
+export type { CanonicalTrackId, LegacyTrackId, TrackIdInput } from './trackIds.ts';
+
 export const TRACK_IDS = ['nightCity2077', 'arcaneCastle', 'tidepost'] as const;
 export type TrackId = typeof TRACK_IDS[number];
 export function isTrackId(value: unknown): value is TrackId {
