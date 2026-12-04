@@ -95,7 +95,7 @@ async function main() {
   const server = await startStaticServer(HARNESS_DIR);
   const baseUrl = `http://127.0.0.1:${server.port}`;
 
-  const report = { task: 'T14', generatedAt: new Date().toISOString(), shots: [], assertions: [], diffs: [], failures: 0 };
+  const report = { task: 'T14/T22', generatedAt: new Date().toISOString(), shots: [], assertions: [], diffs: [], failures: 0 };
   let failures = 0;
 
   try {
@@ -127,19 +127,24 @@ async function main() {
         if (scenario.name === 'cockpit-paused-zh') {
           // Structural assertions on the pristine paused-main layout.
           addAssertion(report, 'paused-main-page', layout.page === 'main', layout.page);
-          addAssertion(report, 'paused-main-hit-count-4', layout.hits.length === 4, layout.hits.map((h) => h.action));
+          addAssertion(report, 'paused-main-hit-count-5', layout.hits.length === 5, layout.hits.map((h) => h.action));
           const primaries = layout.hits.filter((h) => h.kind === 'primary').map((h) => h.action).sort();
           addAssertion(report, 'paused-three-primary-actions',
             JSON.stringify(primaries) === JSON.stringify(['restart', 'return_station', 'toggle_pause']), primaries);
+          const navActions = layout.hits.filter((h) => h.kind === 'nav').map((h) => h.action).sort();
+          addAssertion(report, 'paused-two-nav-entries',
+            JSON.stringify(navActions) === JSON.stringify(['open_settings', 'open_spatial']), navActions);
 
           // Design-coordinate ray/UV equivalent of controller hits.
+          // T22 nav pills: settings center (350,338), spatial center (674,338).
           const picks = await handle.session.evaluate(`(() => {
             const h = window.__COCKPIT_HARNESS__;
             return {
               resume: h.pickDesign(188, 192),
               restart: h.pickDesign(512, 192),
               station: h.pickDesign(836, 192),
-              settings: h.pickDesign(512, 338),
+              settings: h.pickDesign(350, 338),
+              spatial: h.pickDesign(674, 338),
               outside: h.pickDesign(10, 10),
             };
           })()`);
@@ -147,10 +152,11 @@ async function main() {
           addAssertion(report, 'pick-restart-center', picks.restart === 'restart', picks);
           addAssertion(report, 'pick-station-center', picks.station === 'return_station', picks);
           addAssertion(report, 'pick-settings-entry', picks.settings === 'open_settings', picks);
+          addAssertion(report, 'pick-spatial-entry', picks.spatial === 'open_spatial', picks);
           addAssertion(report, 'pick-outside-null', picks.outside === null, picks);
 
           // Activate the settings entry through the same selection API the B seam calls.
-          const nav = await handle.session.evaluate(`window.__COCKPIT_HARNESS__.activateDesign(512, 338)`);
+          const nav = await handle.session.evaluate(`window.__COCKPIT_HARNESS__.activateDesign(350, 338)`);
           addAssertion(report, 'activate-settings-nav', nav === 'open_settings', nav);
           const settingsLayout = await handle.session.evaluate('window.__COCKPIT_HARNESS__.layout()');
           addAssertion(report, 'settings-page-opened', settingsLayout.page === 'settings' && settingsLayout.hits.length === 6,
@@ -177,7 +183,20 @@ async function main() {
           const backNav = await handle.session.evaluate(`window.__COCKPIT_HARNESS__.activateDesign(120, 43)`);
           addAssertion(report, 'activate-back-nav', backNav === 'close_settings', backNav);
           const mainAgain = await handle.session.evaluate('window.__COCKPIT_HARNESS__.layout()');
-          addAssertion(report, 'back-returns-to-main', mainAgain.page === 'main' && mainAgain.hits.length === 4, mainAgain.page);
+          addAssertion(report, 'back-returns-to-main', mainAgain.page === 'main' && mainAgain.hits.length === 5, mainAgain.page);
+
+          // T22: the second nav pill opens the spatial deck through the same
+          // handleSelection path; the deck starts on the leaderboard tab and
+          // owns exactly three panel meshes (one visible at a time).
+          const spatialNav = await handle.session.evaluate(`window.__COCKPIT_HARNESS__.activateDesign(674, 338)`);
+          addAssertion(report, 'activate-spatial-entry', spatialNav === 'open_spatial', spatialNav);
+          const deckState = await handle.session.evaluate('window.__COCKPIT_HARNESS__.spatialState()');
+          addAssertion(report, 'spatial-deck-opens-leaderboard',
+            deckState.activeId === 'leaderboard' && deckState.meshCount === 3 && deckState.visiblePanels.length === 1,
+            deckState);
+          await handle.session.evaluate(`window.__COCKPIT_HARNESS__.spatialClose()`);
+          const deckClosed = await handle.session.evaluate('window.__COCKPIT_HARNESS__.spatialState()');
+          addAssertion(report, 'spatial-deck-closes', deckClosed.activeId === null && deckClosed.visiblePanels.length === 0, deckClosed);
 
           // Transient press feedback frame (evidence only, not pixel-gated).
           await handle.session.evaluate(`window.__COCKPIT_HARNESS__.press('restart')`);

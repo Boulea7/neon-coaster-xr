@@ -13,6 +13,7 @@ import {
   type CockpitLayoutHit,
   type CockpitPage,
 } from './xrPanelLayout.ts';
+import { SpatialPanelDeck } from './spatialPanels.ts';
 
 export type { CockpitHudAction } from './xrPanelLayout.ts';
 
@@ -36,7 +37,7 @@ const INK = '#22252b';
 const INK_MUTED = '#494d53';
 const THEME_BLUE = '#1f6fc4';
 
-type IconName = 'play' | 'pause' | 'restart' | 'home' | 'settings' | 'chevron-left' | 'breach';
+type IconName = 'play' | 'pause' | 'restart' | 'home' | 'settings' | 'chevron-left' | 'breach' | 'panels';
 type ButtonTone = 'dark' | 'light' | 'blue' | 'teal';
 
 /**
@@ -63,6 +64,8 @@ export class CockpitHud3D {
   private pressedAtWall = 0;
   private lastDrawTime = -1;
   private lastSignature = '';
+  /** T22 read-only spatial panels (leaderboard / title wall / route map). */
+  readonly spatialDeck = new SpatialPanelDeck();
 
   constructor() {
     const canvas = document.createElement('canvas');
@@ -90,6 +93,11 @@ export class CockpitHud3D {
     this.root.name = 'CockpitHud3D';
     this.root.visible = false;
     this.root.add(this.hitMesh);
+    // T22 deck floats above the dash panel; scaled to keep the content panels
+    // at a comfortable angular size from the seated eye (tunable in T07).
+    this.spatialDeck.root.position.set(0, 0.66, -0.02);
+    this.spatialDeck.root.scale.setScalar(0.82);
+    this.root.add(this.spatialDeck.root);
   }
 
   hitTestUv(uv: THREE.Vector2): CockpitHudAction | null {
@@ -110,6 +118,10 @@ export class CockpitHud3D {
    */
   handleSelection(action: CockpitHudAction): boolean {
     this.notePress(action);
+    if (action === 'open_spatial') {
+      this.spatialDeck.open('leaderboard');
+      return true;
+    }
     const nextPage = navigateCockpitPage(this.page, action);
     if (nextPage) {
       this.page = nextPage;
@@ -169,6 +181,11 @@ export class CockpitHud3D {
       this.drawRidingMain(ctx, state, dict, isPressed);
     }
     this.texture.needsUpdate = true;
+
+    // T22 spatial deck follows locale and dismisses when the ride resumes.
+    this.spatialDeck.setLocale(state.locale);
+    this.spatialDeck.syncRideState(t.paused);
+    this.spatialDeck.update(now);
   }
 
   private drawPanelBackground(ctx: CanvasRenderingContext2D): void {
@@ -217,6 +234,11 @@ export class CockpitHud3D {
     this.drawCenteredButton(ctx, settings, {
       label: dict.settings, icon: 'settings', iconSize: 30, tone: 'light', fontSize: 28,
       hover: state.hoveredAction === 'open_settings', pressed: isPressed('open_settings'),
+    });
+    const spatial = byAction.get('open_spatial')!;
+    this.drawCenteredButton(ctx, spatial, {
+      label: dict.cockpitSpatialEntry, icon: 'panels', iconSize: 30, tone: 'light', fontSize: 26,
+      hover: state.hoveredAction === 'open_spatial', pressed: isPressed('open_spatial'),
     });
   }
 
@@ -412,6 +434,7 @@ export class CockpitHud3D {
     this.texture.dispose();
     this.hitMesh.geometry.dispose();
     this.hitMesh.material.dispose();
+    this.spatialDeck.dispose();
   }
 }
 
@@ -552,6 +575,21 @@ function drawIcon(
       ctx.moveTo(4, -8);
       ctx.lineTo(-4, 0);
       ctx.lineTo(4, 8);
+      ctx.stroke();
+      break;
+    case 'panels':
+      // Dashboard / three-panel glyph.
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-9, -8, 18, 16, 2.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-9, -2.5);
+      ctx.lineTo(9, -2.5);
+      ctx.moveTo(-3, -2.5);
+      ctx.lineTo(-3, 8);
+      ctx.moveTo(3, -2.5);
+      ctx.lineTo(3, 8);
       ctx.stroke();
       break;
   }

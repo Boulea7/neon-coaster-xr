@@ -1,11 +1,11 @@
 {
-  "task": "T14",
-  "generatedAt": "2026-12-04T13:26:59.898Z",
+  "task": "T14/T22",
+  "generatedAt": "2026-12-04T13:32:10.307Z",
   "shots": [
     {
       "name": "cockpit-paused-zh",
       "page": "main",
-      "hitCount": 4,
+      "hitCount": 5,
       "hits": [
         {
           "action": "toggle_pause",
@@ -36,9 +36,18 @@
         },
         {
           "action": "open_settings",
-          "x": 352,
+          "x": 200,
           "y": 296,
-          "w": 320,
+          "w": 300,
+          "h": 84,
+          "kind": "nav",
+          "enabled": true
+        },
+        {
+          "action": "open_spatial",
+          "x": 524,
+          "y": 296,
+          "w": 300,
           "h": 84,
           "kind": "nav",
           "enabled": true
@@ -48,7 +57,7 @@
     {
       "name": "cockpit-paused-en-hover-resume",
       "page": "main",
-      "hitCount": 4,
+      "hitCount": 5,
       "hits": [
         {
           "action": "toggle_pause",
@@ -79,9 +88,18 @@
         },
         {
           "action": "open_settings",
-          "x": 352,
+          "x": 200,
           "y": 296,
-          "w": 320,
+          "w": 300,
+          "h": 84,
+          "kind": "nav",
+          "enabled": true
+        },
+        {
+          "action": "open_spatial",
+          "x": 524,
+          "y": 296,
+          "w": 300,
           "h": 84,
           "kind": "nav",
           "enabled": true
@@ -268,13 +286,14 @@
       "detail": "main"
     },
     {
-      "name": "paused-main-hit-count-4",
+      "name": "paused-main-hit-count-5",
       "pass": true,
       "detail": [
         "toggle_pause",
         "restart",
         "return_station",
-        "open_settings"
+        "open_settings",
+        "open_spatial"
       ]
     },
     {
@@ -287,6 +306,14 @@
       ]
     },
     {
+      "name": "paused-two-nav-entries",
+      "pass": true,
+      "detail": [
+        "open_settings",
+        "open_spatial"
+      ]
+    },
+    {
       "name": "pick-resume-center",
       "pass": true,
       "detail": {
@@ -294,6 +321,7 @@
         "restart": "restart",
         "station": "return_station",
         "settings": "open_settings",
+        "spatial": "open_spatial",
         "outside": null
       }
     },
@@ -305,6 +333,7 @@
         "restart": "restart",
         "station": "return_station",
         "settings": "open_settings",
+        "spatial": "open_spatial",
         "outside": null
       }
     },
@@ -316,6 +345,7 @@
         "restart": "restart",
         "station": "return_station",
         "settings": "open_settings",
+        "spatial": "open_spatial",
         "outside": null
       }
     },
@@ -327,6 +357,19 @@
         "restart": "restart",
         "station": "return_station",
         "settings": "open_settings",
+        "spatial": "open_spatial",
+        "outside": null
+      }
+    },
+    {
+      "name": "pick-spatial-entry",
+      "pass": true,
+      "detail": {
+        "resume": "toggle_pause",
+        "restart": "restart",
+        "station": "return_station",
+        "settings": "open_settings",
+        "spatial": "open_spatial",
         "outside": null
       }
     },
@@ -338,6 +381,7 @@
         "restart": "restart",
         "station": "return_station",
         "settings": "open_settings",
+        "spatial": "open_spatial",
         "outside": null
       }
     },
@@ -442,6 +486,43 @@
       "name": "back-returns-to-main",
       "pass": true,
       "detail": "main"
+    },
+    {
+      "name": "activate-spatial-entry",
+      "pass": true,
+      "detail": "open_spatial"
+    },
+    {
+      "name": "spatial-deck-opens-leaderboard",
+      "pass": true,
+      "detail": {
+        "activeId": "leaderboard",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "leaderboard"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "spatial-deck-closes",
+      "pass": true,
+      "detail": {
+        "activeId": null,
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [],
+        "activePosition": null
+      }
     },
     {
       "name": "settings-zh-layout",

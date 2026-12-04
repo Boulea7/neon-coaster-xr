@@ -132,6 +132,8 @@ export interface CockpitHarnessApi {
   pickDesign: (dx: number, dy: number) => CockpitHudAction | null;
   activateDesign: (dx: number, dy: number) => CockpitHudAction | null;
   layout: () => ReturnType<CockpitHud3D['getLayoutSnapshot']>;
+  spatialState: () => ReturnType<CockpitHud3D['spatialDeck']['getState']>;
+  spatialClose: () => void;
   render: () => void;
 }
 
@@ -167,6 +169,13 @@ const api: CockpitHarnessApi = {
   },
   layout() {
     return hud.getLayoutSnapshot();
+  },
+  spatialState() {
+    return hud.spatialDeck.getState();
+  },
+  spatialClose() {
+    hud.spatialDeck.close();
+    renderFrame();
   },
   render() {
     renderFrame();

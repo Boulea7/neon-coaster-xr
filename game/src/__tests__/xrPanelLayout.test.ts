@@ -15,11 +15,12 @@ import {
 const allEnabled = (hits: ReadonlyArray<CockpitLayoutHit>) => hits.map((h) => ({ ...h, enabled: true }));
 
 describe('T14 cockpit panel layout contract', () => {
-  it('paused main page exposes exactly three large primary actions plus the settings entry', () => {
+  it('paused main page exposes exactly three large primary actions plus settings and spatial entries', () => {
     const hits = buildCockpitLayout({ page: 'main', paused: true, targetsEnabled: true, mrMode: false });
     const primary = hits.filter((h) => h.kind === 'primary');
     expect(primary.map((h) => h.action).sort()).toEqual(['restart', 'return_station', 'toggle_pause']);
-    expect(hits.filter((h) => h.action === 'open_settings')).toHaveLength(1);
+    const nav = hits.filter((h) => h.kind === 'nav').map((h) => h.action).sort();
+    expect(nav).toEqual(['open_settings', 'open_spatial']);
     // The five secondary controls must NOT be on the main pause page.
     for (const action of ['cycle_comfort', 'cycle_challenge', 'toggle_track', 'toggle_audio', 'toggle_lang', 'close_settings']) {
       expect(hits.some((h) => h.action === action)).toBe(false);

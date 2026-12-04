@@ -84,6 +84,15 @@ const ZH_CN = {
   launchConfirmHint: '确认后将请求头显沉浸会话。若在安卓壳内打开，会转交 PICO 头显浏览器完成这一步。',
   launchConfirmOkVr: '进入沉浸 VR',
   launchConfirmOkMr: '进入透视 MR',
+  cockpitSpatialEntry: '空间面板',
+  spatialTabLeaderboard: '排行榜',
+  spatialTabTitles: '称号墙',
+  spatialTabRoutes: '路线地图',
+  spatialEmptyBoard: '还没有成绩，完成一圈后即可上榜。',
+  spatialBestScore: '最佳分',
+  spatialBestLap: '最佳圈速',
+  spatialPostmarks: '邮戳',
+  spatialLapTime: '圈速',
 };
 
 export type UiDictionary = typeof ZH_CN;
@@ -173,6 +182,15 @@ const EN_US: UiDictionary = {
   launchConfirmHint: 'Confirm to request the headset immersive session. Inside the Android shell this hands off to the PICO headset browser for the final step.',
   launchConfirmOkVr: 'Enter Immersive VR',
   launchConfirmOkMr: 'Enter Passthrough MR',
+  cockpitSpatialEntry: 'Spatial panels',
+  spatialTabLeaderboard: 'Leaderboard',
+  spatialTabTitles: 'Title wall',
+  spatialTabRoutes: 'Route map',
+  spatialEmptyBoard: 'No scores yet — finish a lap to reach the board.',
+  spatialBestScore: 'Best score',
+  spatialBestLap: 'Best lap',
+  spatialPostmarks: 'Postmarks',
+  spatialLapTime: 'Lap',
 };
 
 export function getDictionary(locale: Locale): UiDictionary {

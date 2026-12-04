@@ -23,6 +23,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         cockpit: resolve(harnessDir, 'cockpit.html'),
+        spatial: resolve(harnessDir, 'spatial.html'),
       },
     },
   },

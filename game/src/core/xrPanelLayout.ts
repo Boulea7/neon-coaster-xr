@@ -44,7 +44,8 @@ export type CockpitHudAction =
   | 'toggle_audio'
   | 'toggle_lang'
   | 'open_settings'
-  | 'close_settings';
+  | 'close_settings'
+  | 'open_spatial';
 
 export type CockpitHitKind = 'primary' | 'secondary' | 'nav';
 
@@ -147,18 +148,23 @@ export function buildCockpitLayout(input: CockpitLayoutInput): CockpitLayoutHit[
 
   if (input.paused) {
     // Pause main page: exactly three large primary actions
-    // (Resume / Restart / Return to station) plus one compact Settings entry
-    // that opens the secondary page.
+    // (Resume / Restart / Return to station) plus two compact navigation
+    // entries: the secondary settings page and the T22 spatial panel deck.
     const primaryH = 168;
     const primaryY = 108;
     const primaryW = 304;
     const gap = 20;
     const xs = [MARGIN, MARGIN + primaryW + gap, MARGIN + 2 * (primaryW + gap)];
+    const navW = 300;
+    const navH = 84;
+    const navGap = 24;
+    const navX0 = (COCKPIT_CANVAS_W - navW * 2 - navGap) / 2;
     return [
       hit('toggle_pause', xs[0], primaryY, primaryW, primaryH, 'primary'),
       hit('restart', xs[1], primaryY, primaryW, primaryH, 'primary'),
       hit('return_station', xs[2], primaryY, primaryW, primaryH, 'primary'),
-      hit('open_settings', (COCKPIT_CANVAS_W - 320) / 2, 296, 320, 84, 'nav'),
+      hit('open_settings', navX0, 296, navW, navH, 'nav'),
+      hit('open_spatial', navX0 + navW + navGap, 296, navW, navH, 'nav'),
     ];
   }
 
