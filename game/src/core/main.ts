@@ -1,6 +1,11 @@
 import './style.css';
 import { createMusicComposer } from '../audio/musicComposer.ts';
-import { CHALLENGE_MODE_ORDER, createChallengeModeManager } from '../modes/index.ts';
+import {
+  CHALLENGE_MODE_ORDER,
+  CollectionStore,
+  buildSpatialPanelData,
+  createChallengeModeManager,
+} from '../modes/index.ts';
 import { NeonCoasterEngine, type EngineUiSnapshot } from './gameEngine.ts';
 import { getDictionary, resolveDiagnosticNote, resolveInitialLocale, type TextKey } from './i18n.ts';
 import { OnboardingState, pickControlsHintKey } from './onboarding.ts';
@@ -141,6 +146,28 @@ function bootstrap(): void {
     engine.switchTrack(launch.track);
   }
 
+  // E-T22/E-T23/E-T24: one lifetime CollectionStore shared by the spatial
+  // panel snapshot, the postcard export and the photo export wiring.
+  const collection = new CollectionStore();
+
+  // T22 C-T22 / E-T22: feed the read-only snapshot into the XR spatial deck.
+  // The UI snapshot loop emits at ~12.5 Hz; throttle rebuilds to 4 Hz and
+  // force an immediate rebuild on locale switches and collection/export events.
+  let lastSpatialFeedAt = 0;
+  function refreshSpatialPanels(force = false): void {
+    const now = performance.now();
+    if (!force && now - lastSpatialFeedAt < 250) return;
+    lastSpatialFeedAt = now;
+    engine.setSpatialPanelData(
+      buildSpatialPanelData(
+        engine.getUiSnapshot().locale,
+        { leaderboard: modes, collection },
+        Date.now(),
+      ),
+    );
+  }
+  refreshSpatialPanels(true);
+
   const mrChallenge = [...challenge.options].find((option) => option.value === 'mr_cockpit')!;
   const host = window.NeonCoasterHost;
   const canOpenBrowser = typeof host?.openPicoBrowser === 'function';
@@ -177,6 +204,9 @@ function bootstrap(): void {
         const { name } = modes.getMode(option.value as ChallengeModeId);
         writeText(option, snap.locale === 'zh-CN' ? name.zh : name.en);
       }
+      // Panel row copy is bilingual inside the snapshot, so a locale switch
+      // must rebuild the data with the new locale immediately.
+      refreshSpatialPanels(true);
     }
 
     overlay.hidden = inXr;
@@ -275,6 +305,7 @@ function bootstrap(): void {
     lastView = view;
     renderOnboarding(dict);
     renderLaunchConfirm(dict);
+    refreshSpatialPanels();
   }
 
   function launchCardSummary(dict: ReturnType<typeof getDictionary>, mode: LaunchDisplayMode): string {

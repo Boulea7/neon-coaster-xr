@@ -4,6 +4,7 @@ import { CockpitHud3D, type CockpitHudAction } from './cockpitHud3d.ts';
 import { ComfortVignetteOverlay } from './comfortVignette.ts';
 import { getDictionary, resolveInitialLocale } from './i18n.ts';
 import { CoasterSplinePhysics, createEmptyTrackFrame } from './splinePhysics.ts';
+import type { SpatialPanelData } from './spatialPanels.ts';
 import { type AimRay, XrInputController } from './xrInput.ts';
 import type {
   ChallengeModeId,
@@ -299,6 +300,16 @@ export class NeonCoasterEngine {
 
   attachMusicComposerFactory(factory: MusicComposerFactory): void {
     this.audio.setMusicComposerFactory(factory);
+  }
+
+  /**
+   * T22 C-T22 / E-T22: feed the read-only E panel snapshot
+   * (`buildSpatialPanelData`) into the three XR spatial panels. The deck renders
+   * its own empty-state fixture until data arrives; main.ts owns the stores and
+   * refresh cadence.
+   */
+  setSpatialPanelData(data: SpatialPanelData | null): void {
+    this.hud3d.spatialDeck.setData(data);
   }
 
   setChallengeMode(modeId: ChallengeModeId): void {
@@ -673,6 +684,20 @@ export class NeonCoasterEngine {
     this.audio.unlock();
     if (!this.activeWorld) return;
 
+    // T22 C-T22: while a spatial panel deck is open its tabs/close own the
+    // ray. A pick on panel blank space returns null and falls through to the
+    // cockpit HUD and target shooting paths.
+    if (this.hud3d.root.visible && this.hud3d.spatialDeck.activeId) {
+      const deckPick = this.hud3d.spatialDeck.pick(ray);
+      if (deckPick) {
+        this.hud3d.spatialDeck.notePress(deckPick.control);
+        this.hud3d.spatialDeck.activate(deckPick.control);
+        this.input.pulseHaptic('hud_confirm');
+        this.audio.playUiClick();
+        return;
+      }
+    }
+
     // 1. Prioritize interactive 3D Cockpit HUD buttons so cockpit taps never waste a shot.
     const hudAction = this.input.testCockpitHudHit(ray, this.hud3d);
     if (hudAction) {
@@ -975,6 +1000,15 @@ export class NeonCoasterEngine {
       this.hud3d.root.visible = immersive;
       const targets = this.paused || modeDesc?.targetsEnabled === false ? [] : this.activeWorld.getTargets();
       this.input.update(rawDt, this.hud3d, targets);
+
+      // T22 C-T22: drive spatial panel hover from the active aim ray; clear the
+      // hover highlight whenever the deck is closed or the HUD is hidden.
+      if (this.hud3d.root.visible && this.hud3d.spatialDeck.activeId) {
+        const deckPick = this.hud3d.spatialDeck.pick(this.input.getActiveAimRay());
+        this.hud3d.spatialDeck.setHover(deckPick?.control ?? null);
+      } else {
+        this.hud3d.spatialDeck.setHover(null);
+      }
     }
 
     this.vignette.update(
