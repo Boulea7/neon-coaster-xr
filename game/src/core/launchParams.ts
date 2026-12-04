@@ -1,31 +1,31 @@
+import { resolveTrackId, type CanonicalTrackId } from './trackIds.ts';
+import type { ChallengeModeId, ComfortMode, Locale } from './worldTypes.ts';
 import { isChallengeModeId } from '../modes/challengeModes.ts';
-import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes.ts';
 
 /**
  * T15 deep-link / handoff launch parameters.
  *
- * The Android shell (partition A, commit a0d1414 / NeonDeepLink) builds the
- * PICO-browser handoff URL with `track`, `mode` (comfort mode), `lang`,
- * `display` (`immersive-vr` | `immersive-ar`), `challenge` and `muted`.
- * The embedded WebView launch intent forwards the same parameters. Parsing is
- * kept pure and unit-tested so the auto-enter flow can be verified without a
- * WebXR device.
+ * The Android shell (partition A, commits a0d1414 / 5c4a943 / NeonDeepLink)
+ * builds the PICO-browser handoff URL with `track`, `mode` (comfort mode),
+ * `lang`, `display` (`immersive-vr` | `immersive-ar`), `challenge` and
+ * `muted`. The embedded WebView launch intent forwards the same parameters.
+ * Parsing is kept pure and unit-tested so the auto-enter flow can be verified
+ * without a WebXR device.
  *
- * Track ids here are normalized against the runtime union of this branch
- * (`nightCity2077` is still the runtime id until the T04 cross-zone merge).
- * The tolerant key rule mirrors B's `game/src/core/trackIds.ts` contract
- * (commit d1dded0): trim, lower-case, strip non-alphanumerics, so
- * `NightCity-2077` and `night_city_2077` resolve too. After the T04 merge
- * this alias table is replaced by `resolveTrackId` from `./trackIds.ts`
- * (see docs/iterate/contracts/C-T15.md).
+ * T04/C-T15 integration closure (docs/iterate/contracts/C-T15.md): track
+ * normalization now delegates to the single canonical contract in
+ * `./trackIds.ts` (`resolveTrackId`), so canonical ids, the permanent
+ * `nightCity2077` alias and tolerant `NightCity-2077` / `night_city_2077`
+ * variants all resolve to `rainlineCity` exactly as the engine and Android
+ * mirror do.
  */
 
 export type LaunchDisplayMode = 'immersive-vr' | 'immersive-ar';
 export type LaunchDisplayPreference = 'screen' | LaunchDisplayMode;
 
 export interface LaunchParams {
-  /** Runtime track id, or null when the parameter is absent/unknown. */
-  readonly track: TrackId | null;
+  /** Canonical track id, or null when the parameter is absent/unknown. */
+  readonly track: CanonicalTrackId | null;
   /** Comfort mode carried by `mode` (full_vr / comfort_vignette / mr_passthrough). */
   readonly comfortMode: ComfortMode | null;
   readonly locale: Locale | null;
@@ -41,21 +41,11 @@ export interface LaunchParams {
 }
 
 /**
- * Runtime alias table for launch boundaries. `rainlineCity` is the T04
- * canonical id emitted by the A shell; on this branch the runtime route is
- * still `nightCity2077`, so both resolve to the same world.
+ * Normalize a launch `track` value through the T04 contract. Kept as the
+ * named boundary used by the launch tests; returns the canonical id or null.
  */
-const LAUNCH_TRACK_KEYS: Readonly<Record<string, TrackId>> = {
-  nightcity2077: 'nightCity2077',
-  rainlinecity: 'nightCity2077',
-  arcanecastle: 'arcaneCastle',
-  tidepost: 'tidepost',
-};
-
-export function normalizeLaunchTrack(raw: string | null | undefined): TrackId | null {
-  if (!raw) return null;
-  const key = raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
-  return LAUNCH_TRACK_KEYS[key] ?? null;
+export function normalizeLaunchTrack(raw: string | null | undefined): CanonicalTrackId | null {
+  return resolveTrackId(raw);
 }
 
 export function parseLaunchLocale(raw: string | null | undefined): Locale | null {

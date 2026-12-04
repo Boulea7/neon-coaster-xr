@@ -13,8 +13,9 @@ describe('T15 launch parameter parsing', () => {
     const launch = parseLaunchParams(
       '?track=rainlineCity&mode=comfort_vignette&lang=en-US&display=immersive-vr&challenge=arcade&muted=1',
     );
-    // On the pre-T04-merge C branch the canonical id maps to the runtime route.
-    expect(launch.track).toBe('nightCity2077');
+    // T04/C-T15 closure: launch track normalization is the canonical contract,
+    // so the A-shell canonical id stays `rainlineCity` end to end.
+    expect(launch.track).toBe('rainlineCity');
     expect(launch.comfortMode).toBe('comfort_vignette');
     expect(launch.locale).toBe('en-US');
     expect(launch.display).toBe('immersive-vr');
@@ -24,17 +25,17 @@ describe('T15 launch parameter parsing', () => {
   });
 
   it('keeps the permanent legacy nightCity2077 deep link on the same route', () => {
-    expect(normalizeLaunchTrack('nightCity2077')).toBe('nightCity2077');
+    expect(normalizeLaunchTrack('nightCity2077')).toBe('rainlineCity');
     const launch = parseLaunchParams('?track=nightCity2077&display=immersive-vr&muted=0');
-    expect(launch.track).toBe('nightCity2077');
+    expect(launch.track).toBe('rainlineCity');
     expect(launch.muted).toBe(false);
   });
 
   it('tolerates case and separator variants of the renamed track id', () => {
-    expect(normalizeLaunchTrack('NightCity-2077')).toBe('nightCity2077');
-    expect(normalizeLaunchTrack('night_city_2077')).toBe('nightCity2077');
-    expect(normalizeLaunchTrack('nightcity2077')).toBe('nightCity2077');
-    expect(normalizeLaunchTrack('  Rainline City ')).toBe('nightCity2077');
+    expect(normalizeLaunchTrack('NightCity-2077')).toBe('rainlineCity');
+    expect(normalizeLaunchTrack('night_city_2077')).toBe('rainlineCity');
+    expect(normalizeLaunchTrack('nightcity2077')).toBe('rainlineCity');
+    expect(normalizeLaunchTrack('  Rainline City ')).toBe('rainlineCity');
     expect(normalizeLaunchTrack('arcaneCastle')).toBe('arcaneCastle');
     expect(normalizeLaunchTrack('tidepost')).toBe('tidepost');
   });
