@@ -35,6 +35,21 @@ limits, assets or APKs not built yet, creator-owned fields). `FAIL` findings
 must be cleared before submission; CI runs the checker and its tests in the
 `vibelab` workflow job.
 
+## verify_apk.py
+
+Stdlib APK gate used by the CI `android` and `android-release` jobs and by
+local release verification: offline `assets/web` bundle presence, arm64-only
+ABI, uncompressed 16 KB-aligned ELF libraries, and the three-layer /
+three-SDF 1024x1024 R1001 icons. Pair it with
+`"$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 <apk>`.
+
+## Cloud build entry
+
+See [CLOUD_BUILD.md](CLOUD_BUILD.md) for the repository-root Gradle facade
+added in T02, the two-entry layout, and the procedure for refreshing and
+committing the offline `android/app/src/main/assets/web` bundle that the
+Node-less Vibe Lab cloud build packages.
+
 The rule set mirrors the team's authoritative rule table
 (`vibelab-starter/docs/VIBELAB_RULES.md` and `tools/vibelab_rules.json`,
 evidence baseline 2026-12-04) and the `pico-space-pro-kit` `spatial-lint`

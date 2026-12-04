@@ -3,11 +3,24 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
+// The built WebXR bundle is produced by `npm run build` in game/ (CI builds it
+// and downloads the game-dist artifact; local development builds it once).
+// Two Gradle entry points exist: the android/ Gradle root (rootProject is
+// android/, so game/dist is ../game/dist) and the repository-root facade added
+// for the Vibe Lab cloud build (rootProject is the repository root, so the
+// bundle is game/dist). The committed android/app/src/main/assets/web tree is
+// the cloud fallback when no game/dist exists (the cloud does not run Node).
+val gameDistDir: File = sequenceOf(
+    rootProject.file("game/dist"),
+    rootProject.file("../game/dist"),
+).firstOrNull { it.isDirectory && File(it, "index.html").exists() }
+    ?: rootProject.file("game/dist")
+
 val syncWebGameDist = tasks.register<Sync>("syncWebGameDist") {
-    val gameDistDir = rootProject.file("../game/dist")
+    val distDir = gameDistDir
     val targetAssetsDir = file("src/main/assets/web")
-    onlyIf { gameDistDir.exists() && File(gameDistDir, "index.html").exists() }
-    from(gameDistDir)
+    onlyIf { File(distDir, "index.html").exists() }
+    from(distDir)
     into(targetAssetsDir)
 }
 
