@@ -3,7 +3,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
 import { CoasterSplinePhysics } from '../core/splinePhysics.ts';
 import type { RideTelemetry, WorldTrackPlugin } from '../core/worldTypes.ts';
-import { arcaneCastleWorld, getWorldById, nightCity2077World, tidepostWorld, WORLDS } from './index.ts';
+import { arcaneCastleWorld, getWorldById, rainlineCityWorld, tidepostWorld, WORLDS } from './index.ts';
+import { MILK_FROG_TARGET_ID, MILK_FROG_U } from './rainlineFrog.ts';
 
 function createRideTelemetry(u: number, pos: THREE.Vector3, fwd: THREE.Vector3, mrMode = false): RideTelemetry {
   return {
@@ -114,17 +115,22 @@ describe('Coaster routes', () => {
     expect(Math.abs(physics.sampleFrame(0).bankAngle)).toBeLessThan(0.05);
   });
 
-  it('registers the three playable track IDs', () => {
+  it('registers the three playable track IDs and resolves the retired nightCity2077 alias', () => {
     expect(WORLDS).toHaveLength(3);
-    expect(getWorldById('nightCity2077')).toBe(nightCity2077World);
+    expect(rainlineCityWorld.id).toBe('rainlineCity');
+    expect(getWorldById('rainlineCity')).toBe(rainlineCityWorld);
+    // T04: old deep links and saved runs carrying nightCity2077 still board Rainline City.
+    expect(getWorldById('nightCity2077')).toBe(rainlineCityWorld);
     expect(getWorldById('arcaneCastle')).toBe(arcaneCastleWorld);
     expect(getWorldById('tidepost')).toBe(tidepostWorld);
-    expect(nightCity2077World.theme).toBe('cyberpunk');
+    // Unknown ids keep the historical fallback to the city route.
+    expect(getWorldById('does-not-exist')).toBe(rainlineCityWorld);
+    expect(rainlineCityWorld.theme).toBe('cyberpunk');
     expect(arcaneCastleWorld.theme).toBe('arcane');
   });
 
   it('Rainline City has ~900m+ closed spline, 140m+ vertical plunge, smooth 360° corkscrew, and balanced lap time', () => {
-    const physics = new CoasterSplinePhysics(nightCity2077World.waypoints, nightCity2077World.physics);
+    const physics = new CoasterSplinePhysics(rainlineCityWorld.waypoints, rainlineCityWorld.physics);
     const bounds = physics.getElevationBounds();
     const dropHeight = bounds.max - bounds.min;
 
@@ -137,13 +143,99 @@ describe('Coaster routes', () => {
     expect(bounds.min).toBeGreaterThan(8);
     expect(dropHeight).toBeGreaterThanOrEqual(138);
 
-    const sim = simulateLapSeconds(nightCity2077World);
+    const sim = simulateLapSeconds(rainlineCityWorld);
     console.info(
       `[Rainline City] lap=${sim.lapSeconds.toFixed(1)}s, speed=${sim.minSpeedKmh.toFixed(0)}..${sim.maxSpeedKmh.toFixed(0)} km/h`,
     );
     expect(sim.lapSeconds).toBeGreaterThan(30);
     expect(sim.lapSeconds).toBeLessThan(110);
     expect(sim.maxSpeedKmh).toBeGreaterThan(120);
+  });
+
+  it('T18 mounts the original Milk Frog easter egg on Rainline City and triggers it through the hit pipeline', () => {
+    const physics = new CoasterSplinePhysics(rainlineCityWorld.waypoints, rainlineCityWorld.physics);
+    const world = rainlineCityWorld.mount({
+      sampleFrame: (u, out) => physics.sampleFrame(u, out),
+      trackLength: physics.totalLength,
+      mrMode: false,
+    });
+    try {
+      const frogTarget = world.getTargets().find((target) => target.id === MILK_FROG_TARGET_ID);
+      expect(frogTarget).toBeDefined();
+      expect(frogTarget?.kind).toBe('drone');
+      expect(frogTarget?.points).toBe(500);
+      const frogGroup = world.worldRoot.getObjectByName('Rainline Milk Frog | original Naiwa easter egg');
+      expect(frogGroup).toBeDefined();
+
+      const frame = physics.sampleFrame(MILK_FROG_U);
+      const ride = createRideTelemetry(MILK_FROG_U, frame.position, frame.tangent);
+      world.update(1 / 60, 1, ride);
+
+      const hitPoint = frogTarget!.getWorldPosition(new THREE.Vector3());
+      const outcome = world.onTargetHit(MILK_FROG_TARGET_ID, hitPoint);
+      expect(outcome).toMatchObject({ id: MILK_FROG_TARGET_ID, points: 500, kind: 'drone' });
+      expect(frogTarget!.alive).toBe(false);
+      // The mascot stays visible while playing its celebration hop.
+      expect(frogGroup!.visible).toBe(true);
+
+      for (let i = 0; i < 90; i++) {
+        world.update(1 / 60, 1 + i / 60, ride);
+      }
+      // Re-hitting the spent frog returns null through the world pipeline.
+      expect(world.onTargetHit(MILK_FROG_TARGET_ID, hitPoint)).toBeNull();
+
+      // Lap reset revives the frog for the next run.
+      world.resetForLap();
+      expect(frogTarget!.alive).toBe(true);
+      expect(frogGroup!.visible).toBe(true);
+      expect(world.onTargetHit(MILK_FROG_TARGET_ID, hitPoint)).not.toBeNull();
+    } finally {
+      world.dispose();
+    }
+  });
+
+  it('T17 adds instanced trackside light layers to the two legacy routes within the draw-call budget', () => {
+    const layers: Array<{ plugin: WorldTrackPlugin; name: string; instancesPerLayer: number; meshCount: number }> = [
+      { plugin: rainlineCityWorld, name: 'Rainline trackside neon pylons', instancesPerLayer: 44, meshCount: 2 },
+      { plugin: arcaneCastleWorld, name: 'Arcane trackside lantern posts', instancesPerLayer: 36, meshCount: 3 },
+    ];
+    for (const layerSpec of layers) {
+      const physics = new CoasterSplinePhysics(layerSpec.plugin.waypoints, layerSpec.plugin.physics);
+      const world = layerSpec.plugin.mount({
+        sampleFrame: (u, out) => physics.sampleFrame(u, out),
+        trackLength: physics.totalLength,
+        mrMode: false,
+      });
+      try {
+        const layer = world.worldRoot.getObjectByName(layerSpec.name);
+        expect(layer).toBeDefined();
+        let instancedCount = 0;
+        let instancedMeshes = 0;
+        layer!.traverse((obj) => {
+          const inst = obj as THREE.InstancedMesh;
+          if (inst.isInstancedMesh) {
+            instancedMeshes += 1;
+            instancedCount += inst.count;
+          }
+        });
+        expect(instancedMeshes).toBe(layerSpec.meshCount);
+        expect(instancedCount).toBe(layerSpec.instancesPerLayer * layerSpec.meshCount);
+        expect(countRenderableDrawCalls(world.worldRoot).drawCalls).toBeLessThan(260);
+      } finally {
+        world.dispose();
+      }
+    }
+  });
+
+  it('T17 ships three valid WebP route cards rendered from the live worlds', async () => {
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: URL): Uint8Array }>('node:fs');
+    for (const file of ['night-city.webp', 'arcane-castle.webp', 'tidepost.webp']) {
+      const bytes = readFileSync(new URL(`../../public/routes/${file}`, import.meta.url));
+      expect(String.fromCharCode(...bytes.slice(0, 4))).toBe('RIFF');
+      expect(String.fromCharCode(...bytes.slice(8, 12))).toBe('WEBP');
+      // Real 1280x720 encoded artwork, not a placeholder.
+      expect(bytes.length).toBeGreaterThan(40_000);
+    }
   });
 
   it('Arcane Castle Express has ~950m+ closed spline, elevated viaduct & starlit lake swoop, and balanced lap time', () => {
@@ -262,7 +354,7 @@ describe('Coaster routes', () => {
     } finally { world.dispose(); vi.unstubAllGlobals(); }
   });
 
-  for (const plugin of [nightCity2077World, arcaneCastleWorld]) {
+  for (const plugin of [rainlineCityWorld, arcaneCastleWorld]) {
     it(`mounts, animates, handles target hits, MR passthrough toggling, lap reset, and 90fps draw-call budget for ${plugin.id}`, () => {
       const physics = new CoasterSplinePhysics(plugin.waypoints, plugin.physics);
       const world = plugin.mount({

@@ -29,6 +29,7 @@ import {
   minDistanceToTrackXZ,
   sampleTrackLoop,
 } from './shared/trackGeometry.ts';
+import { mountArcaneLanternPosts } from './tracksideLights.ts';
 
 const BG_COLOR = 0x050819;
 const FOG_COLOR = 0x252d40;
@@ -643,6 +644,10 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
     motes.frustumCulled = false;
     mrHiddenGroup.add(motes);
 
+    // T17: instanced warm lantern posts rhythm along the whole viaduct loop (3 draw calls).
+    const lanternPosts = mountArcaneLanternPosts(ctx);
+    worldRoot.add(lanternPosts.group);
+
     // ------------------------------------------------------------------------
     // 10. ORNATE WOODEN & BRASS ENCHANTED COASTER CAR + WAND FOCUS CRYSTAL
     // ------------------------------------------------------------------------
@@ -1039,6 +1044,7 @@ export const arcaneCastleWorld: WorldTrackPlugin = {
       },
 
       dispose(): void {
+        lanternPosts.dispose();
         fxPool.dispose();
         for (const d of disposables) {
           d.dispose();

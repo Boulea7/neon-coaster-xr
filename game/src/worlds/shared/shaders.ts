@@ -198,7 +198,8 @@ export function createCyberSkyscraperMaterial(fogColor: number, fogDensity: numb
         float winMask = window.x * window.y;
         vec2 seedBias = floor(vInstColor.rg * 41.0 + 0.5);
         float rnd = hash21(cellId + seedBias);
-        float lit = step(0.46, rnd);
+        // T17: denser illuminated office grid for a richer night skyline.
+        float lit = step(0.40, rnd);
 
         // Occasional animated cyber floor scan
         float floorPulse = smoothstep(0.95, 1.0, sin(vWorldPos.y * 0.14 - uTime * 1.8 + vInstColor.b * 6.28));
@@ -759,7 +760,8 @@ export function createGothicStoneMaterial(fogColor: number, fogDensity: number, 
           float mullion = smoothstep(0.003, 0.018 + aa, abs(wuv.x));
           float transom = smoothstep(0.005, 0.018 + aa, abs(wuv.y + 0.04));
           vec2 seedBias = floor(vInstColor.rb * 19.0 + 0.5);
-          float litChance = smoothstep(0.38, 0.89, hash21(winId + seedBias));
+          // T17: more warm lit Gothic arches for denser candle-lit facades.
+          float litChance = smoothstep(0.30, 0.85, hash21(winId + seedBias));
           float candleFlicker = 0.94 + 0.06 * sin(uTime * 5.2 + winId.x * 7.3 + winId.y * 4.1);
 
           vec3 warmGlow = mix(vec3(1.0, 0.76, 0.34), vInstColor, 0.35);
