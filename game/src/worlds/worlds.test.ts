@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CoasterSplinePhysics } from '../core/splinePhysics.ts';
 import type { RideTelemetry, WorldTrackPlugin } from '../core/worldTypes.ts';
 import { arcaneCastleWorld, getWorldById, rainlineCityWorld, tidepostWorld, WORLDS } from './index.ts';
+import { MILK_FROG_TARGET_ID, MILK_FROG_U } from './rainlineFrog.ts';
 
 function createRideTelemetry(u: number, pos: THREE.Vector3, fwd: THREE.Vector3, mrMode = false): RideTelemetry {
   return {
@@ -149,6 +150,48 @@ describe('Coaster routes', () => {
     expect(sim.lapSeconds).toBeGreaterThan(30);
     expect(sim.lapSeconds).toBeLessThan(110);
     expect(sim.maxSpeedKmh).toBeGreaterThan(120);
+  });
+
+  it('T18 mounts the original Milk Frog easter egg on Rainline City and triggers it through the hit pipeline', () => {
+    const physics = new CoasterSplinePhysics(rainlineCityWorld.waypoints, rainlineCityWorld.physics);
+    const world = rainlineCityWorld.mount({
+      sampleFrame: (u, out) => physics.sampleFrame(u, out),
+      trackLength: physics.totalLength,
+      mrMode: false,
+    });
+    try {
+      const frogTarget = world.getTargets().find((target) => target.id === MILK_FROG_TARGET_ID);
+      expect(frogTarget).toBeDefined();
+      expect(frogTarget?.kind).toBe('drone');
+      expect(frogTarget?.points).toBe(500);
+      const frogGroup = world.worldRoot.getObjectByName('Rainline Milk Frog | original Naiwa easter egg');
+      expect(frogGroup).toBeDefined();
+
+      const frame = physics.sampleFrame(MILK_FROG_U);
+      const ride = createRideTelemetry(MILK_FROG_U, frame.position, frame.tangent);
+      world.update(1 / 60, 1, ride);
+
+      const hitPoint = frogTarget!.getWorldPosition(new THREE.Vector3());
+      const outcome = world.onTargetHit(MILK_FROG_TARGET_ID, hitPoint);
+      expect(outcome).toMatchObject({ id: MILK_FROG_TARGET_ID, points: 500, kind: 'drone' });
+      expect(frogTarget!.alive).toBe(false);
+      // The mascot stays visible while playing its celebration hop.
+      expect(frogGroup!.visible).toBe(true);
+
+      for (let i = 0; i < 90; i++) {
+        world.update(1 / 60, 1 + i / 60, ride);
+      }
+      // Re-hitting the spent frog returns null through the world pipeline.
+      expect(world.onTargetHit(MILK_FROG_TARGET_ID, hitPoint)).toBeNull();
+
+      // Lap reset revives the frog for the next run.
+      world.resetForLap();
+      expect(frogTarget!.alive).toBe(true);
+      expect(frogGroup!.visible).toBe(true);
+      expect(world.onTargetHit(MILK_FROG_TARGET_ID, hitPoint)).not.toBeNull();
+    } finally {
+      world.dispose();
+    }
   });
 
   it('Arcane Castle Express has ~950m+ closed spline, elevated viaduct & starlit lake swoop, and balanced lap time', () => {
