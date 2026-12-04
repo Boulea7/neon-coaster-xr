@@ -33,6 +33,8 @@ import { tidepostSection, type TidepostSection } from '../worlds/tidepostRoute.t
 export interface EngineUiSnapshot {
   readonly trackId: TrackId;
   readonly theme: WorldTheme;
+  /** World plugin accent as a 0xRRGGBB number (T24 photo caption rule). */
+  readonly accentColor: number;
   readonly locale: Locale;
   readonly comfortMode: ComfortMode;
   readonly challengeModeId: ChallengeModeId;
@@ -247,6 +249,7 @@ export class NeonCoasterEngine {
       }
       this.tick(rawDt);
       this.renderer.render(this.scene, this.camera);
+      if (this.frameCaptureEnabled) this.copyFrameToBuffer();
     });
     this.emitUiSnapshot(true);
   }
@@ -277,6 +280,7 @@ export class NeonCoasterEngine {
     return {
       trackId: this.trackId,
       theme: this.activePlugin.theme,
+      accentColor: this.activePlugin.accentColor,
       locale: this.locale,
       comfortMode: this.rideComfortMode,
       challengeModeId: this.challengeModeId,
@@ -318,6 +322,47 @@ export class NeonCoasterEngine {
    */
   setSpatialPanelData(data: SpatialPanelData | null): void {
     this.hud3d.spatialDeck.setData(data);
+  }
+
+  // T24 E-T24: persistent 2D copy of the WebGL frame so the photo feature can
+  // read a non-blank CanvasImageSource outside the render call (the renderer
+  // keeps preserveDrawingBuffer:false). The per-frame blit runs only while
+  // photo mode is active to avoid a steady-state cost.
+  private readonly frameCopyCanvas: HTMLCanvasElement = document.createElement('canvas');
+  private frameCopyCtx: CanvasRenderingContext2D | null = null;
+  private frameCaptureEnabled = false;
+
+  /** Enable/disable the per-frame frame copy used by the photo mode. */
+  setFrameCaptureEnabled(enabled: boolean): void {
+    this.frameCaptureEnabled = enabled;
+    if (enabled && !this.frameCopyCtx) {
+      this.frameCopyCtx = this.frameCopyCanvas.getContext('2d');
+    }
+  }
+
+  /**
+   * Returns the latest copied ride frame (a canvas with width/height), or
+   * null when capture is disabled or no frame has been copied yet. The E photo
+   * state machine maps null to its `no-frame` result.
+   */
+  captureFrame(): CanvasImageSource | null {
+    if (!this.frameCaptureEnabled || !this.frameCopyCtx) return null;
+    if (this.frameCopyCanvas.width === 0 || this.frameCopyCanvas.height === 0) {
+      return null;
+    }
+    return this.frameCopyCanvas;
+  }
+
+  private copyFrameToBuffer(): void {
+    const ctx = this.frameCopyCtx;
+    if (!ctx) return;
+    const source = this.renderer.domElement;
+    const width = source.width;
+    const height = source.height;
+    if (!width || !height) return;
+    if (this.frameCopyCanvas.width !== width) this.frameCopyCanvas.width = width;
+    if (this.frameCopyCanvas.height !== height) this.frameCopyCanvas.height = height;
+    ctx.drawImage(source, 0, 0, width, height);
   }
 
   setChallengeMode(modeId: ChallengeModeId): void {

@@ -13,6 +13,11 @@ import { breachButtonLabel, describeBreachButton } from './breachButton.ts';
 import { parseLaunchParams, type LaunchDisplayMode } from './launchParams.ts';
 import { RAINLINE_CITY_TRACK_ID } from './trackIds.ts';
 import { buildTidepostPostcardData, exportPostcard } from '../features/collect/postcardExport.ts';
+import {
+  captureAndExportPhoto,
+  initialPhotoModeState,
+  reducePhotoMode,
+} from '../features/collect/photoMode.ts';
 import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes.ts';
 
 type DisplayMode = 'screen' | 'immersive-vr' | 'immersive-ar';
@@ -116,6 +121,13 @@ function bootstrap(): void {
   const launchConfirmOkLabel = element('launch-confirm-ok-label');
   const launchConfirmCancel = element<HTMLButtonElement>('launch-confirm-cancel');
   const exportPostcardButton = element<HTMLButtonElement>('btn-export-postcard');
+  const photoButton = element<HTMLButtonElement>('btn-photo');
+  const photoPauseButton = element<HTMLButtonElement>('btn-photo-pause');
+  const photoBar = element('photo-bar');
+  const photoShutter = element<HTMLButtonElement>('btn-photo-shutter');
+  const photoToggleHud = element<HTMLButtonElement>('btn-photo-toggle-hud');
+  const photoToggleHudLabel = element('photo-toggle-hud-label');
+  const photoExit = element<HTMLButtonElement>('btn-photo-exit');
   const onboarding = new OnboardingState();
 
   let engine: NeonCoasterEngine;
@@ -214,6 +226,7 @@ function bootstrap(): void {
       // Panel row copy is bilingual inside the snapshot, so a locale switch
       // must rebuild the data with the new locale immediately.
       refreshSpatialPanels(true);
+      if (photoState.active) syncPhotoBar(dict);
     }
 
     overlay.hidden = inXr;
@@ -510,6 +523,76 @@ function bootstrap(): void {
     })();
   };
 
+  // T24/E-T24: carriage photo mode. The pure state machine owns HUD hiding;
+  // the engine supplies the post-render frame copy and the shared export
+  // pipeline delivers the 1920x1080 PNG through the same bridge/share/download
+  // chain as postcards.
+  let photoState = initialPhotoModeState;
+  let capturingPhoto = false;
+
+  function syncPhotoBar(dict: ReturnType<typeof getDictionary>): void {
+    photoBar.hidden = !photoState.active;
+    overlay.classList.toggle('photo-mode', photoState.active);
+    overlay.classList.toggle('photo-hud-hidden', photoState.active && photoState.hudHidden);
+    writeText(photoToggleHudLabel, photoState.hudHidden ? dict.photoShowHud : dict.photoToggleHud);
+    engine.setFrameCaptureEnabled(photoState.active);
+  }
+
+  function enterPhotoMode(): void {
+    photoState = reducePhotoMode(photoState, { type: 'enter' });
+    syncPhotoBar(getDictionary(engine.getUiSnapshot().locale));
+    photoShutter.focus({ preventScroll: true });
+  }
+
+  function exitPhotoMode(): void {
+    photoState = reducePhotoMode(photoState, { type: 'exit' });
+    syncPhotoBar(getDictionary(engine.getUiSnapshot().locale));
+    const snap = engine.getUiSnapshot();
+    (snap.telemetry.paused ? photoPauseButton : photoButton).focus({ preventScroll: true });
+  }
+
+  async function capturePhoto(): Promise<void> {
+    if (capturingPhoto) return;
+    const snap = engine.getUiSnapshot();
+    const dict = getDictionary(snap.locale);
+    capturingPhoto = true;
+    photoShutter.disabled = true;
+    try {
+      const accent = '#' + snap.accentColor.toString(16).padStart(6, '0');
+      const result = await captureAndExportPhoto({
+        frameSource: { captureFrame: () => engine.captureFrame() },
+        meta: {
+          locale: snap.locale,
+          routeId: snap.trackId,
+          routeNameZh: dict.trackNames[snap.trackId],
+          routeNameEn: getDictionary('en-US').trackNames[snap.trackId],
+          routeAccent: accent,
+          capturedAt: new Date(),
+          caption: snap.challengeModeLabel,
+        },
+        onExported: () => collection.recordPhotoExport(),
+      });
+      engine.showToast(result.ok ? dict.photoCaptured : dict.photoNoFrame, 2.8);
+      if (result.ok) refreshSpatialPanels(true);
+    } catch {
+      engine.showToast(dict.photoFailed, 2.8);
+    } finally {
+      capturingPhoto = false;
+      photoShutter.disabled = false;
+    }
+  }
+
+  photoButton.onclick = enterPhotoMode;
+  photoPauseButton.onclick = enterPhotoMode;
+  photoExit.onclick = exitPhotoMode;
+  photoToggleHud.onclick = () => {
+    photoState = reducePhotoMode(photoState, { type: 'toggle-hud' });
+    syncPhotoBar(getDictionary(engine.getUiSnapshot().locale));
+  };
+  photoShutter.onclick = () => {
+    void capturePhoto();
+  };
+
   onboardingNext.onclick = () => {
     const wasLast = onboarding.isLastStep;
     onboarding.next();
@@ -548,6 +631,11 @@ function bootstrap(): void {
         event.preventDefault();
         closeLaunchConfirm();
         start.focus({ preventScroll: true });
+        return;
+      }
+      if (photoState.active) {
+        event.preventDefault();
+        exitPhotoMode();
         return;
       }
       // Let the browser close an expanded picker before leaving its settings panel.

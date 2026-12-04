@@ -98,6 +98,15 @@ const ZH_CN = {
   postcardShareCancelled: '已取消分享',
   postcardBridgeUnavailable: '分享不可用，明信片已改为下载',
   postcardFailed: '明信片导出失败，请重试',
+  photoMode: '拍照模式',
+  capturePhoto: '拍照',
+  photoExit: '退出拍照',
+  photoToggleHud: '隐藏 HUD',
+  photoShowHud: '显示 HUD',
+  photoHint: '移动视角构图，点快门保存 1920×1080 照片',
+  photoCaptured: '照片已导出',
+  photoNoFrame: '画面尚未就绪，请稍后再拍',
+  photoFailed: '照片导出失败，请重试',
 };
 
 export type UiDictionary = typeof ZH_CN;
@@ -201,6 +210,15 @@ const EN_US: UiDictionary = {
   postcardShareCancelled: 'Share cancelled',
   postcardBridgeUnavailable: 'Sharing unavailable — postcard downloaded instead',
   postcardFailed: 'Postcard export failed, please try again',
+  photoMode: 'Photo mode',
+  capturePhoto: 'Capture',
+  photoExit: 'Exit photo',
+  photoToggleHud: 'Hide HUD',
+  photoShowHud: 'Show HUD',
+  photoHint: 'Frame your shot and tap the shutter to save a 1920×1080 photo',
+  photoCaptured: 'Photo exported',
+  photoNoFrame: 'Frame not ready yet — try again in a moment',
+  photoFailed: 'Photo export failed, please try again',
 };
 
 export function getDictionary(locale: Locale): UiDictionary {

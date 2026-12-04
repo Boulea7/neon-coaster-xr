@@ -554,3 +554,58 @@ input[type="checkbox"]:disabled { opacity: .6; }
 @media (forced-colors: active) {
   .collect-action { color: ButtonText; background: ButtonFace; border: 1px solid ButtonText; }
 }
+
+/* T24 carriage photo mode: clean frame with a shutter bar. */
+.photo-entry { padding-inline: 10px; }
+.photo-bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(580px, calc(100% - 2 * var(--edge)));
+  padding: 14px 18px 16px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  pointer-events: auto;
+  z-index: 6;
+}
+.photo-hint { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--ink-muted); text-align: center; }
+.photo-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; }
+.photo-tool {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 8px 14px; border-radius: 14px;
+  background: rgba(235, 239, 242, .82); font-weight: 620; white-space: nowrap;
+}
+.photo-tool .icon { width: 18px; height: 18px; }
+.photo-shutter {
+  width: 76px; height: 76px; min-width: 76px; min-height: 76px;
+  border-radius: 50%; padding: 0;
+  background: #fff; border: 4px solid rgba(36, 39, 44, .88);
+  display: grid; place-items: center;
+  box-shadow: 0 12px 28px -10px rgba(7, 17, 31, .55);
+  transition: transform 120ms ease;
+}
+.photo-shutter:hover:not(:disabled) { background: #f2f4f6; }
+.photo-shutter:active:not(:disabled) { transform: scale(.93); }
+.photo-shutter:disabled { background: #ececef; }
+.photo-shutter-icon { width: 34px; height: 34px; color: #24272b; }
+/* Photo mode hides the ride HUD, the pause sheet and the crosshair so the
+   exported 1920x1080 frame contains only the scene plus the caption baked by
+   the export pipeline. The photo bar itself stays interactive. */
+#overlay-root.photo-mode #ride-hud,
+#overlay-root.photo-mode #ride-sheet,
+#overlay-root.photo-mode .crosshair { display: none !important; }
+@media (max-width: 440px) {
+  .photo-bar { padding: 12px 12px 14px; gap: 10px; }
+  .photo-tool { padding-inline: 10px; font-size: 14px; }
+  .photo-shutter { width: 68px; height: 68px; min-width: 68px; min-height: 68px; }
+}
+@media (forced-colors: active) {
+  .photo-bar { background: Canvas; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .photo-tool { color: ButtonText; background: ButtonFace; border: 1px solid ButtonText; }
+  .photo-shutter { background: ButtonFace; border-color: ButtonText; }
+  .photo-shutter-icon { color: ButtonText; }
+}
