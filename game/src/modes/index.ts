@@ -30,6 +30,8 @@ import {
   type StorageLike,
 } from './leaderboard.ts';
 
+export * from './collection.ts';
+
 export {
   CHALLENGE_MODES,
   CHALLENGE_MODE_ORDER,
