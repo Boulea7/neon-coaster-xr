@@ -30,8 +30,11 @@ import androidx.core.view.WindowInsetsControllerCompat
  *
  * Serves the bundled Three.js WebXR coaster game 100% offline via [LocalGameHttpServer]
  * on `http://127.0.0.1:<port>/` with zero overlapping native chrome. The web HUD's
- * VR/MR launch buttons call [HostJsBridge.openPicoBrowser] to jump cleanly into PICO OS 6's
- * OpenXR WebXR runtime (`com.picoxr.browser`) on the active track, comfort mode, and language.
+ * VR/MR launch buttons call [HostJsBridge.openPicoBrowserWithSettings] (track, mode,
+ * lang, challenge and muted, normalized by [NeonDeepLink]); the three-argument
+ * [HostJsBridge.openPicoBrowser] is kept as a convenience fallback. The bridge jumps
+ * cleanly into PICO OS 6's OpenXR WebXR runtime (`com.picoxr.browser`) with the full
+ * parameter set on the active route, comfort/display mode, language and mute state.
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
