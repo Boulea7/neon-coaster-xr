@@ -112,9 +112,10 @@ export class CockpitHud3D {
   }
 
   /**
-   * Select (pinch/trigger) activation routed from the engine seam. Returns
-   * true when the HUD consumed the action as internal page navigation; the
-   * engine must then NOT dispatch it to the gameplay action switch.
+   * Select (controller trigger / gaze-click / pointer) activation routed from
+   * the engine seam. Returns true when the HUD consumed the action as internal
+   * page navigation; the engine must then NOT dispatch it to the gameplay
+   * action switch.
    */
   handleSelection(action: CockpitHudAction): boolean {
     this.notePress(action);

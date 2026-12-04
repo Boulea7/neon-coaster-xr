@@ -61,3 +61,25 @@ describe('T13 bilingual diagnostic copy', () => {
     expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
   });
 });
+
+describe('B-T21 XR input capability claims match the implemented path', () => {
+  it('does not describe pinch/hand tracking as an implemented control in XR hints', () => {
+    for (const locale of ['zh-CN', 'en-US'] as const) {
+      const dict = getDictionary(locale);
+      for (const key of ['controlsHintXr', 'controlsHintScenicXr'] as const) {
+        const copy = dict[key];
+        expect(copy.toLowerCase()).not.toContain('pinch');
+        expect(copy).not.toContain('捏合');
+      }
+    }
+  });
+
+  it('points XR users at the shipped controller ray/trigger or center-gaze fallback', () => {
+    const zh = getDictionary('zh-CN');
+    const en = getDictionary('en-US');
+    expect(zh.controlsHintXr).toContain('手柄');
+    expect(zh.controlsHintXr).toContain('凝视');
+    expect(en.controlsHintXr).toMatch(/controller ray/i);
+    expect(en.controlsHintXr).toMatch(/gaze/i);
+  });
+});
