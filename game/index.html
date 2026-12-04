@@ -22,16 +22,25 @@
             <span id="postmark-hud" hidden><small data-copy="postmarks">邮戳</small><strong><span id="postmark-count"></span><kbd id="stamp-key" data-copy="stampKey" hidden>空格</kbd></strong></span>
           </div>
           <div class="ride-controls glass">
-            <button id="btn-pause" class="icon-label"><img class="icon" src="/lucide/pause.svg" alt="" /><span data-copy="pause">暂停</span></button>
-            <button id="btn-breach"></button>
+            <button id="btn-pause" class="icon-label"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></svg><span data-copy="pause">暂停</span></button>
+            <button id="btn-breach" class="breach-btn" type="button">
+              <svg class="breach-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 22h14"></path>
+                <path d="M5 2h14"></path>
+                <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>
+                <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>
+              </svg>
+              <span class="breach-label" id="breach-label">慢动作</span>
+              <span class="breach-charge" aria-hidden="true"><span class="breach-charge-fill" id="breach-charge-fill"></span></span>
+            </button>
           </div>
           <span class="crosshair" id="crosshair" aria-hidden="true"></span>
         </div>
         <section class="ride-sheet glass" id="ride-sheet" aria-labelledby="sheet-title">
           <header>
             <h1 id="sheet-title">霓虹过山车</h1>
-            <button id="btn-settings" class="glass-tool"><img class="icon" src="/lucide/settings-2.svg" alt="" /><span class="visually-hidden" data-copy="settings">设置</span></button>
-            <button id="btn-back" class="glass-tool" hidden><img class="icon" src="/lucide/chevron-left.svg" alt="" /><span class="visually-hidden" data-copy="back">返回</span></button>
+            <button id="btn-settings" class="glass-tool"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></svg><span class="visually-hidden" data-copy="settings">设置</span></button>
+            <button id="btn-back" class="glass-tool" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" /></svg><span class="visually-hidden" data-copy="back">返回</span></button>
           </header>
           <div id="station-controls">
             <fieldset id="track-choices">
@@ -42,7 +51,7 @@
                   <span class="route-option">
                     <span class="route-image">
                       <img class="route-art" id="art-city" src="/routes/night-city.webp" alt="" width="1280" height="720" decoding="async" />
-                      <span class="route-check"><img class="icon" src="/lucide/check.svg" alt="" /></span>
+                      <span class="route-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5" /></svg></span>
                     </span>
                     <span class="route-name" data-track-name="nightCity2077" id="name-city">雨线城</span>
                     <span class="route-length" id="length-city">1.16 km</span>
@@ -53,7 +62,7 @@
                   <span class="route-option">
                     <span class="route-image">
                       <img class="route-art" id="art-castle" src="/routes/arcane-castle.webp" alt="" width="1280" height="720" decoding="async" />
-                      <span class="route-check"><img class="icon" src="/lucide/check.svg" alt="" /></span>
+                      <span class="route-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5" /></svg></span>
                     </span>
                     <span class="route-name" data-track-name="arcaneCastle" id="name-castle">魔导城堡</span>
                     <span class="route-length" id="length-castle">1.07 km</span>
@@ -64,7 +73,7 @@
                   <span class="route-option">
                     <span class="route-image">
                       <img class="route-art" id="art-tidepost" src="/routes/tidepost.webp" alt="" width="1280" height="720" decoding="async" />
-                      <span class="route-check"><img class="icon" src="/lucide/check.svg" alt="" /></span>
+                      <span class="route-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5" /></svg></span>
                     </span>
                     <span class="route-name" data-track-name="tidepost" id="name-tidepost">潮汐邮路</span>
                     <span class="route-length" id="length-tidepost">0.60 km</span>
@@ -81,7 +90,7 @@
                 <option value="immersive-ar" data-copy="enterMr">透视 MR</option>
               </select>
             </div>
-            <button class="primary wide icon-label" id="btn-board" disabled><img class="icon" src="/lucide/play.svg" alt="" /><span data-copy="startRide">开始乘坐</span></button>
+            <button class="primary wide icon-label" id="btn-board" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3" /></svg><span data-copy="startRide">开始乘坐</span></button>
           </div>
           <div id="pause-controls" hidden>
             <p id="pause-summary" class="summary"></p>
@@ -112,10 +121,61 @@
               </select>
             </div>
             <p id="controls-hint" class="hint"></p>
+            <button type="button" id="btn-replay-guide" class="replay-guide">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <path d="M12 17h.01"></path>
+              </svg>
+              <span data-copy="replayGuide">重看新手引导</span>
+            </button>
           </div>
           <p id="launch-status" class="hint" role="status" hidden></p>
         </section>
         <p class="toast glass" id="ui-toast" role="status" hidden></p>
+        <div class="onboarding" id="onboarding" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" aria-describedby="onboarding-text" hidden>
+          <div class="onboarding-card glass">
+            <div class="onboarding-dots" id="onboarding-dots" aria-hidden="true">
+              <span class="dot" data-step="0"></span>
+              <span class="dot" data-step="1"></span>
+              <span class="dot" data-step="2"></span>
+            </div>
+            <h2 id="onboarding-title" data-copy="onboardingTitle">第一次乘坐？三步上手</h2>
+            <p class="onboarding-step-title" id="onboarding-step-title"></p>
+            <p class="onboarding-text" id="onboarding-text"></p>
+            <div class="onboarding-keys" id="onboarding-keys" hidden>
+              <kbd id="onboarding-key-drag">拖动</kbd>
+              <kbd id="onboarding-key-space">空格</kbd>
+              <kbd>P</kbd>
+            </div>
+            <div class="onboarding-actions">
+              <button type="button" id="onboarding-skip" class="onboarding-skip" data-copy="onboardingSkip">跳过引导</button>
+              <button type="button" id="onboarding-prev" class="onboarding-prev" data-copy="onboardingPrev" hidden>上一步</button>
+              <button type="button" class="primary" id="onboarding-next"><span id="onboarding-next-label">下一步</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="launch-confirm" id="launch-confirm" role="dialog" aria-modal="true" aria-labelledby="launch-confirm-title" aria-describedby="launch-confirm-hint" hidden>
+          <div class="launch-confirm-card glass">
+            <div class="launch-confirm-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <rect x="2.5" y="7.5" width="19" height="9.5" rx="3.2" />
+                <path d="M8 12.2h.01M16 12.2h.01" />
+                <path d="M8.5 7.5 9.6 5.4h4.8l1.1 2.1" />
+              </svg>
+            </div>
+            <h2 id="launch-confirm-title" data-copy="launchConfirmTitleVr">准备进入沉浸 VR</h2>
+            <p class="launch-confirm-summary" id="launch-confirm-summary"></p>
+            <p class="launch-confirm-hint" id="launch-confirm-hint" data-copy="launchConfirmHint"></p>
+            <div class="launch-confirm-actions">
+              <button type="button" class="primary" id="launch-confirm-ok">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3" /></svg>
+                <span id="launch-confirm-ok-label" data-copy="launchConfirmOkVr">进入沉浸 VR</span>
+              </button>
+              <button type="button" id="launch-confirm-cancel" class="launch-confirm-cancel" data-copy="returnStation">返回站台</button>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
     <script type="module" src="/src/core/main.ts"></script>

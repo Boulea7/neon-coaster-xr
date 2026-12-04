@@ -1,0 +1,185 @@
+{
+  "task": "T12",
+  "generatedAt": "2026-12-04T13:09:36.657Z",
+  "shots": [
+    {
+      "name": "focus-settings",
+      "bytes": 350497
+    },
+    {
+      "name": "focus-route-light",
+      "bytes": 350150
+    },
+    {
+      "name": "focus-route-dark",
+      "bytes": 134611
+    },
+    {
+      "name": "focus-start",
+      "bytes": 348934
+    },
+    {
+      "name": "focus-settings-select",
+      "bytes": 283299
+    },
+    {
+      "name": "focus-settings-checkbox",
+      "bytes": 282831
+    }
+  ],
+  "assertions": [
+    {
+      "name": "Tab reaches settings button",
+      "pass": true,
+      "detail": {
+        "selector": "#btn-settings",
+        "activeId": "btn-settings",
+        "isActive": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "none",
+        "matchesFocusVisible": true
+      }
+    },
+    {
+      "name": "settings focus ring is 2px theme",
+      "pass": true,
+      "detail": {
+        "selector": "#btn-settings",
+        "activeId": "btn-settings",
+        "isActive": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "none",
+        "matchesFocusVisible": true
+      }
+    },
+    {
+      "name": "settings matches :focus-visible",
+      "pass": true,
+      "detail": {
+        "selector": "#btn-settings",
+        "activeId": "btn-settings",
+        "isActive": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "none",
+        "matchesFocusVisible": true
+      }
+    },
+    {
+      "name": "Tab reaches route radio and card ring renders",
+      "pass": true,
+      "detail": {
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "rgba(47, 127, 209, 0.3) 0px 0px 0px 5px, rgba(30, 47, 62, 0.35) 0px 8px 20px -10px",
+        "matchesFocusVisible": false
+      }
+    },
+    {
+      "name": "route ring is 2px theme",
+      "pass": true,
+      "detail": {
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "rgba(47, 127, 209, 0.3) 0px 0px 0px 5px, rgba(30, 47, 62, 0.35) 0px 8px 20px -10px",
+        "matchesFocusVisible": false
+      }
+    },
+    {
+      "name": "route ring carries soft halo",
+      "pass": true,
+      "detail": "rgba(47, 127, 209, 0.3) 0px 0px 0px 5px, rgba(30, 47, 62, 0.35) 0px 8px 20px -10px"
+    },
+    {
+      "name": "Tab reaches start button",
+      "pass": true,
+      "detail": {
+        "selector": "#btn-board",
+        "activeId": "btn-board",
+        "isActive": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "none",
+        "matchesFocusVisible": true
+      }
+    },
+    {
+      "name": "start focus ring is 2px theme",
+      "pass": true,
+      "detail": {
+        "selector": "#btn-board",
+        "activeId": "btn-board",
+        "isActive": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "none",
+        "matchesFocusVisible": true
+      }
+    },
+    {
+      "name": "Tab reaches challenge select in settings",
+      "pass": true,
+      "detail": {
+        "selector": "#challenge",
+        "activeId": "challenge",
+        "isActive": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "none",
+        "matchesFocusVisible": true
+      }
+    },
+    {
+      "name": "select focus ring is 2px theme",
+      "pass": true,
+      "detail": {
+        "selector": "#challenge",
+        "activeId": "challenge",
+        "isActive": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "none",
+        "matchesFocusVisible": true
+      }
+    },
+    {
+      "name": "Tab reaches comfort checkbox",
+      "pass": true,
+      "detail": {
+        "selector": "#comfort",
+        "activeId": "comfort",
+        "isActive": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "none",
+        "matchesFocusVisible": true
+      }
+    },
+    {
+      "name": "checkbox focus ring is 2px theme",
+      "pass": true,
+      "detail": {
+        "selector": "#comfort",
+        "activeId": "comfort",
+        "isActive": true,
+        "outlineWidth": "2px",
+        "outlineStyle": "solid",
+        "outlineColor": "rgb(47, 127, 209)",
+        "boxShadow": "none",
+        "matchesFocusVisible": true
+      }
+    }
+  ],
+  "diffs": [],
+  "failures": 0
+}
