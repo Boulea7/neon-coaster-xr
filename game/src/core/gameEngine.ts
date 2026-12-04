@@ -676,7 +676,16 @@ export class NeonCoasterEngine {
     // 1. Prioritize interactive 3D Cockpit HUD buttons so cockpit taps never waste a shot.
     const hudAction = this.input.testCockpitHudHit(ray, this.hud3d);
     if (hudAction) {
-      this.handleHudAction(hudAction);
+      // T14 C-T14: the two-level cockpit panel consumes its own page
+      // navigation actions (settings level, spatial deck entry) and records
+      // press feedback for every hit. Gameplay actions still go through the
+      // engine switch, which owns haptics and state changes.
+      if (this.hud3d.handleSelection(hudAction)) {
+        this.input.pulseHaptic('hud_confirm');
+        this.audio.playUiClick();
+      } else {
+        this.handleHudAction(hudAction);
+      }
       return;
     }
 
