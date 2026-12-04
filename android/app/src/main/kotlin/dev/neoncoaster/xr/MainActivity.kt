@@ -20,6 +20,7 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -29,8 +30,11 @@ import androidx.core.view.WindowInsetsControllerCompat
  *
  * Serves the bundled Three.js WebXR coaster game 100% offline via [LocalGameHttpServer]
  * on `http://127.0.0.1:<port>/` with zero overlapping native chrome. The web HUD's
- * VR/MR launch buttons call [HostJsBridge.openPicoBrowser] to jump cleanly into PICO OS 6's
- * OpenXR WebXR runtime (`com.picoxr.browser`) on the active track, comfort mode, and language.
+ * VR/MR launch buttons call [HostJsBridge.openPicoBrowserWithSettings] (track, mode,
+ * lang, challenge and muted, normalized by [NeonDeepLink]); the three-argument
+ * [HostJsBridge.openPicoBrowser] is kept as a convenience fallback. The bridge jumps
+ * cleanly into PICO OS 6's OpenXR WebXR runtime (`com.picoxr.browser`) with the full
+ * parameter set on the active route, comfort/display mode, language and mute state.
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
@@ -63,34 +67,101 @@ class MainActivity : AppCompatActivity() {
         fun openPicoBrowserWithSettings(
             track: String?, mode: String?, lang: String?, challenge: String?, muted: Boolean,
         ) {
-            val safeTrack = when (track) {
-                "arcaneCastle", "tidepost" -> track
-                else -> "nightCity2077"
-            }
-            val safeMode = when (mode) {
-                "full_vr", "comfort_vignette", "mr_passthrough" -> mode
-                else -> "comfort_vignette"
-            }
-            val safeLang = if (lang == "en-US") "en-US" else "zh-CN"
-            val display = if (safeMode == "mr_passthrough") "immersive-ar" else "immersive-vr"
-            val targetUrl = Uri.parse(baseUrl).buildUpon()
-                .appendQueryParameter("track", safeTrack)
-                .appendQueryParameter("mode", safeMode)
-                .appendQueryParameter("lang", safeLang)
-                .appendQueryParameter("display", display)
-                .appendQueryParameter("muted", if (muted) "1" else "0")
-                .apply {
-                    if (challenge in setOf("arcade", "time_trial", "scenic", "mr_cockpit")) {
-                        appendQueryParameter("challenge", challenge)
-                    }
-                }
-                .build()
-                .toString()
+            // T04/T15: normalize the track id (legacy nightCity2077 alias ->
+            // rainlineCity) and forward every URL parameter the web game parses.
+            val safeTrack = NeonDeepLink.normalizeTrack(track)
+            val safeMode = NeonDeepLink.normalizeMode(mode)
+            val safeLang = NeonDeepLink.normalizeLang(lang)
+            val safeChallenge = NeonDeepLink.normalizeChallenge(challenge)
+            val targetUrl = buildLaunchUrl(
+                baseUrl,
+                safeTrack,
+                safeMode,
+                safeLang,
+                NeonDeepLink.displayForMode(safeMode),
+                safeChallenge,
+                muted,
+            )
             runOnUiThread {
                 launchInPicoWebXrBrowser(targetUrl)
             }
         }
+
+        /**
+         * T23/T24 canonical A-seam, matching the E-zone consumer contract
+         * (`docs/iterate/contracts/E-T23.md` in the E worktree and
+         * `game/src/features/collect/canvasExport.ts`):
+         * `window.NeonCoasterHost.shareImagePng(filename, dataUrl, mimeType)`
+         * where `dataUrl` is a `data:image/png;base64,…` URL (raw Base64 is
+         * also accepted). The PNG is validated, written to `cacheDir/shared`
+         * and exposed through the FileProvider; the system share chooser is
+         * posted to the main thread. Returns `true` when the payload was
+         * accepted and the chooser launch was posted, `false` on invalid
+         * payload or write failure so the web pipeline falls back to Web
+         * Share / download. Called on a WebView binder thread.
+         */
+        @JavascriptInterface
+        fun shareImagePng(filename: String?, dataUrl: String?, mimeType: String?): Boolean {
+            val prepared = ImageShare.prepareSharedPng(cacheDir, filename, dataUrl, mimeType)
+            if (prepared == null) {
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, R.string.toast_share_failed, Toast.LENGTH_SHORT).show()
+                }
+                return false
+            }
+            val uri = FileProvider.getUriForFile(
+                this@MainActivity,
+                ImageShare.AUTHORITY,
+                prepared.file,
+            )
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = prepared.mimeType
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            runOnUiThread {
+                try {
+                    startActivity(
+                        Intent.createChooser(shareIntent, getString(R.string.share_postcard_title)),
+                    )
+                } catch (_: Throwable) {
+                    Toast.makeText(this@MainActivity, R.string.toast_share_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
+            return true
+        }
+
+        /**
+         * Round-1 T23 bridge name `sharePostcard(fileName, base64Png)`
+         * (documented in `android/tools/JS_BRIDGE.md`), kept as a permanent
+         * compatibility alias. New web code (E T23/T24 export pipeline and
+         * the C wiring through `exportPostcard`) calls [shareImagePng].
+         */
+        @JavascriptInterface
+        fun sharePostcard(fileName: String?, base64Png: String?) {
+            shareImagePng(fileName, base64Png, ImageShare.PNG_MIME)
+        }
     }
+
+    private fun buildLaunchUrl(
+        baseUrl: String,
+        track: String,
+        mode: String,
+        lang: String,
+        display: String,
+        challenge: String?,
+        muted: Boolean,
+    ): String = Uri.parse(baseUrl).buildUpon()
+        .appendQueryParameter("track", track)
+        .appendQueryParameter("mode", mode)
+        .appendQueryParameter("lang", lang)
+        .appendQueryParameter("display", display)
+        .appendQueryParameter("muted", if (muted) "1" else "0")
+        .apply {
+            challenge?.let { appendQueryParameter("challenge", it) }
+        }
+        .build()
+        .toString()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -177,17 +248,32 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleLaunchIntent(intent: Intent?, baseUrl: String) {
-        val track = intent?.getStringExtra("track")
-            ?: intent?.data?.getQueryParameter("track")
-            ?: "nightCity2077"
-        val mode = intent?.getStringExtra("mode")
-            ?: intent?.data?.getQueryParameter("mode")
-            ?: "comfort_vignette"
-        val lang = intent?.getStringExtra("lang")
-            ?: intent?.data?.getQueryParameter("lang")
-            ?: "zh-CN"
+        val data = intent?.data
+        // T04: legacy nightCity2077 deep links normalize to the rainlineCity id.
+        val track = NeonDeepLink.normalizeTrack(
+            intent?.getStringExtra("track") ?: data?.getQueryParameter("track"),
+        )
+        val mode = NeonDeepLink.normalizeMode(
+            intent?.getStringExtra("mode") ?: data?.getQueryParameter("mode"),
+        )
+        val lang = NeonDeepLink.normalizeLang(
+            intent?.getStringExtra("lang") ?: data?.getQueryParameter("lang"),
+        )
+        val challenge = NeonDeepLink.normalizeChallenge(
+            intent?.getStringExtra("challenge") ?: data?.getQueryParameter("challenge"),
+        )
+        val muted = if (intent?.hasExtra("muted") == true) {
+            intent.getBooleanExtra("muted", false)
+        } else {
+            NeonDeepLink.parseMuted(data?.getQueryParameter("muted"))
+        }
+        val display = data?.getQueryParameter("display")
+            ?.takeIf { it == "immersive-vr" || it == "immersive-ar" }
+            ?: NeonDeepLink.displayForMode(mode)
 
-        val launchUrl = "$baseUrl/?track=${Uri.encode(track)}&mode=${Uri.encode(mode)}&lang=${Uri.encode(lang)}"
+        // Forward the full parameter set to both the embedded WebView and the
+        // optional auto-launched PICO browser handoff (T15).
+        val launchUrl = buildLaunchUrl(baseUrl, track, mode, lang, display, challenge, muted)
         gameBack.isEnabled = false
         webView.loadUrl(launchUrl)
 
