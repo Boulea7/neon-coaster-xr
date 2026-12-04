@@ -29,6 +29,10 @@ export interface CockpitHudRenderState {
   telemetry: RideTelemetry;
   breachCharge: number;
   muted: boolean;
+  horizonAnchor?: boolean;
+  speedLimit?: number;
+  drive?: number;
+  result?: {score: number; seconds: number} | null;
   hoveredAction: CockpitHudAction | null;
 }
 
@@ -41,15 +45,8 @@ type IconName = 'play' | 'pause' | 'restart' | 'home' | 'settings' | 'chevron-le
 type ButtonTone = 'dark' | 'light' | 'blue' | 'teal';
 
 /**
- * T14 XR cockpit panel. The 1024x420 canvas is a two-level surface:
- *  - main page while paused: exactly three large targets (Resume / Restart /
- *    Return to station) plus a compact Settings entry;
- *  - main page while riding: compact telemetry and the Pause + Breach controls;
- *  - settings page: the less frequent controls (comfort, mode, track, audio,
- *    language) as full-width rows with a Back target.
- * Hover scales/highlights the targeted rect; select presses show a short
- * pressed state. Geometry/hit-testing lives in xrPanelLayout.ts and is unit
- * tested for button counts and minimum angular sizes.
+ * The ride face exposes speed and pause. Its paused face opens settings, rankings
+ * and a return to the station. All input paths use the same panel hit regions.
  */
 export class CockpitHud3D {
   readonly root = new THREE.Group();
@@ -146,7 +143,7 @@ export class CockpitHud3D {
       this.page, state.trackId, state.locale, state.comfortMode, state.challengeModeLabel, state.targetsEnabled,
       state.zone, state.section, state.postmarks, Math.round(t.speedKmh), t.gForce.toFixed(1), t.lap, t.score, t.combo,
       Math.round(state.breachCharge * 100), t.breachActive, t.paused, t.mrMode, state.muted,
-      state.hoveredAction, this.pressedAction, pressTick,
+      state.horizonAnchor, state.speedLimit, state.drive, state.result?.seconds, state.hoveredAction, this.pressedAction, pressTick,
     ].join('|');
     if (this.lastSignature === signature || now - this.lastDrawTime < .06) return;
     this.lastSignature = signature;
@@ -213,7 +210,7 @@ export class CockpitHud3D {
     isPressed: (action: CockpitHudAction) => boolean,
   ): void {
     this.write(ctx, dict.trackNames[state.trackId], 44, 54, 36, 650, 'left', INK);
-    this.write(ctx, dict.paused, WIDTH - 44, 54, 24, 600, 'right', INK_MUTED);
+    this.write(ctx, state.result ? dict.results + ' · ' + state.result.score + ' / ' + state.result.seconds.toFixed(1) + ' s' : dict.paused, WIDTH - 44, 54, 24, 600, 'right', INK_MUTED);
 
     const byAction = new Map(this.hitAreas.map((h) => [h.action, h]));
     const resume = byAction.get('toggle_pause')!;
@@ -268,9 +265,17 @@ export class CockpitHud3D {
     });
 
     const byAction = new Map(this.hitAreas.map((h) => [h.action, h]));
+    const drive = state.drive ?? 0;
+    this.write(ctx, dict.drive + '  ' + (drive > 0 ? '+' : '') + drive, 46, 230, 26, 650, 'left', INK);
+    for (const action of ['brake', 'accelerate'] as const) {
+      this.drawCenteredButton(ctx, byAction.get(action)!, {
+        label: dict[action], tone: action === 'accelerate' ? 'blue' : 'light', fontSize: 29,
+        hover: state.hoveredAction === action, pressed: isPressed(action),
+      });
+    }
     const pause = byAction.get('toggle_pause')!;
     this.drawCenteredButton(ctx, pause, {
-      label: dict.pause, icon: 'pause', tone: 'dark', fontSize: 30, iconSize: 34,
+      label: dict.pause, tone: 'dark', fontSize: 28,
       hover: state.hoveredAction === 'toggle_pause', pressed: isPressed('toggle_pause'),
     });
     const breach = byAction.get('trigger_breach');
@@ -281,7 +286,7 @@ export class CockpitHud3D {
       const tone: ButtonTone = active ? 'teal' : ready ? 'blue' : 'light';
       const label = active ? dict.breachActive : ready ? dict.breachReady : dict.breachLabel + ' ' + charge + '%';
       this.drawCenteredButton(ctx, breach, {
-        label, icon: 'breach', tone, fontSize: 28, iconSize: 32,
+        label, tone, fontSize: 22,
         hover: state.hoveredAction === 'trigger_breach', pressed: isPressed('trigger_breach'),
         disabled: !breach.enabled,
         charge: state.breachCharge,
@@ -310,6 +315,8 @@ export class CockpitHud3D {
         value: t_mr(state) ? dict.statusMrActive : dict.comfortLabels[state.comfortMode],
         disabled: t_mr(state),
       },
+      { action: 'toggle_horizon', label: dict.horizon, value: state.horizonAnchor ? dict.on : dict.off },
+      { action: 'cycle_limit', label: dict.speedLimit, value: state.speedLimit ? state.speedLimit + ' km/h' : dict.off },
       { action: 'cycle_challenge', label: dict.playMode, value: state.challengeModeLabel },
       { action: 'toggle_track', label: dict.route, value: dict.trackShort[nextTrack(state.trackId)] },
       { action: 'toggle_audio', label: dict.sound, value: state.muted ? dict.soundOff : dict.soundOn },
@@ -414,7 +421,7 @@ export class CockpitHud3D {
       ctx.stroke();
     }
     const ink = opts.disabled ? '#9aa0a8' : INK;
-    this.write(ctx, label, x + 28, y + h / 2 + 1, 27, 600, 'left', ink);
+    this.write(ctx, label, x + 28, y + h / 2 + 1, 24, 600, 'left', ink, w * .48);
     this.write(ctx, value, x + w - 28, y + h / 2 + 1, 25, 650, 'right', opts.disabled ? '#9aa0a8' : THEME_BLUE, w * .42);
   }
 

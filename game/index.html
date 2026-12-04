@@ -38,6 +38,11 @@
               <span class="visually-hidden" data-copy="capturePhoto">拍照</span>
             </button>
           </div>
+          <div class="drive-console glass">
+            <button id="btn-brake" data-copy="brake">刹车</button>
+            <output id="drive-level" aria-live="polite">0</output>
+            <button id="btn-accelerate" data-copy="accelerate">加速</button>
+          </div>
           <span class="crosshair" id="crosshair" aria-hidden="true"></span>
         </div>
         <section class="ride-sheet glass" id="ride-sheet" aria-labelledby="sheet-title">
@@ -112,6 +117,10 @@
               <button id="btn-station" data-copy="returnStation">返回站台</button>
             </div>
           </div>
+          <section id="ranking-controls" hidden>
+            <ol id="ranking-rows"></ol>
+            <p id="ranking-empty" class="hint" data-copy="boardEmpty"></p>
+          </section>
           <div id="settings-controls" hidden>
             <div class="field">
               <label for="challenge" data-copy="playMode">玩法</label>
@@ -132,6 +141,15 @@
                 <option value="en-US" lang="en">English</option>
               </select>
             </div>
+            <div class="field">
+              <label for="horizon" data-copy="horizon">地平线锚</label>
+              <input type="checkbox" id="horizon" />
+            </div>
+            <div class="field">
+              <label for="speed-limit" data-copy="speedLimit">速度上限</label>
+              <select id="speed-limit"><option value="0" data-copy="off">关</option><option value="45">45 km/h</option><option value="75">75 km/h</option></select>
+            </div>
+            <button type="button" id="btn-ranking" class="wide" data-copy="spatialTabLeaderboard">排行榜</button>
             <p id="controls-hint" class="hint"></p>
             <button type="button" id="btn-replay-guide" class="replay-guide">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -169,12 +187,13 @@
               <span class="dot" data-step="1"></span>
               <span class="dot" data-step="2"></span>
             </div>
+            <div class="gesture-illustration" aria-hidden="true"><img id="gesture-art" alt="" width="64" height="64" src="./assets/ride/gestures/look.svg"></div>
             <h2 id="onboarding-title" data-copy="onboardingTitle">第一次乘坐？三步上手</h2>
             <p class="onboarding-step-title" id="onboarding-step-title"></p>
             <p class="onboarding-text" id="onboarding-text"></p>
             <div class="onboarding-keys" id="onboarding-keys" hidden>
               <kbd id="onboarding-key-drag">拖动</kbd>
-              <kbd id="onboarding-key-space">空格</kbd>
+              <kbd id="onboarding-key-space">↑ ↓</kbd>
               <kbd>P</kbd>
             </div>
             <div class="onboarding-actions">

@@ -21,6 +21,10 @@ Back is routed to `window.__NEON_COASTER__?.handleBack?.()`; the web handler
 returns the string `"true"` when it consumed the press. The shell falls back to
 the default Activity back behavior otherwise.
 
+### `openPicoBrowserForRide(track, mode, lang, challenge, muted, horizon, speedLimit)`
+
+The game prefers this bridge when the embedded WebView hands a ride to the PICO browser. It uses the same route and display normalization as the earlier bridge. It also sends `horizon=1` for a level horizon and `limit=45`, `75` or `0` (route speed), in km/h. It includes `guide=done` when handing off from the station so the rider sees the guide only once on that trip. Older bridge callers retain the destination browser’s own saved comfort options.
+
 ### `openPicoBrowser(track, mode, lang)`
 Convenience overload of `openPicoBrowserWithSettings` with no challenge and
 `muted=false`. Kept for the existing VR/MR buttons.
@@ -33,7 +37,7 @@ the system VIEW intent with a fallback toast). Parameter normalization
 
 | Parameter | Accepted values | Normalization |
 | --- | --- | --- |
-| `track` | `rainlineCity` (canonical), `nightCity2077` (permanent legacy alias), `arcaneCastle`, `tidepost` | exact canonical/alias match first, then the same tolerant key rule as the web `game/src/core/trackIds.ts` (`trim` + lower-case + strip non-alphanumerics, so `NightCity-2077`/`night_city_2077`/`nightcity2077` resolve); unknown/blank → `rainlineCity`; the outgoing URL always uses the canonical id (T04) |
+| `track` | `rainlineCity`, `arcaneCastle`, `tidepost`, or a saved legacy alias | Normalize the input with `NeonDeepLink` and emit the canonical route ID. Unknown routes open Rainline City. |
 | `mode` | `full_vr`, `comfort_vignette`, `mr_passthrough` | unknown/blank → `comfort_vignette` |
 | `lang` | `en-US`, otherwise | `en-US` or `zh-CN` |
 | `challenge` | `arcade`, `time_trial`, `scenic`, `mr_cockpit` | unknown/empty → parameter omitted |

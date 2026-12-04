@@ -22,6 +22,7 @@ import type {
   WorldTrackPlugin,
   WorldTheme,
 } from './worldTypes.ts';
+import { mountRideScenery } from '../worlds/shared/rideScenery.ts';
 import { getWorldById } from '../worlds/index.ts';
 import { nextTrack } from './worldTypes.ts';
 import {
@@ -37,6 +38,10 @@ export interface EngineUiSnapshot {
   readonly accentColor: number;
   readonly locale: Locale;
   readonly comfortMode: ComfortMode;
+  readonly horizonAnchor: boolean;
+  readonly speedLimit: number;
+  readonly drive: number;
+  readonly result: { score: number; seconds: number } | null;
   readonly challengeModeId: ChallengeModeId;
   readonly challengeModeLabel: string;
   readonly bestScore: number;
@@ -95,6 +100,7 @@ export class NeonCoasterEngine {
 
   private activePlugin!: WorldTrackPlugin;
   private activeWorld: WorldInstance | null = null;
+  private scenery?: ReturnType<typeof mountRideScenery>;
   private physics!: CoasterSplinePhysics;
 
   private trackId: TrackId = RAINLINE_CITY_TRACK_ID;
@@ -102,6 +108,13 @@ export class NeonCoasterEngine {
     typeof window !== 'undefined' ? window.location.search : undefined,
   );
   private comfortPreference: ComfortMode = 'comfort_vignette';
+  private horizonAnchor = false;
+  private speedLimit = 0;
+  private drive = 0;
+  private result: EngineUiSnapshot['result'] = null;
+  private readonly levelOrientation = new THREE.Quaternion();
+  private readonly levelRight = new THREE.Vector3();
+  private readonly levelUp = new THREE.Vector3();
   private challengeManager: ChallengeModeManager | null = null;
   private challengeModeId: ChallengeModeId = 'arcade';
   private atStation = true;
@@ -174,6 +187,7 @@ export class NeonCoasterEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.xr.enabled = true;
     this.renderer.xr.setReferenceSpaceType('local');
+    this.renderer.xr.setFramebufferScaleFactor(.9);
     if (typeof this.renderer.xr.setFoveation === 'function') {
       this.renderer.xr.setFoveation(0.5);
     }
@@ -201,7 +215,7 @@ export class NeonCoasterEngine {
     this.input = new XrInputController(this.renderer, this.camera, this.cameraRig, {
       onFireRay: (ray) => this.handleAimFire(ray),
       onSqueezeBreach: () => this.triggerBreachSlowMo(),
-      onHudAction: (action) => this.handleHudAction(action),
+      onPalmPause: () => { if (!this.paused && !this.xrInputObscured) this.setPaused(true); },
     });
     this.scene.add(this.input.lockReticle);
 
@@ -214,6 +228,17 @@ export class NeonCoasterEngine {
       // T04 integration closure: the engine runtime id domain is the canonical
       // contract union; resolveTrackId already maps every legacy/variant value.
       this.trackId = resolvedParamTrack;
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem('coasterComfort') ?? '{}');
+      this.horizonAnchor = saved.horizon === true;
+      this.speedLimit = [45, 75].includes(saved.limit) ? saved.limit : 0;
+      if (saved.vignette === false) this.comfortPreference = 'full_vr';
+    } catch { /* Window storage is optional in embedded runtimes. */ }
+    if (params.has('horizon')) this.horizonAnchor = params.get('horizon') === '1';
+    if (params.has('limit')) {
+      const limit = Number(params.get('limit'));
+      this.speedLimit = [45, 75].includes(limit) ? limit : 0;
     }
     const paramMode = params.get('mode');
     if (
@@ -238,7 +263,7 @@ export class NeonCoasterEngine {
 
   start(): void {
     this.lastTimestamp = performance.now();
-    this.renderer.setAnimationLoop((timestamp: number) => {
+    this.renderer.setAnimationLoop((timestamp: number, frame?: XRFrame) => {
       if (this.disposed) return;
       const rawDt = Math.min(0.05, Math.max(0.001, (timestamp - this.lastTimestamp) / 1000));
       this.lastTimestamp = timestamp;
@@ -247,6 +272,7 @@ export class NeonCoasterEngine {
         if (!this.prepareStationFrame) return;
         this.prepareStationFrame = false;
       }
+      if (frame) this.input.updateFrame(frame);
       this.tick(rawDt);
       this.renderer.render(this.scene, this.camera);
       if (this.frameCaptureEnabled) this.copyFrameToBuffer();
@@ -283,6 +309,10 @@ export class NeonCoasterEngine {
       accentColor: this.activePlugin.accentColor,
       locale: this.locale,
       comfortMode: this.rideComfortMode,
+      horizonAnchor: this.horizonAnchor,
+      speedLimit: this.speedLimit,
+      drive: this.drive,
+      result: this.result,
       challengeModeId: this.challengeModeId,
       challengeModeLabel,
       bestScore: this.challengeManager?.getBestScore(this.trackId, this.challengeModeId) ?? 0,
@@ -302,6 +332,11 @@ export class NeonCoasterEngine {
       arSupported: this.arSupported,
       toastMessage: this.toastRemaining > 0 ? this.toastMessage : null,
     };
+  }
+
+  getDiagnostics() {
+    const {calls, triangles} = this.renderer.info.render;
+    return { input: this.input.getInputState(), audioLayers: this.audio.loadedLayers, calls, triangles, frameRate: this.xrSession?.frameRate ?? null };
   }
 
   attachChallengeModeManager(manager: ChallengeModeManager): void {
@@ -464,6 +499,9 @@ export class NeonCoasterEngine {
       checkVisibility();
       await this.renderer.xr.setSession(acquired);
       if (this.xrSession !== acquired) return false;
+      if (acquired.frameRate && acquired.frameRate < 72 && acquired.supportedFrameRates?.includes(72)) {
+        void acquired.updateTargetFrameRate(72).catch(() => {});
+      }
       this.xrSessionMode = mode;
       this.atStation = false;
       this.paused = interruptedDuringBoarding;
@@ -504,6 +542,35 @@ export class NeonCoasterEngine {
     this.audio.unlock();
     this.audio.playUiClick();
     this.comfortPreference = mode;
+    this.saveComfort();
+    this.emitUiSnapshot(true);
+  }
+
+  private saveComfort(): void {
+    try {
+      localStorage.setItem('coasterComfort', JSON.stringify({
+        horizon: this.horizonAnchor, limit: this.speedLimit, vignette: this.comfortPreference !== 'full_vr',
+      }));
+    } catch { /* Preferences still apply for this session. */ }
+  }
+
+  setHorizonAnchor(enabled: boolean): void {
+    this.horizonAnchor = enabled;
+    this.saveComfort();
+    this.syncRigToSpline();
+    this.emitUiSnapshot(true);
+  }
+
+  setSpeedLimit(kmh: number): void {
+    this.speedLimit = [45, 75].includes(kmh) ? kmh : 0;
+    this.saveComfort();
+    this.emitUiSnapshot(true);
+  }
+
+  changeDrive(direction: -1 | 1): void {
+    if (this.paused || this.xrInputObscured) return;
+    this.drive = THREE.MathUtils.clamp(this.drive + direction, -3, 3);
+    this.audio.playUiClick();
     this.emitUiSnapshot(true);
   }
 
@@ -534,6 +601,7 @@ export class NeonCoasterEngine {
     if (!paused && this.xrInputObscured) return;
     if (!paused) {
       this.audio.setInterrupted(false);
+      this.result = null;
       if (this.paused) this.lastTimestamp = performance.now();
     }
     this.audio.unlock();
@@ -564,6 +632,8 @@ export class NeonCoasterEngine {
     this.audio.playUiClick();
     this.physics.reset();
     this.audio.resetRide();
+    this.result = null;
+    this.drive = 0;
     this.score = 0;
     this.postmarks = 0;
     this.postmarkStampIds.clear();
@@ -635,6 +705,10 @@ export class NeonCoasterEngine {
     if (this.xrInputObscured) return;
     this.input.pulseHaptic('hud_confirm');
     switch (action) {
+      case 'accelerate': this.changeDrive(1); break;
+      case 'brake': this.changeDrive(-1); break;
+      case 'toggle_horizon': this.setHorizonAnchor(!this.horizonAnchor); break;
+      case 'cycle_limit': this.setSpeedLimit(this.speedLimit === 0 ? 45 : this.speedLimit === 45 ? 75 : 0); break;
       case 'toggle_track':
         this.switchTrack(nextTrack(this.trackId));
         break;
@@ -668,6 +742,7 @@ export class NeonCoasterEngine {
   private mountTrack(id: TrackId): void {
     this.prepareStationFrame = true;
     if (this.activeWorld) {
+      this.scenery?.dispose();
       this.scene.remove(this.activeWorld.worldRoot);
       this.coasterRig.remove(this.activeWorld.cockpitRoot);
       this.hud3d.root.removeFromParent();
@@ -680,13 +755,15 @@ export class NeonCoasterEngine {
     this.physics = new CoasterSplinePhysics(plugin.waypoints, plugin.physics);
 
     const isMr = this.xrSessionMode === 'immersive-ar';
-    const world = plugin.mount({
+    const context: Parameters<typeof plugin.mount>[0] = {
       sampleFrame: (u, out) => this.physics.sampleFrame(u, out),
       trackLength: this.physics.totalLength,
       mrMode: isMr,
       renderer: this.renderer,
-    });
+    };
+    const world = plugin.mount(context);
     this.activeWorld = world;
+    this.scenery = mountRideScenery(id, world, context, this.scene, () => { this.prepareStationFrame = true; });
 
     this.scene.add(world.worldRoot);
     this.coasterRig.add(world.cockpitRoot);
@@ -701,6 +778,8 @@ export class NeonCoasterEngine {
     this.vignette.setTheme(plugin.theme);
     this.input.setTheme(plugin.theme);
 
+    this.result = null;
+    this.drive = 0;
     this.score = 0;
     this.postmarks = 0;
     this.postmarkStampIds.clear();
@@ -732,6 +811,7 @@ export class NeonCoasterEngine {
       this.scene.fog = new THREE.FogExp2(env.fogColor, env.fogDensity);
       this.renderer.setClearColor(env.backgroundColor, 1);
     }
+    this.scenery?.setMr(isMr);
   }
 
   private handleAimFire(ray: AimRay): void {
@@ -749,8 +829,8 @@ export class NeonCoasterEngine {
         this.hud3d.spatialDeck.activate(deckPick.control);
         this.input.pulseHaptic('hud_confirm');
         this.audio.playUiClick();
-        return;
       }
+      return;
     }
 
     // 1. Prioritize interactive 3D Cockpit HUD buttons so cockpit taps never waste a shot.
@@ -957,6 +1037,28 @@ export class NeonCoasterEngine {
     this.tmpNegTangent.copy(frame.tangent).negate();
     this.tmpBasis.makeBasis(frame.binormal, frame.normal, this.tmpNegTangent);
     this.coasterRig.quaternion.setFromRotationMatrix(this.tmpBasis);
+    // Counter the car's bank and pitch in the tracking origin. The user's own
+    // headset rotation and the rail-aligned car keep their original transforms.
+    if (this.horizonAnchor) {
+      this.levelRight.crossVectors(this.tmpUp, this.tmpNegTangent);
+      if (this.levelRight.lengthSq() > 0.0001) {
+        this.levelRight.normalize();
+        this.levelUp.crossVectors(this.levelRight, this.tmpUp);
+        this.tmpBasis.makeBasis(this.levelRight, this.tmpUp, this.levelUp);
+        this.levelOrientation.setFromRotationMatrix(this.tmpBasis);
+      }
+      this.cameraRig.quaternion.copy(this.coasterRig.quaternion).invert().multiply(this.levelOrientation);
+    } else {
+      this.cameraRig.quaternion.identity();
+    }
+    if (this.activeWorld) {
+      const parent = this.horizonAnchor ? this.cameraRig : this.activeWorld.hudAnchor;
+      if (this.hud3d.root.parent !== parent) {
+        parent.add(this.hud3d.root);
+        this.hud3d.root.position.set(0, this.horizonAnchor ? -.38 : 0, this.horizonAnchor ? -1.31 : 0);
+        this.hud3d.root.rotation.x = this.horizonAnchor ? -.26 : 0;
+      }
+    }
     this.coasterRig.updateMatrixWorld(true);
   }
 
@@ -1009,7 +1111,7 @@ export class NeonCoasterEngine {
 
     if (!this.paused) {
       this.lapElapsed += rawDt;
-      const completedLap = this.physics.step(simDt);
+      const completedLap = this.physics.step(simDt, this.drive, this.speedLimit ? this.speedLimit / 3.6 / Math.max(1, timeScale) : Infinity);
       this.syncRigToSpline();
       if (modeDesc?.targetsEnabled !== false) this.checkBoostGateProximity();
       if (completedLap && this.activeWorld) {
@@ -1022,7 +1124,7 @@ export class NeonCoasterEngine {
           const result = this.challengeManager.recordRun({
             trackId: this.trackId,
             modeId: this.challengeModeId,
-            score: this.trackId === 'tidepost' ? this.score - this.deliveryStartScore : this.score,
+            score: this.score - this.deliveryStartScore,
             maxCombo: Math.max(1, this.maxCombo),
             lapTimeSec: Math.max(1, this.lapElapsed),
           });
@@ -1037,10 +1139,11 @@ export class NeonCoasterEngine {
           this.lastDelivery = { postmarks: this.postmarks, seconds: this.lapElapsed, handedOff };
           lapBanner = (handedOff ? dict.mailDelivered : dict.mailNotDelivered) + ' · ' + dict.postmarks + ' ' + this.postmarks + '/3 · ' + this.lapElapsed.toFixed(1) + ' s';
         }
-        if (this.trackId === 'tidepost') {
-          this.deliveryStartScore = this.score;
-          this.maxCombo = 0;
-        }
+        this.result = { score: this.score - this.deliveryStartScore, seconds: this.lapElapsed };
+        this.deliveryStartScore = this.score;
+        this.maxCombo = 0;
+        this.paused = true;
+        this.drive = 0;
         this.postmarks = 0;
         this.postmarkStampIds.clear();
         this.lapElapsed = 0;
@@ -1092,7 +1195,7 @@ export class NeonCoasterEngine {
 
     // T20: keep the Web Audio listener aligned with the rider camera before
     // scheduling this frame's spatial cues.
-    this.audio.updateListener(this.camera);
+    this.audio.updateListener(this.camera, this.coasterRig);
 
     this.audio.update(
       rawDt,
@@ -1119,6 +1222,10 @@ export class NeonCoasterEngine {
       targetsEnabled: modeDesc?.targetsEnabled ?? true,
       locale: this.locale,
       comfortMode: this.rideComfortMode,
+      horizonAnchor: this.horizonAnchor,
+      speedLimit: this.speedLimit,
+      drive: this.drive,
+      result: this.result,
       challengeModeLabel: modeLabel,
       zone: this.tmpFrame.zone,
       section: this.trackId === 'tidepost' ? tidepostSection(telemetry.u) : null,
@@ -1157,6 +1264,7 @@ export class NeonCoasterEngine {
     this.hud3d.dispose();
     this.vignette.dispose();
     this.audio.dispose();
+    this.scenery?.dispose();
     this.activeWorld?.dispose();
     this.beamGeo.dispose();
     for (const b of this.beams) {

@@ -3,19 +3,19 @@ import type { TextKey } from './i18n.ts';
 import type { ChallengeModeId } from './worldTypes.ts';
 
 /**
- * First-run three-step station tutorial (choose route -> start -> aim) and
+ * First-run three-step station tutorial (look -> pinch -> open palm) and
  * the mode-aware controls hint selection used by the station/ride hint line.
  *
  * The state machine is framework-free so the persistence and step transitions
  * can be unit-tested in the Node Vitest environment; main.ts only renders it.
  */
 
-export const ONBOARDING_STORAGE_KEY = 'neon_coaster_xr_onboarding_v1';
+export const ONBOARDING_STORAGE_KEY = 'neon_coaster_xr_eyehand_guide_v1';
 export const ONBOARDING_DONE_VALUE = 'done';
 
-export type OnboardingStepId = 'route' | 'start' | 'aim';
+export type OnboardingStepId = 'look' | 'pinch' | 'open';
 
-export const ONBOARDING_STEPS: readonly OnboardingStepId[] = ['route', 'start', 'aim'];
+export const ONBOARDING_STEPS: readonly OnboardingStepId[] = ['look', 'pinch', 'open'];
 
 export type HintDisplayMode = 'screen' | 'immersive-vr' | 'immersive-ar';
 

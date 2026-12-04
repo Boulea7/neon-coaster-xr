@@ -237,6 +237,8 @@ class LocalGameHttpServer(
                 lower.endsWith(".png") -> "image/png"
                 lower.endsWith(".jpg") || lower.endsWith(".jpeg") -> "image/jpeg"
                 lower.endsWith(".webp") -> "image/webp"
+                lower.endsWith(".ogg") -> "audio/ogg"
+                lower.endsWith(".hdr") -> "image/vnd.radiance"
                 lower.endsWith(".glb") -> "model/gltf-binary"
                 lower.endsWith(".wasm") -> "application/wasm"
                 lower.endsWith(".ico") -> "image/x-icon"

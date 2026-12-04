@@ -62,24 +62,17 @@ describe('T13 bilingual diagnostic copy', () => {
   });
 });
 
-describe('B-T21 XR input capability claims match the implemented path', () => {
-  it('does not describe pinch/hand tracking as an implemented control in XR hints', () => {
-    for (const locale of ['zh-CN', 'en-US'] as const) {
-      const dict = getDictionary(locale);
-      for (const key of ['controlsHintXr', 'controlsHintScenicXr'] as const) {
-        const copy = dict[key];
-        expect(copy.toLowerCase()).not.toContain('pinch');
-        expect(copy).not.toContain('捏合');
-      }
-    }
-  });
-
-  it('points XR users at the shipped controller ray/trigger or center-gaze fallback', () => {
+describe('eye-hand ride guidance', () => {
+  it('teaches selection and pause for scored and scenic rides in both languages', () => {
     const zh = getDictionary('zh-CN');
     const en = getDictionary('en-US');
-    expect(zh.controlsHintXr).toContain('手柄');
-    expect(zh.controlsHintXr).toContain('凝视');
-    expect(en.controlsHintXr).toMatch(/controller ray/i);
-    expect(en.controlsHintXr).toMatch(/gaze/i);
+    for (const key of ['controlsHintXr', 'controlsHintScenicXr'] as const) {
+      expect(zh[key]).toContain('捏合');
+      expect(zh[key]).toContain('暂停');
+      expect(en[key]).toMatch(/pinch/i);
+      expect(en[key]).toMatch(/pause/i);
+    }
+    expect(zh.onboardingStepRouteText).toContain('准星');
+    expect(en.onboardingStepRouteText).toMatch(/reticle/);
   });
 });

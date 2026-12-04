@@ -159,20 +159,23 @@ async function main() {
           const nav = await handle.session.evaluate(`window.__COCKPIT_HARNESS__.activateDesign(350, 338)`);
           addAssertion(report, 'activate-settings-nav', nav === 'open_settings', nav);
           const settingsLayout = await handle.session.evaluate('window.__COCKPIT_HARNESS__.layout()');
-          addAssertion(report, 'settings-page-opened', settingsLayout.page === 'settings' && settingsLayout.hits.length === 6,
+          addAssertion(report, 'settings-page-opened', settingsLayout.page === 'settings' && settingsLayout.hits.length === 8,
             { page: settingsLayout.page, actions: settingsLayout.hits.map((h) => h.action) });
 
           const rowPicks = await handle.session.evaluate(`(() => {
             const h = window.__COCKPIT_HARNESS__;
             return {
-              comfort: h.pickDesign(512, 118),
-              challenge: h.pickDesign(512, 184),
-              track: h.pickDesign(512, 250),
-              audio: h.pickDesign(512, 316),
-              lang: h.pickDesign(512, 382),
+              comfort: h.pickDesign(256, 118),
+              horizon: h.pickDesign(750, 118),
+              limit: h.pickDesign(256, 198),
+              challenge: h.pickDesign(750, 198),
+              track: h.pickDesign(256, 278),
+              audio: h.pickDesign(750, 278),
+              lang: h.pickDesign(256, 358),
               back: h.pickDesign(120, 43),
             };
           })()`);
+          addAssertion(report, 'comfort-options', rowPicks.horizon === 'toggle_horizon' && rowPicks.limit === 'cycle_limit', rowPicks);
           addAssertion(report, 'settings-row-comfort', rowPicks.comfort === 'cycle_comfort', rowPicks);
           addAssertion(report, 'settings-row-challenge', rowPicks.challenge === 'cycle_challenge', rowPicks);
           addAssertion(report, 'settings-row-track', rowPicks.track === 'toggle_track', rowPicks);
@@ -204,13 +207,13 @@ async function main() {
         }
 
         if (scenario.name === 'cockpit-settings-zh') {
-          addAssertion(report, 'settings-zh-layout', layout.page === 'settings' && layout.hits.length === 6,
+          addAssertion(report, 'settings-zh-layout', layout.page === 'settings' && layout.hits.length === 8,
             { page: layout.page, actions: layout.hits.map((h) => h.action) });
         }
         if (scenario.name === 'cockpit-riding-zh') {
           const actions = layout.hits.map((h) => h.action).sort();
           addAssertion(report, 'riding-layout-pause-breach',
-            JSON.stringify(actions) === JSON.stringify(['toggle_pause', 'trigger_breach']), actions);
+            JSON.stringify(actions) === JSON.stringify(['accelerate', 'brake', 'toggle_pause', 'trigger_breach']), actions);
         }
       } finally {
         await handle.close();

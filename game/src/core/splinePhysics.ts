@@ -348,7 +348,7 @@ export class CoasterSplinePhysics {
    * Advances the coaster car by `dt` seconds (after time scaling like Breach Slow-Mo).
    * Returns `true` when the car crosses the lap boundary (u wraps past 1.0).
    */
-  step(dt: number): boolean {
+  step(dt: number, drive = 0, speedLimit = Infinity): boolean {
     const safeDt = clamp(dt, 0, 0.05);
     if (safeDt <= 0) {
       return false;
@@ -372,7 +372,7 @@ export class CoasterSplinePhysics {
 
     if (this.inLift) {
       // Chain lift motor smoothly regulates climbing speed and replenishes potential energy at the crest.
-      const liftTarget = this.config.liftSpeed + this.boostBonusMps * 0.4;
+      const liftTarget = Math.max(2, this.config.liftSpeed + this.boostBonusMps * 0.4 + drive * 3);
       this.speedMps += (liftTarget - this.speedMps) * Math.min(1, safeDt * 4.5);
       this.referenceEnergy = 0.5 * this.speedMps * this.speedMps + g * y;
     } else {
@@ -395,13 +395,14 @@ export class CoasterSplinePhysics {
       );
       const gravSpeed = Math.sqrt(2 * energyKinetic);
       const targetSpeed = clamp(
-        gravSpeed + this.boostBonusMps,
-        this.config.minSpeed,
+        gravSpeed + this.boostBonusMps + drive * 3,
+        Math.max(2, this.config.minSpeed + Math.min(0, drive * 3)),
         this.config.maxSpeed + this.boostBonusMps * 0.5,
       );
       this.speedMps += (targetSpeed - this.speedMps) * Math.min(1, safeDt * 8.0);
     }
 
+    this.speedMps = Math.min(this.speedMps, speedLimit);
     const du = (this.speedMps * safeDt) / Math.max(this.totalLength, 1);
     const nextU = this.u + du;
     const completedLap = nextU >= 1.0;

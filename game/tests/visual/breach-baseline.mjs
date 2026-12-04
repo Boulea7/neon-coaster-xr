@@ -36,7 +36,7 @@ import { getDictionary } from '../../src/core/i18n.ts';
 
 const BASELINE_DIR = join(VISUAL_DIR, 'baselines', 'breach');
 const OUT_DIR = join(VISUAL_DIR, 'out', 'breach');
-const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_onboarding_v1: 'done' });
+const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_eyehand_guide_v1: 'done' });
 
 const HOURGLASS_SVG = `<svg class="breach-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path d="M5 22h14"></path><path d="M5 2h14"></path>

@@ -520,9 +520,12 @@ export function createNeonRainMaterial(): THREE.ShaderMaterial {
 
       varying vec3 vTint;
       varying float vAlpha;
+      varying float vMote;
 
       void main() {
         vec3 offset = position;
+        vMote = 1.0 - step(3.0, aSpeed);
+        offset.x += vMote * sin(uTime * 0.55 + position.z) * 1.8;
         offset.y -= uTime * aSpeed;
         // Wrap cleanly into a volume centered on the coaster car
         vec3 rel = mod(offset - uCarPos + uBoxSize * 0.5, uBoxSize) - uBoxSize * 0.5;
@@ -542,11 +545,13 @@ export function createNeonRainMaterial(): THREE.ShaderMaterial {
     fragmentShader: /* glsl */ `
       varying vec3 vTint;
       varying float vAlpha;
+      varying float vMote;
 
       void main() {
         vec2 uv = gl_PointCoord - vec2(0.5);
         // Elongated vertical raindrop streak
-        float streak = smoothstep(0.13, 0.0, abs(uv.x)) * smoothstep(0.5, 0.08, abs(uv.y));
+        float streak = (1.0-smoothstep(0.0,0.13,abs(uv.x))) * (1.0-smoothstep(0.08,0.5,abs(uv.y)));
+        streak = mix(streak, 1.0-smoothstep(0.06,0.45,length(uv)), vMote);
         if (streak < 0.05) discard;
         gl_FragColor = vec4(vTint * 1.4, streak * vAlpha);
       }

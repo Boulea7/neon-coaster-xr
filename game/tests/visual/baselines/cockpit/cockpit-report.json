@@ -1,6 +1,6 @@
 {
   "task": "T14/T22",
-  "generatedAt": "2026-12-04T13:52:05.030Z",
+  "generatedAt": "2026-12-04T19:00:12.112Z",
   "shots": [
     {
       "name": "cockpit-paused-zh",
@@ -109,7 +109,7 @@
     {
       "name": "cockpit-settings-zh",
       "page": "settings",
-      "hitCount": 6,
+      "hitCount": 8,
       "hits": [
         {
           "action": "close_settings",
@@ -124,16 +124,34 @@
           "action": "cycle_comfort",
           "x": 36,
           "y": 88,
-          "w": 952,
+          "w": 468,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "toggle_horizon",
+          "x": 520,
+          "y": 88,
+          "w": 468,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "cycle_limit",
+          "x": 36,
+          "y": 168,
+          "w": 468,
           "h": 60,
           "kind": "secondary",
           "enabled": true
         },
         {
           "action": "cycle_challenge",
-          "x": 36,
-          "y": 154,
-          "w": 952,
+          "x": 520,
+          "y": 168,
+          "w": 468,
           "h": 60,
           "kind": "secondary",
           "enabled": true
@@ -141,17 +159,17 @@
         {
           "action": "toggle_track",
           "x": 36,
-          "y": 220,
-          "w": 952,
+          "y": 248,
+          "w": 468,
           "h": 60,
           "kind": "secondary",
           "enabled": true
         },
         {
           "action": "toggle_audio",
-          "x": 36,
-          "y": 286,
-          "w": 952,
+          "x": 520,
+          "y": 248,
+          "w": 468,
           "h": 60,
           "kind": "secondary",
           "enabled": true
@@ -159,8 +177,8 @@
         {
           "action": "toggle_lang",
           "x": 36,
-          "y": 352,
-          "w": 952,
+          "y": 328,
+          "w": 468,
           "h": 60,
           "kind": "secondary",
           "enabled": true
@@ -170,7 +188,7 @@
     {
       "name": "cockpit-settings-en",
       "page": "settings",
-      "hitCount": 6,
+      "hitCount": 8,
       "hits": [
         {
           "action": "close_settings",
@@ -185,16 +203,34 @@
           "action": "cycle_comfort",
           "x": 36,
           "y": 88,
-          "w": 952,
+          "w": 468,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "toggle_horizon",
+          "x": 520,
+          "y": 88,
+          "w": 468,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "cycle_limit",
+          "x": 36,
+          "y": 168,
+          "w": 468,
           "h": 60,
           "kind": "secondary",
           "enabled": true
         },
         {
           "action": "cycle_challenge",
-          "x": 36,
-          "y": 154,
-          "w": 952,
+          "x": 520,
+          "y": 168,
+          "w": 468,
           "h": 60,
           "kind": "secondary",
           "enabled": true
@@ -202,17 +238,17 @@
         {
           "action": "toggle_track",
           "x": 36,
-          "y": 220,
-          "w": 952,
+          "y": 248,
+          "w": 468,
           "h": 60,
           "kind": "secondary",
           "enabled": true
         },
         {
           "action": "toggle_audio",
-          "x": 36,
-          "y": 286,
-          "w": 952,
+          "x": 520,
+          "y": 248,
+          "w": 468,
           "h": 60,
           "kind": "secondary",
           "enabled": true
@@ -220,8 +256,8 @@
         {
           "action": "toggle_lang",
           "x": 36,
-          "y": 352,
-          "w": 952,
+          "y": 328,
+          "w": 468,
           "h": 60,
           "kind": "secondary",
           "enabled": true
@@ -231,22 +267,40 @@
     {
       "name": "cockpit-riding-zh",
       "page": "main",
-      "hitCount": 2,
+      "hitCount": 4,
       "hits": [
         {
-          "action": "toggle_pause",
+          "action": "brake",
           "x": 36,
           "y": 284,
-          "w": 468,
+          "w": 229,
+          "h": 118,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "accelerate",
+          "x": 277,
+          "y": 284,
+          "w": 229,
+          "h": 118,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "toggle_pause",
+          "x": 518,
+          "y": 284,
+          "w": 229,
           "h": 118,
           "kind": "primary",
           "enabled": true
         },
         {
           "action": "trigger_breach",
-          "x": 520,
+          "x": 759,
           "y": 284,
-          "w": 468,
+          "w": 229,
           "h": 118,
           "kind": "primary",
           "enabled": true
@@ -256,22 +310,40 @@
     {
       "name": "cockpit-riding-en-breach-charging",
       "page": "main",
-      "hitCount": 2,
+      "hitCount": 4,
       "hits": [
         {
-          "action": "toggle_pause",
+          "action": "brake",
           "x": 36,
           "y": 284,
-          "w": 468,
+          "w": 229,
+          "h": 118,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "accelerate",
+          "x": 277,
+          "y": 284,
+          "w": 229,
+          "h": 118,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "toggle_pause",
+          "x": 518,
+          "y": 284,
+          "w": 229,
           "h": 118,
           "kind": "primary",
           "enabled": true
         },
         {
           "action": "trigger_breach",
-          "x": 520,
+          "x": 759,
           "y": 284,
-          "w": 468,
+          "w": 229,
           "h": 118,
           "kind": "primary",
           "enabled": false
@@ -398,6 +470,8 @@
         "actions": [
           "close_settings",
           "cycle_comfort",
+          "toggle_horizon",
+          "cycle_limit",
           "cycle_challenge",
           "toggle_track",
           "toggle_audio",
@@ -406,10 +480,26 @@
       }
     },
     {
+      "name": "comfort-options",
+      "pass": true,
+      "detail": {
+        "comfort": "cycle_comfort",
+        "horizon": "toggle_horizon",
+        "limit": "cycle_limit",
+        "challenge": "cycle_challenge",
+        "track": "toggle_track",
+        "audio": "toggle_audio",
+        "lang": "toggle_lang",
+        "back": "close_settings"
+      }
+    },
+    {
       "name": "settings-row-comfort",
       "pass": true,
       "detail": {
         "comfort": "cycle_comfort",
+        "horizon": "toggle_horizon",
+        "limit": "cycle_limit",
         "challenge": "cycle_challenge",
         "track": "toggle_track",
         "audio": "toggle_audio",
@@ -422,6 +512,8 @@
       "pass": true,
       "detail": {
         "comfort": "cycle_comfort",
+        "horizon": "toggle_horizon",
+        "limit": "cycle_limit",
         "challenge": "cycle_challenge",
         "track": "toggle_track",
         "audio": "toggle_audio",
@@ -434,6 +526,8 @@
       "pass": true,
       "detail": {
         "comfort": "cycle_comfort",
+        "horizon": "toggle_horizon",
+        "limit": "cycle_limit",
         "challenge": "cycle_challenge",
         "track": "toggle_track",
         "audio": "toggle_audio",
@@ -446,6 +540,8 @@
       "pass": true,
       "detail": {
         "comfort": "cycle_comfort",
+        "horizon": "toggle_horizon",
+        "limit": "cycle_limit",
         "challenge": "cycle_challenge",
         "track": "toggle_track",
         "audio": "toggle_audio",
@@ -458,6 +554,8 @@
       "pass": true,
       "detail": {
         "comfort": "cycle_comfort",
+        "horizon": "toggle_horizon",
+        "limit": "cycle_limit",
         "challenge": "cycle_challenge",
         "track": "toggle_track",
         "audio": "toggle_audio",
@@ -470,6 +568,8 @@
       "pass": true,
       "detail": {
         "comfort": "cycle_comfort",
+        "horizon": "toggle_horizon",
+        "limit": "cycle_limit",
         "challenge": "cycle_challenge",
         "track": "toggle_track",
         "audio": "toggle_audio",
@@ -532,6 +632,8 @@
         "actions": [
           "close_settings",
           "cycle_comfort",
+          "toggle_horizon",
+          "cycle_limit",
           "cycle_challenge",
           "toggle_track",
           "toggle_audio",
@@ -543,6 +645,8 @@
       "name": "riding-layout-pause-breach",
       "pass": true,
       "detail": [
+        "accelerate",
+        "brake",
         "toggle_pause",
         "trigger_breach"
       ]

@@ -67,8 +67,19 @@ class MainActivity : AppCompatActivity() {
         fun openPicoBrowserWithSettings(
             track: String?, mode: String?, lang: String?, challenge: String?, muted: Boolean,
         ) {
-            // T04/T15: normalize the track id (legacy nightCity2077 alias ->
-            // rainlineCity) and forward every URL parameter the web game parses.
+            launchBrowserRide(track, mode, lang, challenge, muted, null, null, guideSeen = false)
+        }
+
+        @JavascriptInterface
+        fun openPicoBrowserForRide(
+            track: String?, mode: String?, lang: String?, challenge: String?, muted: Boolean,
+            horizon: Boolean, speedLimit: Int,
+        ) = launchBrowserRide(track, mode, lang, challenge, muted, horizon, speedLimit, guideSeen = true)
+
+        private fun launchBrowserRide(
+            track: String?, mode: String?, lang: String?, challenge: String?, muted: Boolean,
+            horizon: Boolean?, speedLimit: Int?, guideSeen: Boolean,
+        ) {
             val safeTrack = NeonDeepLink.normalizeTrack(track)
             val safeMode = NeonDeepLink.normalizeMode(mode)
             val safeLang = NeonDeepLink.normalizeLang(lang)
@@ -80,7 +91,7 @@ class MainActivity : AppCompatActivity() {
                 safeLang,
                 NeonDeepLink.displayForMode(safeMode),
                 safeChallenge,
-                muted,
+                muted, horizon, speedLimit, guideSeen,
             )
             runOnUiThread {
                 launchInPicoWebXrBrowser(targetUrl)
@@ -151,6 +162,9 @@ class MainActivity : AppCompatActivity() {
         display: String,
         challenge: String?,
         muted: Boolean,
+        horizon: Boolean? = null,
+        speedLimit: Int? = null,
+        guideSeen: Boolean = false,
     ): String = Uri.parse(baseUrl).buildUpon()
         .appendQueryParameter("track", track)
         .appendQueryParameter("mode", mode)
@@ -158,6 +172,9 @@ class MainActivity : AppCompatActivity() {
         .appendQueryParameter("display", display)
         .appendQueryParameter("muted", if (muted) "1" else "0")
         .apply {
+            if (guideSeen) appendQueryParameter("guide", "done")
+            horizon?.let { appendQueryParameter("horizon", if (it) "1" else "0") }
+            speedLimit?.let { appendQueryParameter("limit", if (it == 45 || it == 75) it.toString() else "0") }
             challenge?.let { appendQueryParameter("challenge", it) }
         }
         .build()

@@ -31,7 +31,7 @@ import {
 
 // T10 first-run tour must not cover the glass matrix; the key mirrors
 // ONBOARDING_STORAGE_KEY in game/src/core/onboarding.ts.
-const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_onboarding_v1: 'done' });
+const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_eyehand_guide_v1: 'done' });
 
 const BASELINE_DIR = join(VISUAL_DIR, 'baselines', 'glass');
 const OUT_DIR = join(VISUAL_DIR, 'out', 'glass');

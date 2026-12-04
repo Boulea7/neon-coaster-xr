@@ -201,6 +201,7 @@ export const rainlineCityWorld: WorldTrackPlugin = {
     disposables.push(skyGeo, skyMat);
     const skyDome = new THREE.Mesh(skyGeo, skyMat);
     skyDome.position.set(100, 30, 25);
+    skyDome.name = 'Rainline sky';
     skyDome.frustumCulled = false;
     mrHiddenGroup.add(skyDome);
 
@@ -209,6 +210,7 @@ export const rainlineCityWorld: WorldTrackPlugin = {
     const floorMat = createWetGridFloorMaterial(FOG_COLOR, FOG_DENSITY);
     disposables.push(floorGeo, floorMat);
     const wetFloor = new THREE.Mesh(floorGeo, floorMat);
+    wetFloor.name = 'Rainline pavement';
     wetFloor.position.set(100, 0, 25);
     mrHiddenGroup.add(wetFloor);
 
@@ -380,7 +382,7 @@ export const rainlineCityWorld: WorldTrackPlugin = {
     });
 
     let attempts = 0;
-    while (buildings.length < 240 && attempts < 1800) {
+    while (buildings.length < 108 && attempts < 1800) {
       attempts++;
       const angle = rand() * Math.PI * 2;
       const radius = 26 + Math.pow(rand(), 0.72) * 340;
@@ -560,7 +562,7 @@ export const rainlineCityWorld: WorldTrackPlugin = {
     // ------------------------------------------------------------------------
     // 8. VOLUMETRIC NEON RAIN (1,400 GPU-WRAPPED STREAKS IN 1 DRAW CALL)
     // ------------------------------------------------------------------------
-    const rainCount = 1400;
+    const rainCount = 960;
     const rainPositions = new Float32Array(rainCount * 3);
     const rainSpeeds = new Float32Array(rainCount);
     const rainTints = new Float32Array(rainCount * 3);
@@ -568,8 +570,9 @@ export const rainlineCityWorld: WorldTrackPlugin = {
       rainPositions[i * 3] = (rand() - 0.5) * 72;
       rainPositions[i * 3 + 1] = rand() * 48;
       rainPositions[i * 3 + 2] = (rand() - 0.5) * 72;
-      rainSpeeds[i] = 24 + rand() * 16;
-      const c = rand() > 0.35 ? _tmpColorCyan : _tmpColorMagenta;
+      // Slow amber droplets catch the station lights among the cool rain streaks.
+      rainSpeeds[i] = i % 9 === 0 ? 1.5 + rand() : 24 + rand() * 16;
+      const c = i % 9 === 0 ? _tmpColorAmber : rand() > 0.35 ? _tmpColorCyan : _tmpColorMagenta;
       rainTints[i * 3] = c.r;
       rainTints[i * 3 + 1] = c.g;
       rainTints[i * 3 + 2] = c.b;
@@ -1071,12 +1074,14 @@ function buildCyberpunkCockpit(): {
   const floorGeo = new THREE.BoxGeometry(1.36, 0.14, 2.25);
   const floorMesh = new THREE.Mesh(floorGeo, trimDarkMat);
   floorMesh.position.set(0, 0.12, -0.32);
+  floorMesh.userData.carBody = true;
   cockpitRoot.add(floorMesh);
 
   const noseGeo = new THREE.BoxGeometry(1.18, 0.36, 0.85);
   const noseMesh = new THREE.Mesh(noseGeo, gunmetalMat);
   noseMesh.position.set(0, 0.42, -1.22);
   noseMesh.rotation.x = 0.16;
+  noseMesh.userData.carBody = true;
   cockpitRoot.add(noseMesh);
 
   const dashBarGeo = new THREE.BoxGeometry(1.24, 0.065, 0.12);
@@ -1111,6 +1116,7 @@ function buildCyberpunkCockpit(): {
   for (const side of [-1, 1] as const) {
     const bolster = new THREE.Mesh(bolsterGeo, gunmetalMat);
     bolster.position.set(side * 0.64, 0.42, -0.34);
+    bolster.userData.carBody = true;
     cockpitRoot.add(bolster);
 
     const topRail = new THREE.Mesh(railStripGeo, cyanGlowMat);

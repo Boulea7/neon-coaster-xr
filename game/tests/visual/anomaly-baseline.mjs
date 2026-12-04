@@ -38,7 +38,7 @@ import {
 
 // T10 onboarding tour would cover the station; suppress it for the anomaly
 // matrix so the captured tier matches the recon screenshot conditions.
-const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_onboarding_v1: 'done' });
+const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_eyehand_guide_v1: 'done' });
 
 const BASELINE_DIR = join(VISUAL_DIR, 'baselines', 'anomaly');
 const OUT_DIR = join(VISUAL_DIR, 'out', 'anomaly');

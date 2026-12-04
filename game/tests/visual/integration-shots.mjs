@@ -27,7 +27,7 @@ import {
 } from './lib/visual.mjs';
 
 const SHOTS_DIR = join(GAME_DIR, '..', 'docs', 'iterate', 'shots');
-const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_onboarding_v1: 'done' });
+const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_eyehand_guide_v1: 'done' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function evaluate(session, expression) {

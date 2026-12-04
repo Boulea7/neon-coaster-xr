@@ -167,7 +167,7 @@ adb -s 127.0.0.1:15555 shell am start -n dev.neoncoaster.xr/.MainActivity \
   --es track arcaneCastle --es mode mr_passthrough --es lang zh-CN
 
 # 或通过自定义 URI 深链启动（规范轨道 id 为 rainlineCity；
-# 旧链接中的 nightCity2077 仍作为永久别名解析到雨线城）
+# 旧链接仍可打开雨线城）
 adb -s 127.0.0.1:15555 shell am start -a android.intent.action.VIEW \
   -d "neoncoaster://ride?track=rainlineCity&mode=comfort_vignette&lang=zh-CN"
 ```
@@ -192,15 +192,14 @@ npm run dev
 
 ### 操作方式对照表
 
-| 交互动作 | PICO 6DoF 手柄 | 眼动 / 凝视 + 手势 | 桌面鼠标 / 键盘 |
-| :--- | :--- | :--- | :--- |
-| **瞄准与射击 / 施法** | 射线瞄准 + 扳机 (`Select`) | 凝视目标 + 捏合 (`Pinch`) | 移动鼠标瞄准 + 左键点击 / `Space` |
-| **时空骇入（子弹时间）** | 侧握键 (`Squeeze / Grip`) | 点击车厢 3D 面板时缓按钮 | `B` 键或点击底部时缓按钮 |
-| **切换轨道** | 暂停后选择另一条路线 | 暂停后选择另一条路线 | `1`、`2`、`3` 键或在站台选择路线 |
-| **显示方式与舒适视野** | 在站台选择 VR 或 MR；暂停后可切换舒适视野 | 在站台选择显示方式 | 设置中调整转弯视野；乘坐中可按 `M` |
-| **切换挑战模式** | 暂停后选择玩法 | 暂停后选择玩法 | `C` 键或在设置中选择玩法 |
-| **暂停 / 重开** | 点击仪表盘暂停/重开按钮 | 凝视捏合暂停/重开按钮 | `P` / `R` |
-| **语言切换 (`中 / EN`)** | 暂停后选择语言 | 暂停后选择语言 | `L` 键或打开设置选择语言 |
+| 动作 | 眼手 | 手柄 | 桌面 |
+| --- | --- | --- | --- |
+| 引导、选路线、开始 | 看向按钮后捏合 | 指向并按扳机 | 单击，或 Tab 和 Enter |
+| 乘坐、射击、时缓 | 看向目标或座舱动作并捏合 | 扳机选择，握键启动时缓 | ↑ 加速、↓ 刹车、空格射击、B 时缓 |
+| 暂停、结算、排行榜 | 抬起张开的手掌约半秒，或捏合暂停。结算后可查看榜单、继续或回站 | 指向座舱按钮并按扳机 | P 暂停，Tab 和 Enter 选择 |
+| 设置与舒适度 | 捏合切换路线、玩法、声音、语言、视野、地平线和速度上限 | 指向并按扳机 | 站台或暂停菜单中选择 |
+
+不同头显会提供瞬时选择射线、持续凝视射线或手部关节。可用能力、回退操作和真机验收步骤见[眼手输入说明](docs/eyehand/README.md)。场景和录音列于[素材与许可](game/public/assets/ride/CREDITS.md)。
 
 ---
 
@@ -226,6 +225,7 @@ npm run dev
    - **4 Challenge Modes + Local Leaderboard & 9 Unlockable Titles**: **Arcade Combo**, **Time Trial** (`1.22×` overdrive), **Scenic Cruise** (`0.82×` combat-free), and **MR Passthrough Cockpit** (`0.96×`), with resilient `localStorage` rankings and 9 bilingual titles.
 
 3. **Active Rail Shooting, Spellcasting & 3D Cockpit HUD**
+   - Look and pinch to choose a route, board, brake, accelerate and operate the cockpit. Raise an open hand to pause on runtimes with hand joints. Results and rankings are reachable from the cockpit. [Controls and runtime support](docs/eyehand/README.md)
    - Aim and fire with **PICO 6DoF Controllers** (`Select` fire, `Squeeze` Breach Slow-Mo), **Gaze + Hand Pinch**, or **Desktop Mouse/Touch/Keyboard**.
    - In immersive sessions the cockpit shows speed, score, G-force and lap. Pause to switch tracks, adjust comfort, restart or return to the station. Window mode uses a compact overlay. Both views support Simplified Chinese and English.
 

@@ -28,7 +28,7 @@ import {
 
 const BASELINE_DIR = join(VISUAL_DIR, 'baselines', 'onboarding');
 const OUT_DIR = join(VISUAL_DIR, 'out', 'onboarding');
-const STORAGE_KEY = 'neon_coaster_xr_onboarding_v1';
+const STORAGE_KEY = 'neon_coaster_xr_eyehand_guide_v1';
 
 const COLLECT_TOUR = `(() => {
   const root = document.getElementById('onboarding');
@@ -125,7 +125,7 @@ async function main() {
       tour = await collect(zh.session);
       assert(report, 'zh step 3 title', tour.stepTitle.includes('第 3 步'), tour.stepTitle);
       assert(report, 'zh step3 key chips visible', tour.keysHidden === false, tour.keysHidden);
-      assert(report, 'zh final next label is finish', tour.nextLabel === '开始骑行', tour.nextLabel);
+      assert(report, 'zh final next label is finish', tour.nextLabel === '去选路线', tour.nextLabel);
       await shot(zh, 'onboarding-zh-step3', outDir, report);
 
       await clickSelector(zh.session, '#onboarding-next'); // finish
@@ -176,7 +176,7 @@ async function main() {
       await new Promise((r) => setTimeout(r, 300));
       tour = await collect(en.session);
       assert(report, 'en step 3 title', tour.stepTitle.includes('Step 3'), tour.stepTitle);
-      assert(report, 'en finish label', tour.nextLabel === 'Start riding', tour.nextLabel);
+      assert(report, 'en finish label', tour.nextLabel === 'Choose a route', tour.nextLabel);
       assert(report, 'en key chips visible', tour.keysHidden === false, tour.keysHidden);
       await shot(en, 'onboarding-en-step3', outDir, report);
     } finally {

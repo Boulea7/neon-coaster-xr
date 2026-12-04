@@ -149,6 +149,7 @@ describe('T19 XrInputController haptic integration', () => {
     const controllerTargets = [new THREE.Group(), new THREE.Group()];
     const renderer = {
       xr: {
+        addEventListener: vi.fn(), removeEventListener: vi.fn(),
         isPresenting: false,
         getController: (i: number) => controllerTargets[i],
         getSession: () => session,
@@ -160,7 +161,7 @@ describe('T19 XrInputController haptic integration', () => {
       renderer,
       new THREE.PerspectiveCamera(),
       new THREE.Group(),
-      { onFireRay: vi.fn(), onSqueezeBreach: vi.fn(), onHudAction: vi.fn() },
+      { onFireRay: vi.fn(), onSqueezeBreach: vi.fn(), onPalmPause: vi.fn() },
     );
 
     expect(input.hasHaptics()).toBe(true);
@@ -177,6 +178,7 @@ describe('T19 XrInputController haptic integration', () => {
     vi.stubGlobal('window', { addEventListener: vi.fn(), removeEventListener: vi.fn() });
     const renderer = {
       xr: {
+        addEventListener: vi.fn(), removeEventListener: vi.fn(),
         isPresenting: false,
         getController: () => new THREE.Group(),
         getSession: () => ({ inputSources: [{ gamepad: { connected: true } }] }),
@@ -188,7 +190,7 @@ describe('T19 XrInputController haptic integration', () => {
       renderer,
       new THREE.PerspectiveCamera(),
       new THREE.Group(),
-      { onFireRay: vi.fn(), onSqueezeBreach: vi.fn(), onHudAction: vi.fn() },
+      { onFireRay: vi.fn(), onSqueezeBreach: vi.fn(), onPalmPause: vi.fn() },
     );
     expect(input.hasHaptics()).toBe(false);
     expect(input.pulseHaptic('shot_hit')).toBe(0);

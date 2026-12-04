@@ -28,7 +28,7 @@ import {
 // T10 first-run tour is exercised by onboarding-baseline.mjs; suppress it
 // here so the responsive matrix stays focused on layout. Key mirrors
 // ONBOARDING_STORAGE_KEY in game/src/core/onboarding.ts.
-const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_onboarding_v1: 'done' });
+const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_eyehand_guide_v1: 'done' });
 
 const BASELINE_DIR = join(VISUAL_DIR, 'baselines', 'responsive');
 const OUT_DIR = join(VISUAL_DIR, 'out', 'responsive');
