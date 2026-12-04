@@ -4,4 +4,6 @@
     <string name="toast_offline_ready">离线 WebXR 引擎已就绪</string>
     <string name="toast_browser_fallback">已调用系统 WebXR 浏览器启动</string>
     <string name="toast_no_browser">未检测到外部 WebXR 浏览器，已在内置高速视图中游玩</string>
+    <string name="share_postcard_title">分享明信片</string>
+    <string name="toast_share_failed">图片分享失败</string>
 </resources>

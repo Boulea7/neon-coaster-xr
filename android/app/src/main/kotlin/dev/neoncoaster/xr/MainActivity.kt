@@ -20,6 +20,7 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -80,6 +81,53 @@ class MainActivity : AppCompatActivity() {
             )
             runOnUiThread {
                 launchInPicoWebXrBrowser(targetUrl)
+            }
+        }
+
+        /**
+         * T23/T24 A-seam: receive a canvas-exported PNG (raw Base64 or a
+         * `data:image/png;base64,` URL) from the embedded WebView, write it to
+         * the cache share directory and open the Android system share sheet via
+         * FileProvider. The Web layer feature-detects this method; inside the
+         * PICO Browser it uses the Web Share API / download fallback instead.
+         * Called on a WebView binder thread; UI work is posted to the main thread.
+         */
+        @JavascriptInterface
+        fun sharePostcard(fileName: String?, base64Png: String?) {
+            val bytes = ImageShare.decodePngBase64(base64Png)
+            if (bytes == null) {
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, R.string.toast_share_failed, Toast.LENGTH_SHORT).show()
+                }
+                return
+            }
+            val file = ImageShare.sharedFile(cacheDir, fileName ?: ImageShare.DEFAULT_FILE_NAME)
+            try {
+                file.writeBytes(bytes)
+            } catch (_: Throwable) {
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, R.string.toast_share_failed, Toast.LENGTH_SHORT).show()
+                }
+                return
+            }
+            val uri = FileProvider.getUriForFile(
+                this@MainActivity,
+                ImageShare.AUTHORITY,
+                file,
+            )
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            runOnUiThread {
+                try {
+                    startActivity(
+                        Intent.createChooser(shareIntent, getString(R.string.share_postcard_title)),
+                    )
+                } catch (_: Throwable) {
+                    Toast.makeText(this@MainActivity, R.string.toast_share_failed, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }

@@ -95,5 +95,17 @@
         <meta-data
             android:name="icon.sdf.list"
             android:resource="@array/icon_sdf_list" />
+
+        <!-- T23/T24: share exported postcard/photo PNGs from the WebView bridge
+             through the Android system share sheet (cache/shared only). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="dev.neoncoaster.xr.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

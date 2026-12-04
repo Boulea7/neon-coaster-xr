@@ -4,4 +4,6 @@
     <string name="toast_offline_ready">Offline WebXR Server Ready</string>
     <string name="toast_browser_fallback">Opened in system WebXR browser</string>
     <string name="toast_no_browser">No external WebXR browser found; playing in embedded view</string>
+    <string name="share_postcard_title">Share postcard</string>
+    <string name="toast_share_failed">Could not share the image</string>
 </resources>
