@@ -155,6 +155,27 @@
             </div>
           </div>
         </div>
+        <div class="launch-confirm" id="launch-confirm" role="dialog" aria-modal="true" aria-labelledby="launch-confirm-title" aria-describedby="launch-confirm-hint" hidden>
+          <div class="launch-confirm-card glass">
+            <div class="launch-confirm-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <rect x="2.5" y="7.5" width="19" height="9.5" rx="3.2" />
+                <path d="M8 12.2h.01M16 12.2h.01" />
+                <path d="M8.5 7.5 9.6 5.4h4.8l1.1 2.1" />
+              </svg>
+            </div>
+            <h2 id="launch-confirm-title" data-copy="launchConfirmTitleVr">准备进入沉浸 VR</h2>
+            <p class="launch-confirm-summary" id="launch-confirm-summary"></p>
+            <p class="launch-confirm-hint" id="launch-confirm-hint" data-copy="launchConfirmHint"></p>
+            <div class="launch-confirm-actions">
+              <button type="button" class="primary" id="launch-confirm-ok">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3" /></svg>
+                <span id="launch-confirm-ok-label" data-copy="launchConfirmOkVr">进入沉浸 VR</span>
+              </button>
+              <button type="button" id="launch-confirm-cancel" class="launch-confirm-cancel" data-copy="returnStation">返回站台</button>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
     <script type="module" src="/src/core/main.ts"></script>

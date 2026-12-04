@@ -1,0 +1,581 @@
+{
+  "task": "T15",
+  "generatedAt": "2026-12-04T13:21:12.941Z",
+  "scenarios": [
+    {
+      "name": "launch-handoff-en-vr",
+      "card": {
+        "cardHidden": false,
+        "cardRect": {
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 568,
+          "top": 0,
+          "bottom": 568
+        },
+        "boxRect": {
+          "x": 16.310791015625,
+          "y": 78.13716125488281,
+          "w": 287.37841796875,
+          "h": 414.603271484375,
+          "top": 78.13716125488281,
+          "bottom": 492.7404327392578,
+          "left": 16.310791015625,
+          "right": 303.689208984375
+        },
+        "title": "Ready for Immersive VR",
+        "summary": "Tidepost Run · Play mode Arcade Combo · Display Immersive VR",
+        "okLabel": "Enter Immersive VR",
+        "hint": "Confirm to request the headset immersive session. Inside the Android shell this hands off to the PICO headset browser for the final step.",
+        "okRect": {
+          "x": 38.263309478759766,
+          "y": 356.84686279296875,
+          "w": 243.473388671875,
+          "h": 56.06622314453125
+        },
+        "okHitTag": "launch-confirm-ok-label",
+        "okHitOnButton": true,
+        "statusHidden": false,
+        "statusText": "Window mode only in this browser. Open this page in the PICO headset browser to enter immersive VR or passthrough MR.",
+        "onboardingHidden": true,
+        "snap": {
+          "trackId": "tidepost",
+          "locale": "en-US",
+          "challengeModeId": "arcade",
+          "muted": true,
+          "xrSessionMode": "none",
+          "atStation": true,
+          "vrSupported": false,
+          "arSupported": false,
+          "xrSupportKnown": true
+        }
+      },
+      "afterOk": {
+        "cardHidden": true,
+        "statusHidden": false,
+        "statusText": "Immersive view could not start. Try again or choose Window.",
+        "xrSessionMode": "none"
+      }
+    },
+    {
+      "name": "launch-handoff-zh-mr",
+      "card": {
+        "cardHidden": false,
+        "cardRect": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844,
+          "top": 0,
+          "bottom": 844
+        },
+        "boxRect": {
+          "x": 16,
+          "y": 247.515625,
+          "w": 358,
+          "h": 348.96875,
+          "top": 247.515625,
+          "bottom": 596.484375,
+          "left": 16,
+          "right": 374
+        },
+        "title": "准备进入透视 MR",
+        "summary": "魔导城堡 · 玩法 静谧观光 · 显示方式 透视 MR",
+        "okLabel": "进入透视 MR",
+        "hint": "确认后将请求头显沉浸会话。若在安卓壳内打开，会转交 PICO 头显浏览器完成这一步。",
+        "okRect": {
+          "x": 38,
+          "y": 460.296875,
+          "w": 314,
+          "h": 56.1875
+        },
+        "okHitTag": "launch-confirm-ok-label",
+        "okHitOnButton": true,
+        "statusHidden": false,
+        "statusText": "当前浏览器只能窗口游玩。在 PICO 头显浏览器中打开本页，即可进入沉浸 VR 或透视 MR。",
+        "onboardingHidden": true,
+        "snap": {
+          "trackId": "arcaneCastle",
+          "locale": "zh-CN",
+          "challengeModeId": "scenic",
+          "muted": false,
+          "xrSessionMode": "none",
+          "atStation": true,
+          "vrSupported": false,
+          "arSupported": false,
+          "xrSupportKnown": true
+        }
+      },
+      "afterCancel": {
+        "cardHidden": true,
+        "statusHidden": false,
+        "statusText": "当前浏览器只能窗口游玩。在 PICO 头显浏览器中打开本页，即可进入沉浸 VR 或透视 MR。",
+        "xrSessionMode": "none"
+      }
+    },
+    {
+      "name": "launch-plain-station",
+      "card": {
+        "cardHidden": true,
+        "cardRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "boxRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "title": "Ready for Immersive VR",
+        "summary": "",
+        "okLabel": "Enter Immersive VR",
+        "hint": "Confirm to request the headset immersive session. Inside the Android shell this hands off to the PICO headset browser for the final step.",
+        "okRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "okHitTag": "station-backdrop",
+        "okHitOnButton": false,
+        "statusHidden": true,
+        "statusText": "",
+        "onboardingHidden": true,
+        "snap": {
+          "trackId": "nightCity2077",
+          "locale": "en-US",
+          "challengeModeId": "arcade",
+          "muted": false,
+          "xrSessionMode": "none",
+          "atStation": true,
+          "vrSupported": false,
+          "arSupported": false,
+          "xrSupportKnown": true
+        }
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "confirm-card-visible",
+      "pass": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 568,
+        "top": 0,
+        "bottom": 568
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "confirm-card-fits-viewport",
+      "pass": true,
+      "detail": {
+        "boxRect": {
+          "x": 16.310791015625,
+          "y": 78.13716125488281,
+          "w": 287.37841796875,
+          "h": 414.603271484375,
+          "top": 78.13716125488281,
+          "bottom": 492.7404327392578,
+          "left": 16.310791015625,
+          "right": 303.689208984375
+        },
+        "viewport": {
+          "w": 320,
+          "h": 568
+        }
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "card-title-localized",
+      "pass": true,
+      "detail": {
+        "actual": "Ready for Immersive VR"
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "ok-label-localized",
+      "pass": true,
+      "detail": {
+        "actual": "Enter Immersive VR"
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "summary-contains:Tidepost Run",
+      "pass": true,
+      "detail": {
+        "summary": "Tidepost Run · Play mode Arcade Combo · Display Immersive VR"
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "summary-contains:Arcade Combo",
+      "pass": true,
+      "detail": {
+        "summary": "Tidepost Run · Play mode Arcade Combo · Display Immersive VR"
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "summary-contains:Immersive VR",
+      "pass": true,
+      "detail": {
+        "summary": "Tidepost Run · Play mode Arcade Combo · Display Immersive VR"
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "snapshot-trackId",
+      "pass": true,
+      "detail": {
+        "actual": "tidepost",
+        "expected": "tidepost"
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "snapshot-locale",
+      "pass": true,
+      "detail": {
+        "actual": "en-US",
+        "expected": "en-US"
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "snapshot-challengeModeId",
+      "pass": true,
+      "detail": {
+        "actual": "arcade",
+        "expected": "arcade"
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "snapshot-muted",
+      "pass": true,
+      "detail": {
+        "actual": true,
+        "expected": true
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "ok-button-receives-pointer-hit",
+      "pass": true,
+      "detail": {
+        "hitTag": "launch-confirm-ok-label",
+        "rect": {
+          "x": 38.263309478759766,
+          "y": 356.84686279296875,
+          "w": 243.473388671875,
+          "h": 56.06622314453125
+        }
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "card-closes-after-confirm",
+      "pass": true,
+      "detail": {
+        "cardHidden": true,
+        "statusHidden": false,
+        "statusText": "Immersive view could not start. Try again or choose Window.",
+        "xrSessionMode": "none"
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "launch-routine-surfaces-status",
+      "pass": true,
+      "detail": {
+        "cardHidden": true,
+        "statusHidden": false,
+        "statusText": "Immersive view could not start. Try again or choose Window.",
+        "xrSessionMode": "none"
+      }
+    },
+    {
+      "scenario": "launch-handoff-en-vr",
+      "name": "headless-fallback-copy",
+      "pass": true,
+      "detail": {
+        "statusText": "Immersive view could not start. Try again or choose Window."
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "confirm-card-visible",
+      "pass": true,
+      "detail": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844,
+        "top": 0,
+        "bottom": 844
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "confirm-card-fits-viewport",
+      "pass": true,
+      "detail": {
+        "boxRect": {
+          "x": 16,
+          "y": 247.515625,
+          "w": 358,
+          "h": 348.96875,
+          "top": 247.515625,
+          "bottom": 596.484375,
+          "left": 16,
+          "right": 374
+        },
+        "viewport": {
+          "w": 390,
+          "h": 844
+        }
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "card-title-localized",
+      "pass": true,
+      "detail": {
+        "actual": "准备进入透视 MR"
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "ok-label-localized",
+      "pass": true,
+      "detail": {
+        "actual": "进入透视 MR"
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "summary-contains:魔导城堡",
+      "pass": true,
+      "detail": {
+        "summary": "魔导城堡 · 玩法 静谧观光 · 显示方式 透视 MR"
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "summary-contains:静谧观光",
+      "pass": true,
+      "detail": {
+        "summary": "魔导城堡 · 玩法 静谧观光 · 显示方式 透视 MR"
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "summary-contains:透视 MR",
+      "pass": true,
+      "detail": {
+        "summary": "魔导城堡 · 玩法 静谧观光 · 显示方式 透视 MR"
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "snapshot-trackId",
+      "pass": true,
+      "detail": {
+        "actual": "arcaneCastle",
+        "expected": "arcaneCastle"
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "snapshot-locale",
+      "pass": true,
+      "detail": {
+        "actual": "zh-CN",
+        "expected": "zh-CN"
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "snapshot-challengeModeId",
+      "pass": true,
+      "detail": {
+        "actual": "scenic",
+        "expected": "scenic"
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "snapshot-muted",
+      "pass": true,
+      "detail": {
+        "actual": false,
+        "expected": false
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "ok-button-receives-pointer-hit",
+      "pass": true,
+      "detail": {
+        "hitTag": "launch-confirm-ok-label",
+        "rect": {
+          "x": 38,
+          "y": 460.296875,
+          "w": 314,
+          "h": 56.1875
+        }
+      }
+    },
+    {
+      "scenario": "launch-handoff-zh-mr",
+      "name": "card-closes-after-cancel",
+      "pass": true,
+      "detail": {
+        "cardHidden": true,
+        "statusHidden": false,
+        "statusText": "当前浏览器只能窗口游玩。在 PICO 头显浏览器中打开本页，即可进入沉浸 VR 或透视 MR。",
+        "xrSessionMode": "none"
+      }
+    },
+    {
+      "scenario": "launch-plain-station",
+      "name": "confirm-card-stays-hidden-without-intent",
+      "pass": true,
+      "detail": {
+        "cardHidden": true,
+        "cardRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "boxRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "title": "Ready for Immersive VR",
+        "summary": "",
+        "okLabel": "Enter Immersive VR",
+        "hint": "Confirm to request the headset immersive session. Inside the Android shell this hands off to the PICO headset browser for the final step.",
+        "okRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "okHitTag": "station-backdrop",
+        "okHitOnButton": false,
+        "statusHidden": true,
+        "statusText": "",
+        "onboardingHidden": true,
+        "snap": {
+          "trackId": "nightCity2077",
+          "locale": "en-US",
+          "challengeModeId": "arcade",
+          "muted": false,
+          "xrSessionMode": "none",
+          "atStation": true,
+          "vrSupported": false,
+          "arSupported": false,
+          "xrSupportKnown": true
+        }
+      }
+    },
+    {
+      "scenario": "launch-plain-station",
+      "name": "onboarding-suppressed-by-storage",
+      "pass": true,
+      "detail": {
+        "cardHidden": true,
+        "cardRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "boxRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "title": "Ready for Immersive VR",
+        "summary": "",
+        "okLabel": "Enter Immersive VR",
+        "hint": "Confirm to request the headset immersive session. Inside the Android shell this hands off to the PICO headset browser for the final step.",
+        "okRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "okHitTag": "station-backdrop",
+        "okHitOnButton": false,
+        "statusHidden": true,
+        "statusText": "",
+        "onboardingHidden": true,
+        "snap": {
+          "trackId": "nightCity2077",
+          "locale": "en-US",
+          "challengeModeId": "arcade",
+          "muted": false,
+          "xrSessionMode": "none",
+          "atStation": true,
+          "vrSupported": false,
+          "arSupported": false,
+          "xrSupportKnown": true
+        }
+      }
+    },
+    {
+      "scenario": "launch-plain-station",
+      "name": "snapshot-at-station",
+      "pass": true,
+      "detail": {
+        "trackId": "nightCity2077",
+        "locale": "en-US",
+        "challengeModeId": "arcade",
+        "muted": false,
+        "xrSessionMode": "none",
+        "atStation": true,
+        "vrSupported": false,
+        "arSupported": false,
+        "xrSupportKnown": true
+      }
+    }
+  ],
+  "diffs": [],
+  "failures": 0
+}

@@ -79,6 +79,11 @@ const ZH_CN = {
   zoneTunnel: '隧道',
   zoneScenic: '观景段',
   statusMrActive: '透视座舱',
+  launchConfirmTitleVr: '准备进入沉浸 VR',
+  launchConfirmTitleMr: '准备进入透视 MR',
+  launchConfirmHint: '确认后将请求头显沉浸会话。若在安卓壳内打开，会转交 PICO 头显浏览器完成这一步。',
+  launchConfirmOkVr: '进入沉浸 VR',
+  launchConfirmOkMr: '进入透视 MR',
 };
 
 export type UiDictionary = typeof ZH_CN;
@@ -163,6 +168,11 @@ const EN_US: UiDictionary = {
   zoneTunnel: 'Tunnel',
   zoneScenic: 'Scenic section',
   statusMrActive: 'Passthrough',
+  launchConfirmTitleVr: 'Ready for Immersive VR',
+  launchConfirmTitleMr: 'Ready for Passthrough MR',
+  launchConfirmHint: 'Confirm to request the headset immersive session. Inside the Android shell this hands off to the PICO headset browser for the final step.',
+  launchConfirmOkVr: 'Enter Immersive VR',
+  launchConfirmOkMr: 'Enter Passthrough MR',
 };
 
 export function getDictionary(locale: Locale): UiDictionary {

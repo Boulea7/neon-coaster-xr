@@ -379,6 +379,8 @@ input[type="checkbox"]:disabled { opacity: .6; }
   background: rgba(9, 15, 27, .42);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
+  /* #overlay-root is pointer-events:none; modal layers must re-enable hits. */
+  pointer-events: auto;
 }
 .onboarding-card {
   width: min(420px, 100%);
@@ -425,6 +427,56 @@ input[type="checkbox"]:disabled { opacity: .6; }
 @media (prefers-reduced-motion: reduce) {
   .onboarding-card { animation: none; }
   .onboarding-dots .dot { transition: none; }
+}
+
+/* T15 one-tap immersive handoff confirmation card. Shown automatically when
+   the launch URL carries an immersive display intent (the PICO browser
+   handoff after the Android WebView) and as the gate for the manual VR/MR
+   Start flow. It is the single user gesture that requests the WebXR session. */
+.launch-confirm {
+  position: fixed; inset: 0; z-index: 70;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(9, 15, 27, .46);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  pointer-events: auto;
+}
+.launch-confirm-card {
+  width: min(430px, 100%);
+  padding: 22px 22px 18px;
+  border-radius: 24px;
+  text-align: left;
+  animation: onboarding-in 220ms ease-out;
+}
+.launch-confirm-badge {
+  width: 52px; height: 52px; border-radius: 16px;
+  display: grid; place-items: center;
+  margin-bottom: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #2f7fd1, #125a9e);
+  box-shadow: 0 12px 26px -12px rgba(18, 90, 158, .8);
+}
+.launch-confirm-badge svg { width: 28px; height: 28px; }
+.launch-confirm-card h2 { font-size: 21px; font-weight: 680; letter-spacing: -.02em; line-height: 1.25; margin: 0 0 8px; }
+.launch-confirm-summary { margin: 0 0 8px; font-size: 14.5px; font-weight: 600; line-height: 1.5; color: var(--ink-strong); }
+.launch-confirm-hint { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
+.launch-confirm-actions { display: flex; flex-direction: column; gap: 10px; }
+.launch-confirm-actions button { min-height: 52px; width: 100%; white-space: nowrap; }
+.launch-confirm-cancel {
+  background: rgba(235, 239, 242, .8);
+  color: var(--ink-strong);
+}
+.launch-confirm-cancel:hover:not(:disabled) { background: #dadde0; }
+.launch-confirm-actions .primary { min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .launch-confirm-card { animation: none; }
+}
+@media (forced-colors: active) {
+  .launch-confirm { background: Canvas; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .launch-confirm-badge { background: ButtonFace; color: ButtonText; box-shadow: none; border: 1px solid ButtonText; }
+  .launch-confirm-cancel { color: ButtonText; background: ButtonFace; border: 1px solid ButtonText; }
 }
 @media (max-width: 440px) {
   .ride-sheet { width: 100%; padding: 0 17px 16px; border-radius: 23px; }

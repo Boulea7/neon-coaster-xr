@@ -1,10 +1,11 @@
 import './style.css';
 import { createMusicComposer } from '../audio/musicComposer.ts';
-import { CHALLENGE_MODE_ORDER, createChallengeModeManager, isChallengeModeId } from '../modes/index.ts';
+import { CHALLENGE_MODE_ORDER, createChallengeModeManager } from '../modes/index.ts';
 import { NeonCoasterEngine, type EngineUiSnapshot } from './gameEngine.ts';
 import { getDictionary, resolveDiagnosticNote, resolveInitialLocale, type TextKey } from './i18n.ts';
 import { OnboardingState, pickControlsHintKey } from './onboarding.ts';
 import { breachButtonLabel, describeBreachButton } from './breachButton.ts';
+import { parseLaunchParams, type LaunchDisplayMode } from './launchParams.ts';
 import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes.ts';
 
 type DisplayMode = 'screen' | 'immersive-vr' | 'immersive-ar';
@@ -101,6 +102,12 @@ function bootstrap(): void {
   const onboardingPrev = element<HTMLButtonElement>('onboarding-prev');
   const onboardingSkip = element<HTMLButtonElement>('onboarding-skip');
   const replayGuide = element<HTMLButtonElement>('btn-replay-guide');
+  const launchConfirm = element('launch-confirm');
+  const launchConfirmTitle = element('launch-confirm-title');
+  const launchConfirmSummary = element('launch-confirm-summary');
+  const launchConfirmOk = element<HTMLButtonElement>('launch-confirm-ok');
+  const launchConfirmOkLabel = element('launch-confirm-ok-label');
+  const launchConfirmCancel = element<HTMLButtonElement>('launch-confirm-cancel');
   const onboarding = new OnboardingState();
 
   let engine: NeonCoasterEngine;
@@ -117,21 +124,30 @@ function bootstrap(): void {
     return;
   }
 
-  const params = new URLSearchParams(window.location.search);
-  const requestedMode = params.get('challenge') ?? '';
-  const modes = createChallengeModeManager({ initialMode: isChallengeModeId(requestedMode) ? requestedMode : undefined });
+  // T15: single parser for the Android handoff / deep-link parameters. The
+  // engine constructor also applies track/mode/muted from the raw search; the
+  // parsed snapshot here drives challenge selection, the display preference
+  // and the one-tap confirmation card.
+  const launch = parseLaunchParams(window.location.search);
+  const modes = createChallengeModeManager({ initialMode: launch.challenge ?? undefined });
   engine.attachChallengeModeManager(modes);
   engine.attachMusicComposerFactory(createMusicComposer);
   for (const id of CHALLENGE_MODE_ORDER) challenge.add(new Option('', id));
+  // The A-shell may emit the T04 canonical id (rainlineCity); on this branch
+  // launchParams maps it to the runtime route until the T04 merge lands.
+  if (launch.track && engine.getUiSnapshot().trackId !== launch.track) {
+    engine.switchTrack(launch.track);
+  }
 
   const mrChallenge = [...challenge.options].find((option) => option.value === 'mr_cockpit')!;
   const host = window.NeonCoasterHost;
   const canOpenBrowser = typeof host?.openPicoBrowser === 'function';
   const keyboardHint = window.matchMedia('(any-pointer: fine)');
-  let preferredDisplay = params.get('display') ?? (params.get('mode') === 'mr_passthrough' ? 'immersive-ar' : 'screen');
+  let preferredDisplay: DisplayMode = launch.display;
   let showingSettings = false;
   let pendingLaunch = false;
   let launchNote: TextKey | undefined;
+  let launchCardMode: LaunchDisplayMode | null = null;
   let lastLocale: Locale | undefined;
   let lastView = '';
   let backTarget: HTMLButtonElement | undefined;
@@ -256,6 +272,42 @@ function bootstrap(): void {
     }
     lastView = view;
     renderOnboarding(dict);
+    renderLaunchConfirm(dict);
+  }
+
+  function launchCardSummary(dict: ReturnType<typeof getDictionary>, mode: LaunchDisplayMode): string {
+    const snap = engine.getUiSnapshot();
+    const modeDescriptor = modes.getMode(snap.challengeModeId);
+    const challengeName = snap.locale === 'zh-CN' ? modeDescriptor.name.zh : modeDescriptor.name.en;
+    const displayName = mode === 'immersive-vr' ? dict.enterVr : dict.enterMr;
+    return [
+      dict.trackNames[snap.trackId],
+      dict.playMode + ' ' + challengeName,
+      dict.display + ' ' + displayName,
+    ].join(' · ');
+  }
+
+  function renderLaunchConfirm(dict: ReturnType<typeof getDictionary>): void {
+    if (launchConfirm.hidden) return;
+    const mode: LaunchDisplayMode = launchCardMode ?? (preferredDisplay !== 'screen' ? preferredDisplay : 'immersive-vr');
+    writeText(launchConfirmTitle, mode === 'immersive-vr' ? dict.launchConfirmTitleVr : dict.launchConfirmTitleMr);
+    writeText(launchConfirmSummary, launchCardSummary(dict, mode));
+    writeText(launchConfirmOkLabel, pendingLaunch
+      ? dict.launching
+      : mode === 'immersive-vr' ? dict.launchConfirmOkVr : dict.launchConfirmOkMr);
+    launchConfirmOk.disabled = pendingLaunch;
+  }
+
+  function openLaunchConfirm(mode: LaunchDisplayMode): void {
+    launchCardMode = mode;
+    launchConfirm.hidden = false;
+    renderLaunchConfirm(getDictionary(engine.getUiSnapshot().locale));
+    launchConfirmOk.focus({ preventScroll: true });
+  }
+
+  function closeLaunchConfirm(): void {
+    launchConfirm.hidden = true;
+    launchCardMode = null;
   }
 
   function renderOnboarding(dict: ReturnType<typeof getDictionary>): void {
@@ -307,7 +359,7 @@ function bootstrap(): void {
       if (choice.checked) engine.switchTrack(choice.value as TrackId);
     };
   }
-  display.onchange = () => { preferredDisplay = display.value; launchNote = undefined; refresh(); };
+  display.onchange = () => { preferredDisplay = display.value as DisplayMode; launchNote = undefined; refresh(); };
   language.onchange = () => engine.setLocale(language.value as Locale);
   audio.onchange = () => engine.toggleMute();
   comfort.onchange = () => engine.setComfortMode(comfort.checked ? 'comfort_vignette' : 'full_vr');
@@ -316,14 +368,9 @@ function bootstrap(): void {
     engine.setChallengeMode(challenge.value as ChallengeModeId);
   };
 
-  start.onclick = async () => {
+  async function performImmersiveLaunch(mode: LaunchDisplayMode): Promise<void> {
     if (pendingLaunch) return;
     launchNote = undefined;
-    const mode = display.value as DisplayMode;
-    if (mode === 'screen') {
-      engine.setPaused(false);
-      return;
-    }
     const snap = engine.getUiSnapshot();
     pendingLaunch = true;
     launchNote = 'launching';
@@ -335,10 +382,10 @@ function bootstrap(): void {
       } else if (canOpenBrowser) {
         const comfortMode = mode === 'immersive-ar' ? 'mr_passthrough'
           : snap.comfortMode === 'full_vr' ? 'full_vr' : 'comfort_vignette';
-        if (host.openPicoBrowserWithSettings) {
+        if (host?.openPicoBrowserWithSettings) {
           host.openPicoBrowserWithSettings(snap.trackId, comfortMode, snap.locale, snap.challengeModeId, snap.muted);
         } else {
-          host.openPicoBrowser?.(snap.trackId, comfortMode, snap.locale);
+          host?.openPicoBrowser?.(snap.trackId, comfortMode, snap.locale);
         }
         launchNote = 'browserLaunch';
       } else {
@@ -350,6 +397,31 @@ function bootstrap(): void {
       pendingLaunch = false;
       refresh();
     }
+  }
+
+  start.onclick = () => {
+    if (pendingLaunch) return;
+    launchNote = undefined;
+    const mode = display.value as DisplayMode;
+    if (mode === 'screen') {
+      engine.setPaused(false);
+      return;
+    }
+    // T15: VR/MR passes through the Web confirmation card first. For the
+    // URL handoff the card is already open on load; for the manual flow it
+    // summarizes the selected route/mode/display before the session request.
+    openLaunchConfirm(mode);
+  };
+
+  launchConfirmOk.onclick = () => {
+    const mode = launchCardMode;
+    if (!mode || pendingLaunch) return;
+    closeLaunchConfirm();
+    void performImmersiveLaunch(mode);
+  };
+  launchConfirmCancel.onclick = () => {
+    closeLaunchConfirm();
+    start.focus({ preventScroll: true });
   };
 
   pause.onclick = () => engine.setPaused(true);
@@ -390,6 +462,12 @@ function bootstrap(): void {
       if (onboarding.active) {
         event.preventDefault();
         closeOnboarding();
+        return;
+      }
+      if (!launchConfirm.hidden) {
+        event.preventDefault();
+        closeLaunchConfirm();
+        start.focus({ preventScroll: true });
         return;
       }
       // Let the browser close an expanded picker before leaving its settings panel.
@@ -439,7 +517,13 @@ function bootstrap(): void {
   };
   engine.onUiChange(render);
   engine.start();
-  if (onboarding.shouldShowOnFirstRun) openOnboarding();
+  if (launch.immersiveIntent) {
+    // T15 handoff: the URL already selected route/mode/lang/display; present
+    // the single confirmation card whose OK gesture requests the XR session.
+    openLaunchConfirm(launch.immersiveIntent);
+  } else if (onboarding.shouldShowOnFirstRun) {
+    openOnboarding();
+  }
 }
 
 bootstrap();
