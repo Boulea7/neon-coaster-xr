@@ -4,6 +4,7 @@ import type {
   ChallengeRunInput,
   UnlockedTitle,
 } from '../core/worldTypes.ts';
+import { RAINLINE_CITY_TRACK_ID, resolveTrackId } from '../core/trackIds.ts';
 
 export const CHALLENGE_MODE_ORDER: ReadonlyArray<ChallengeModeId> = [
   'arcade',
@@ -121,7 +122,12 @@ export const TITLE_DEFINITIONS: ReadonlyArray<TitleDefinition> = [
   {
     ...RAINLINE_ACE,
     tier: 4,
-    matches: (run) => run.trackId === 'nightCity2077' && run.score >= 5000,
+    // T04: canonical Rainline City id. resolveTrackId also accepts the permanent
+    // legacy `nightCity2077` literal for runs recorded before the integration
+    // type switch (B-T04.md); once ChallengeRunInput.trackId is canonical the
+    // resolver is a transparent pass-through.
+    matches: (run) =>
+      resolveTrackId(run.trackId) === RAINLINE_CITY_TRACK_ID && run.score >= 5000,
   },
   {
     id: 'arcane_archmage',

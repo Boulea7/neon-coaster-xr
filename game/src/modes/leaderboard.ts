@@ -1,4 +1,3 @@
-import { isTrackId } from '../core/worldTypes.ts';
 import type {
   ChallengeModeId,
   ChallengeRunInput,
@@ -6,6 +5,12 @@ import type {
   TrackId,
   UnlockedTitle,
 } from '../core/worldTypes.ts';
+import {
+  LEGACY_TRACK_ID_ALIASES,
+  migrateStoredTrackId,
+  RAINLINE_CITY_TRACK_ID,
+  type CanonicalTrackId,
+} from '../core/trackIds.ts';
 import {
   RAINLINE_ACE,
   TITLE_DEFINITIONS,
@@ -103,7 +108,11 @@ function parseEntry(raw: unknown): LeaderboardEntry | null {
     return null;
   }
   const obj = raw as Record<string, unknown>;
-  if (!isTrackId(obj.trackId) || !isChallengeModeId(obj.modeId)) {
+  // T04: the single track-id contract resolves the retired `nightCity2077`
+  // alias to the canonical `rainlineCity` and rejects unknown ids so one bad
+  // row cannot break the whole leaderboard.
+  const trackId = migrateStoredTrackId(obj.trackId);
+  if (!trackId || !isChallengeModeId(obj.modeId)) {
     return null;
   }
   const score = Math.round(sanitizeFiniteNumber(obj.score, 0));
@@ -123,7 +132,10 @@ function parseEntry(raw: unknown): LeaderboardEntry | null {
   const legacyRainlineTitle = titleZh === '夜城骇客王牌' || titleEn === 'Night City Netrunner Ace';
 
   return {
-    trackId: obj.trackId,
+    // T04 staged bridge: runtime value is the canonical id. `worldTypes.TrackId`
+    // still names the legacy runtime union until the integration switch to
+    // `CanonicalTrackId` (B-T04.md 集成收尾); the cast disappears with that switch.
+    trackId: trackId as TrackId,
     modeId: obj.modeId,
     score,
     maxCombo,
@@ -231,12 +243,18 @@ export class LeaderboardStore {
     let primaryTitle = evaluateTitleForRun(cleanRun);
 
     // Check dual-realm mastery across accumulated history as well as single runs.
-    const seenTracks = new Set<TrackId>(this.entries.map((e) => e.trackId));
-    seenTracks.add(cleanRun.trackId);
+    // T04: normalize every seen id through the permanent alias contract so the
+    // mastery recognizes migrated canonical rows (`rainlineCity`) as well as
+    // runs still recorded with the legacy literal before the integration switch.
+    const seenTracks = new Set<string>();
+    for (const entry of this.entries) {
+      seenTracks.add(migrateStoredTrackId(entry.trackId) ?? entry.trackId);
+    }
+    seenTracks.add(migrateStoredTrackId(cleanRun.trackId) ?? cleanRun.trackId);
     const dualRealmDef = TITLE_DEFINITIONS.find((t) => t.id === 'dual_realm_master');
     if (
       dualRealmDef &&
-      seenTracks.has('nightCity2077') &&
+      seenTracks.has(RAINLINE_CITY_TRACK_ID) &&
       seenTracks.has('arcaneCastle') &&
       cleanRun.score >= 8000 &&
       !this.titles.has(dualRealmDef.id)
@@ -276,18 +294,44 @@ export class LeaderboardStore {
     };
   }
 
-  getLeaderboard(trackId?: TrackId, limit = 10): ReadonlyArray<LeaderboardEntry> {
+  getLeaderboard(
+    trackId?: TrackId | CanonicalTrackId,
+    limit = 10,
+  ): ReadonlyArray<LeaderboardEntry> {
     const safeLimit = Math.max(0, Math.floor(limit));
-    const filtered = trackId
-      ? this.entries.filter((e) => e.trackId === trackId)
-      : this.entries;
-    return filtered.slice(0, safeLimit);
+    if (!trackId) {
+      return this.entries.slice(0, safeLimit);
+    }
+    // T04: query by canonical id or permanent legacy alias; entries are matched
+    // through the same alias resolution used at persistence boundaries.
+    const wanted = migrateStoredTrackId(trackId);
+    const filtered = wanted
+      ? this.entries.filter((e) => migrateStoredTrackId(e.trackId) === wanted)
+      : [];
+    const page = filtered.slice(0, safeLimit);
+
+    // Permanent read compatibility: callers (and the pinned v1 deep-link
+    // acceptance test in B-owned physicsAndModes.test.ts) that query the
+    // retired literal receive rows presented in that same id domain. Canonical
+    // queries return the migrated canonical id. The integration switch of
+    // worldTypes.TrackId to CanonicalTrackId (B-T04.md 集成收尾) may retire
+    // this presentation branch once all callers use parseTrackParam.
+    const legacyAlias =
+      typeof trackId === 'string' ? LEGACY_TRACK_ID_ALIASES[trackId] : undefined;
+    if (legacyAlias && legacyAlias === wanted && trackId !== wanted) {
+      return page.map((e) => ({ ...e, trackId: trackId as TrackId }));
+    }
+    return page;
   }
 
-  getBestScore(trackId: TrackId, modeId?: ChallengeModeId): number {
+  getBestScore(
+    trackId: TrackId | CanonicalTrackId,
+    modeId?: ChallengeModeId,
+  ): number {
+    const wanted = migrateStoredTrackId(trackId);
     let best = 0;
     for (const e of this.entries) {
-      if (e.trackId !== trackId) continue;
+      if (migrateStoredTrackId(e.trackId) !== wanted) continue;
       if (modeId && e.modeId !== modeId) continue;
       if (e.score > best) {
         best = e.score;
@@ -296,10 +340,14 @@ export class LeaderboardStore {
     return best;
   }
 
-  getBestLapTime(trackId: TrackId, modeId?: ChallengeModeId): number | null {
+  getBestLapTime(
+    trackId: TrackId | CanonicalTrackId,
+    modeId?: ChallengeModeId,
+  ): number | null {
+    const wanted = migrateStoredTrackId(trackId);
     let best = Infinity;
     for (const e of this.entries) {
-      if (e.trackId !== trackId) continue;
+      if (migrateStoredTrackId(e.trackId) !== wanted) continue;
       if (modeId && e.modeId !== modeId) continue;
       if (e.lapTimeSec > 0 && e.lapTimeSec < best) {
         best = e.lapTimeSec;
