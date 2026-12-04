@@ -63,34 +63,46 @@ class MainActivity : AppCompatActivity() {
         fun openPicoBrowserWithSettings(
             track: String?, mode: String?, lang: String?, challenge: String?, muted: Boolean,
         ) {
-            val safeTrack = when (track) {
-                "arcaneCastle", "tidepost" -> track
-                else -> "nightCity2077"
-            }
-            val safeMode = when (mode) {
-                "full_vr", "comfort_vignette", "mr_passthrough" -> mode
-                else -> "comfort_vignette"
-            }
-            val safeLang = if (lang == "en-US") "en-US" else "zh-CN"
-            val display = if (safeMode == "mr_passthrough") "immersive-ar" else "immersive-vr"
-            val targetUrl = Uri.parse(baseUrl).buildUpon()
-                .appendQueryParameter("track", safeTrack)
-                .appendQueryParameter("mode", safeMode)
-                .appendQueryParameter("lang", safeLang)
-                .appendQueryParameter("display", display)
-                .appendQueryParameter("muted", if (muted) "1" else "0")
-                .apply {
-                    if (challenge in setOf("arcade", "time_trial", "scenic", "mr_cockpit")) {
-                        appendQueryParameter("challenge", challenge)
-                    }
-                }
-                .build()
-                .toString()
+            // T04/T15: normalize the track id (legacy nightCity2077 alias ->
+            // rainlineCity) and forward every URL parameter the web game parses.
+            val safeTrack = NeonDeepLink.normalizeTrack(track)
+            val safeMode = NeonDeepLink.normalizeMode(mode)
+            val safeLang = NeonDeepLink.normalizeLang(lang)
+            val safeChallenge = NeonDeepLink.normalizeChallenge(challenge)
+            val targetUrl = buildLaunchUrl(
+                baseUrl,
+                safeTrack,
+                safeMode,
+                safeLang,
+                NeonDeepLink.displayForMode(safeMode),
+                safeChallenge,
+                muted,
+            )
             runOnUiThread {
                 launchInPicoWebXrBrowser(targetUrl)
             }
         }
     }
+
+    private fun buildLaunchUrl(
+        baseUrl: String,
+        track: String,
+        mode: String,
+        lang: String,
+        display: String,
+        challenge: String?,
+        muted: Boolean,
+    ): String = Uri.parse(baseUrl).buildUpon()
+        .appendQueryParameter("track", track)
+        .appendQueryParameter("mode", mode)
+        .appendQueryParameter("lang", lang)
+        .appendQueryParameter("display", display)
+        .appendQueryParameter("muted", if (muted) "1" else "0")
+        .apply {
+            challenge?.let { appendQueryParameter("challenge", it) }
+        }
+        .build()
+        .toString()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -177,17 +189,32 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleLaunchIntent(intent: Intent?, baseUrl: String) {
-        val track = intent?.getStringExtra("track")
-            ?: intent?.data?.getQueryParameter("track")
-            ?: "nightCity2077"
-        val mode = intent?.getStringExtra("mode")
-            ?: intent?.data?.getQueryParameter("mode")
-            ?: "comfort_vignette"
-        val lang = intent?.getStringExtra("lang")
-            ?: intent?.data?.getQueryParameter("lang")
-            ?: "zh-CN"
+        val data = intent?.data
+        // T04: legacy nightCity2077 deep links normalize to the rainlineCity id.
+        val track = NeonDeepLink.normalizeTrack(
+            intent?.getStringExtra("track") ?: data?.getQueryParameter("track"),
+        )
+        val mode = NeonDeepLink.normalizeMode(
+            intent?.getStringExtra("mode") ?: data?.getQueryParameter("mode"),
+        )
+        val lang = NeonDeepLink.normalizeLang(
+            intent?.getStringExtra("lang") ?: data?.getQueryParameter("lang"),
+        )
+        val challenge = NeonDeepLink.normalizeChallenge(
+            intent?.getStringExtra("challenge") ?: data?.getQueryParameter("challenge"),
+        )
+        val muted = if (intent?.hasExtra("muted") == true) {
+            intent.getBooleanExtra("muted", false)
+        } else {
+            NeonDeepLink.parseMuted(data?.getQueryParameter("muted"))
+        }
+        val display = data?.getQueryParameter("display")
+            ?.takeIf { it == "immersive-vr" || it == "immersive-ar" }
+            ?: NeonDeepLink.displayForMode(mode)
 
-        val launchUrl = "$baseUrl/?track=${Uri.encode(track)}&mode=${Uri.encode(mode)}&lang=${Uri.encode(lang)}"
+        // Forward the full parameter set to both the embedded WebView and the
+        // optional auto-launched PICO browser handoff (T15).
+        val launchUrl = buildLaunchUrl(baseUrl, track, mode, lang, display, challenge, muted)
         gameBack.isEnabled = false
         webView.loadUrl(launchUrl)
 
