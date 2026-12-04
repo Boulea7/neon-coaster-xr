@@ -822,7 +822,8 @@ export class ProceduralMusicComposer implements MusicComposerHandle {
     const buffer = this.ctx.createBuffer(1, length, sampleRate);
     const channel = buffer.getChannelData(0);
     // Deterministic LCG noise so tests and runtime never rely on non-reproducible state.
-    let seed = 0x20771997;
+    // Neutral Rainline-themed seed after the T04 brand-id收口 (former 0x20771997).
+    let seed = 0x5241494e;
     for (let i = 0; i < length; i++) {
       seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
       channel[i] = (seed / 0xffffffff) * 2 - 1;

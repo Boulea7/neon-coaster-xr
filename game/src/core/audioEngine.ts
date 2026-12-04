@@ -1,5 +1,6 @@
 import { RideSoundscape } from '../audio/rideSoundscape.ts';
 import { createTidepostAudio } from '../audio/tidepostAudio.ts';
+import { LEGACY_RAINLINE_CITY_TRACK_ID } from './trackIds.ts';
 import type {
   ChallengeModeId,
   MusicComposerHandle,
@@ -25,7 +26,7 @@ export class ProceduralAudioEngine {
   private masterGain: GainNode | null = null;
   private ride: RideSoundscape | null = null;
   private tidepost: ReturnType<typeof createTidepostAudio> | null = null;
-  private trackId: TrackId = 'nightCity2077';
+  private trackId: TrackId = LEGACY_RAINLINE_CITY_TRACK_ID;
   private musicGain: GainNode | null = null;
   private composerFactory: MusicComposerFactory | null = null;
   private composer: MusicComposerHandle | null = null;
