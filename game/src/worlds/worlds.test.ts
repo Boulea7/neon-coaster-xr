@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
 import { CoasterSplinePhysics } from '../core/splinePhysics.ts';
 import type { RideTelemetry, WorldTrackPlugin } from '../core/worldTypes.ts';
-import { arcaneCastleWorld, getWorldById, nightCity2077World, tidepostWorld, WORLDS } from './index.ts';
+import { arcaneCastleWorld, getWorldById, rainlineCityWorld, tidepostWorld, WORLDS } from './index.ts';
 
 function createRideTelemetry(u: number, pos: THREE.Vector3, fwd: THREE.Vector3, mrMode = false): RideTelemetry {
   return {
@@ -114,17 +114,22 @@ describe('Coaster routes', () => {
     expect(Math.abs(physics.sampleFrame(0).bankAngle)).toBeLessThan(0.05);
   });
 
-  it('registers the three playable track IDs', () => {
+  it('registers the three playable track IDs and resolves the retired nightCity2077 alias', () => {
     expect(WORLDS).toHaveLength(3);
-    expect(getWorldById('nightCity2077')).toBe(nightCity2077World);
+    expect(rainlineCityWorld.id).toBe('rainlineCity');
+    expect(getWorldById('rainlineCity')).toBe(rainlineCityWorld);
+    // T04: old deep links and saved runs carrying nightCity2077 still board Rainline City.
+    expect(getWorldById('nightCity2077')).toBe(rainlineCityWorld);
     expect(getWorldById('arcaneCastle')).toBe(arcaneCastleWorld);
     expect(getWorldById('tidepost')).toBe(tidepostWorld);
-    expect(nightCity2077World.theme).toBe('cyberpunk');
+    // Unknown ids keep the historical fallback to the city route.
+    expect(getWorldById('does-not-exist')).toBe(rainlineCityWorld);
+    expect(rainlineCityWorld.theme).toBe('cyberpunk');
     expect(arcaneCastleWorld.theme).toBe('arcane');
   });
 
   it('Rainline City has ~900m+ closed spline, 140m+ vertical plunge, smooth 360° corkscrew, and balanced lap time', () => {
-    const physics = new CoasterSplinePhysics(nightCity2077World.waypoints, nightCity2077World.physics);
+    const physics = new CoasterSplinePhysics(rainlineCityWorld.waypoints, rainlineCityWorld.physics);
     const bounds = physics.getElevationBounds();
     const dropHeight = bounds.max - bounds.min;
 
@@ -137,7 +142,7 @@ describe('Coaster routes', () => {
     expect(bounds.min).toBeGreaterThan(8);
     expect(dropHeight).toBeGreaterThanOrEqual(138);
 
-    const sim = simulateLapSeconds(nightCity2077World);
+    const sim = simulateLapSeconds(rainlineCityWorld);
     console.info(
       `[Rainline City] lap=${sim.lapSeconds.toFixed(1)}s, speed=${sim.minSpeedKmh.toFixed(0)}..${sim.maxSpeedKmh.toFixed(0)} km/h`,
     );
@@ -262,7 +267,7 @@ describe('Coaster routes', () => {
     } finally { world.dispose(); vi.unstubAllGlobals(); }
   });
 
-  for (const plugin of [nightCity2077World, arcaneCastleWorld]) {
+  for (const plugin of [rainlineCityWorld, arcaneCastleWorld]) {
     it(`mounts, animates, handles target hits, MR passthrough toggling, lap reset, and 90fps draw-call budget for ${plugin.id}`, () => {
       const physics = new CoasterSplinePhysics(plugin.waypoints, plugin.physics);
       const world = plugin.mount({

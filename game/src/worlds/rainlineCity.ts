@@ -41,7 +41,7 @@ const TWILIGHT_DIRECTION = new THREE.Vector3(-0.52, 0.32, -0.79).normalize();
  * orbital highway spiral climb (24m -> 96m) -> 360° glowing corkscrew tunnel ->
  * hovering neon cyber-bridge finish!
  */
-const NIGHT_CITY_WAYPOINTS: ReadonlyArray<TrackWaypoint> = [
+const RAINLINE_CITY_WAYPOINTS: ReadonlyArray<TrackWaypoint> = [
   // 0-1: Hovering Sky-Station (heading -Z)
   { pos: [0, 18, 28], zone: 'station', bankOverride: 0 },
   { pos: [0, 18, -14], zone: 'station', bankOverride: 0 },
@@ -132,8 +132,13 @@ function findZoneSpan(frames: ReadonlyArray<TrackFrame>, zone: string, fallback:
   return start >= 0 && end > start ? [start, end] : fallback;
 }
 
-export const nightCity2077World: WorldTrackPlugin = {
-  id: 'nightCity2077',
+/**
+ * Rainline City (canonical track id `rainlineCity`; legacy internal id
+ * `nightCity2077` is resolved by the alias table in `./index.ts` and by the
+ * cross-zone `core/trackIds.ts` contract — see docs/iterate/contracts/D-T04.md).
+ */
+export const rainlineCityWorld: WorldTrackPlugin = {
+  id: 'rainlineCity',
   theme: 'cyberpunk',
   name: {
     zh: '雨线城',
@@ -146,7 +151,7 @@ export const nightCity2077World: WorldTrackPlugin = {
   accentColor: 0x00f5ff,
   secondaryColor: 0xff2a85,
   targetLapSeconds: 75,
-  waypoints: NIGHT_CITY_WAYPOINTS,
+  waypoints: RAINLINE_CITY_WAYPOINTS,
   physics: {
     minSpeed: 9.0,
     maxSpeed: 38.0,
@@ -159,14 +164,15 @@ export const nightCity2077World: WorldTrackPlugin = {
 
   mount(ctx: WorldMountContext): WorldInstance {
     const disposables: Array<{ dispose(): void }> = [];
-    const rand = createSeededRandom(20770901);
+    // T04: Rainline-themed deterministic seed (the old 20770901 seed carried the retired brand id).
+    const rand = createSeededRandom(20261204);
 
     const worldRoot = new THREE.Group();
-    worldRoot.name = 'NightCity2077_World';
+    worldRoot.name = 'RainlineCity_World';
 
     // Automatically hidden when mrMode === true so track + car + targets float in the real room!
     const mrHiddenGroup = new THREE.Group();
-    mrHiddenGroup.name = 'NightCity2077_MrHidden';
+    mrHiddenGroup.name = 'RainlineCity_MrHidden';
     worldRoot.add(mrHiddenGroup);
 
     // ------------------------------------------------------------------------
@@ -262,7 +268,7 @@ export const nightCity2077World: WorldTrackPlugin = {
     // 4. SKY-STATION, 360° GLOWING CORKSCREW TUNNEL & HOVERING CYBER-BRIDGE
     // ------------------------------------------------------------------------
     const architectureGroup = new THREE.Group();
-    architectureGroup.name = 'NightCity_TrackLandmarks';
+    architectureGroup.name = 'RainlineCity_TrackLandmarks';
     worldRoot.add(architectureGroup);
 
     // Auto-align corkscrew neon tunnel ribs to exact physics corkscrew span!
