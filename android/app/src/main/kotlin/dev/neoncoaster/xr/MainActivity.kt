@@ -85,38 +85,34 @@ class MainActivity : AppCompatActivity() {
         }
 
         /**
-         * T23/T24 A-seam: receive a canvas-exported PNG (raw Base64 or a
-         * `data:image/png;base64,` URL) from the embedded WebView, write it to
-         * the cache share directory and open the Android system share sheet via
-         * FileProvider. The Web layer feature-detects this method; inside the
-         * PICO Browser it uses the Web Share API / download fallback instead.
-         * Called on a WebView binder thread; UI work is posted to the main thread.
+         * T23/T24 canonical A-seam, matching the E-zone consumer contract
+         * (`docs/iterate/contracts/E-T23.md` in the E worktree and
+         * `game/src/features/collect/canvasExport.ts`):
+         * `window.NeonCoasterHost.shareImagePng(filename, dataUrl, mimeType)`
+         * where `dataUrl` is a `data:image/png;base64,…` URL (raw Base64 is
+         * also accepted). The PNG is validated, written to `cacheDir/shared`
+         * and exposed through the FileProvider; the system share chooser is
+         * posted to the main thread. Returns `true` when the payload was
+         * accepted and the chooser launch was posted, `false` on invalid
+         * payload or write failure so the web pipeline falls back to Web
+         * Share / download. Called on a WebView binder thread.
          */
         @JavascriptInterface
-        fun sharePostcard(fileName: String?, base64Png: String?) {
-            val bytes = ImageShare.decodePngBase64(base64Png)
-            if (bytes == null) {
+        fun shareImagePng(filename: String?, dataUrl: String?, mimeType: String?): Boolean {
+            val prepared = ImageShare.prepareSharedPng(cacheDir, filename, dataUrl, mimeType)
+            if (prepared == null) {
                 runOnUiThread {
                     Toast.makeText(this@MainActivity, R.string.toast_share_failed, Toast.LENGTH_SHORT).show()
                 }
-                return
-            }
-            val file = ImageShare.sharedFile(cacheDir, fileName ?: ImageShare.DEFAULT_FILE_NAME)
-            try {
-                file.writeBytes(bytes)
-            } catch (_: Throwable) {
-                runOnUiThread {
-                    Toast.makeText(this@MainActivity, R.string.toast_share_failed, Toast.LENGTH_SHORT).show()
-                }
-                return
+                return false
             }
             val uri = FileProvider.getUriForFile(
                 this@MainActivity,
                 ImageShare.AUTHORITY,
-                file,
+                prepared.file,
             )
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "image/png"
+                type = prepared.mimeType
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
@@ -129,6 +125,18 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this@MainActivity, R.string.toast_share_failed, Toast.LENGTH_SHORT).show()
                 }
             }
+            return true
+        }
+
+        /**
+         * Round-1 T23 bridge name `sharePostcard(fileName, base64Png)`
+         * (documented in `android/tools/JS_BRIDGE.md`), kept as a permanent
+         * compatibility alias. New web code (E T23/T24 export pipeline and
+         * the C wiring through `exportPostcard`) calls [shareImagePng].
+         */
+        @JavascriptInterface
+        fun sharePostcard(fileName: String?, base64Png: String?) {
+            shareImagePng(fileName, base64Png, ImageShare.PNG_MIME)
         }
     }
 

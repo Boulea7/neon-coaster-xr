@@ -2,6 +2,7 @@ package dev.neoncoaster.xr
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -70,6 +71,78 @@ class ImageShareTest {
             assertEquals("evil.png", file.name)
             assertTrue(file.parentFile.exists())
             assertTrue(file.absolutePath.startsWith(cacheDir.absolutePath))
+        } finally {
+            cacheDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun resolveShareMimeTypeAcceptsPlainImageTypesAndDefaultsUnsafe() {
+        // E-T23 canvasExport always passes image/png.
+        assertEquals("image/png", ImageShare.resolveShareMimeType("image/png"))
+        assertEquals("image/jpeg", ImageShare.resolveShareMimeType("image/jpeg"))
+        assertEquals("image/webp", ImageShare.resolveShareMimeType(" image/webp "))
+        assertEquals("image/png", ImageShare.resolveShareMimeType(null))
+        assertEquals("image/png", ImageShare.resolveShareMimeType("   "))
+        // Non-image and parameterized/odd values must not reach the share intent.
+        assertEquals("image/png", ImageShare.resolveShareMimeType("text/html"))
+        assertEquals("image/png", ImageShare.resolveShareMimeType("application/javascript"))
+        assertEquals("image/png", ImageShare.resolveShareMimeType("image/png; charset=binary"))
+        assertEquals("image/png", ImageShare.resolveShareMimeType("image/../../png"))
+    }
+
+    @Test
+    fun prepareSharedPngWritesValidDataUrlUnderSharedDir() {
+        val cacheDir = File(System.getProperty("java.io.tmpdir"), "neoncoaster-imageshare-prepare")
+        try {
+            val b64 = Base64.getEncoder().encodeToString(pngBytes)
+            val dataUrl = "data:image/png;base64,$b64"
+            val prepared = ImageShare.prepareSharedPng(
+                cacheDir,
+                "neon-coaster-postcard-tidepost-20261204-2039.png",
+                dataUrl,
+                "image/png",
+            )
+            assertNotNull(prepared)
+            val staged = prepared!!
+            assertEquals("image/png", staged.mimeType)
+            assertEquals("shared", staged.file.parentFile?.name)
+            assertEquals(
+                "neon-coaster-postcard-tidepost-20261204-2039.png",
+                staged.file.name,
+            )
+            assertArrayEquals(pngBytes, staged.file.readBytes())
+            assertTrue(staged.file.absolutePath.startsWith(cacheDir.absolutePath))
+        } finally {
+            cacheDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun prepareSharedPngAcceptsRawBase64AndDefaultsFileName() {
+        val cacheDir = File(System.getProperty("java.io.tmpdir"), "neoncoaster-imageshare-raw")
+        try {
+            val b64 = Base64.getEncoder().encodeToString(pngBytes)
+            val prepared = ImageShare.prepareSharedPng(cacheDir, null, b64, null)
+            assertNotNull(prepared)
+            val staged = prepared!!
+            assertEquals(ImageShare.DEFAULT_FILE_NAME, staged.file.name)
+            assertEquals(ImageShare.PNG_MIME, staged.mimeType)
+            assertArrayEquals(pngBytes, staged.file.readBytes())
+        } finally {
+            cacheDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun prepareSharedPngRejectsInvalidPayloads() {
+        val cacheDir = File(System.getProperty("java.io.tmpdir"), "neoncoaster-imageshare-bad")
+        try {
+            assertNull(ImageShare.prepareSharedPng(cacheDir, "ok.png", null, "image/png"))
+            assertNull(ImageShare.prepareSharedPng(cacheDir, "ok.png", "not-a-png", "image/png"))
+            // Valid Base64 but not a PNG signature.
+            val notPng = Base64.getEncoder().encodeToString("hello world".toByteArray())
+            assertNull(ImageShare.prepareSharedPng(cacheDir, "../../evil.png", notPng, "image/png"))
         } finally {
             cacheDir.deleteRecursively()
         }
