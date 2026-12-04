@@ -176,7 +176,14 @@ describe('Coaster routes', () => {
       world.update(1 / 60, 1, { ...createRideTelemetry(u, frame.position, frame.tangent), targetsEnabled });
     };
     try {
-      const marks = world.getTargets();
+      const marks = world.getTargets().filter(mark => mark.kind === 'postmark');
+      const catcher = world.getTargets().find(target => target.kind === 'mail_catcher')!;
+      const point = catcher.getWorldPosition(new THREE.Vector3());
+      const rack = world.worldRoot.getObjectByName('Tidepost dispatch | dock catcher')!;
+      const bag = world.cockpitRoot.getObjectByName('Tidepost dispatch | canvas mailbag')!;
+      ride(catcher.u - .026);
+      expect(world.onTargetHit(catcher.id, point)).toBeNull();
+      expect(bag.visible).toBe(false);
       expect(marks.map((mark) => mark.id)).toEqual(['postmark-harbor', 'postmark-strait', 'postmark-grotto']);
       expect(track.totalLength).toBeCloseTo(598, -1);
       expect(track.getElevationBounds().max - track.getElevationBounds().min).toBeGreaterThan(48);
@@ -188,12 +195,71 @@ describe('Coaster routes', () => {
         ride(mark.u - .025); expect(world.onTargetHit(mark.id, point)).toMatchObject({ kind: 'postmark', points: 240 });
         expect(world.onTargetHit(mark.id, point)).toBeNull();
       }
+      ride(catcher.u - .08);
+      expect(bag.visible).toBe(true);
+      expect(world.onTargetHit(catcher.id, point)).toBeNull();
+      ride(catcher.u - .026, false);
+      expect(rack.visible).toBe(false);
+      expect(bag.visible).toBe(false);
+      expect(world.onTargetHit(catcher.id, point)).toBeNull();
+      world.setMrMode(true);
+      ride(catcher.u - .026);
+      expect(rack.visible).toBe(true);
+      expect(world.onTargetHit(catcher.id, point)).toMatchObject({kind: 'mail_catcher', points: 300});
+      expect(world.onTargetHit(catcher.id, point)).toBeNull();
+      expect(bag.parent).toBe(world.worldRoot);
+      for (let i = 0; i < 50; i++) ride(catcher.u - .021);
+      expect(bag.getWorldPosition(new THREE.Vector3()).distanceTo(point)).toBeLessThan(1);
       world.resetForLap();
       expect(marks.every((mark) => mark.alive)).toBe(true);
+      expect(catcher.alive).toBe(true);
+      expect(bag.parent).toBe(world.cockpitRoot);
+      expect(bag.visible).toBe(false);
+      ride(marks[0].u - .02);
+      world.onTargetHit(marks[0].id, point);
+      ride(catcher.u - .025);
+      expect(world.onTargetHit(catcher.id, point)?.points).toBe(100);
       const cave = world.worldRoot.getObjectByName('Tidepost sea, limestone cavern and offshore islands')!;
       world.setMrMode(true); expect(cave.visible).toBe(false); expect(world.cockpitRoot.visible).toBe(true);
       world.setMrMode(false); expect(cave.visible).toBe(true);
     } finally { world.dispose(); }
+  });
+
+  it.each([false, true])('exchanges one physical bag with reduced motion %s and freezes it during pause', reduced => {
+    const media = { matches: reduced };
+    vi.stubGlobal('window', {matchMedia: () => media});
+    const physics = new CoasterSplinePhysics(tidepostWorld.waypoints, tidepostWorld.physics);
+    const world = tidepostWorld.mount({sampleFrame: (u, out) => physics.sampleFrame(u, out), trackLength: physics.totalLength, mrMode: false});
+    const advance = (u: number, dt: number) => {
+      const frame = physics.sampleFrame(u);
+      world.update(dt, 0, { ...createRideTelemetry(u, frame.position, frame.tangent), paused: dt === 0 });
+    };
+    try {
+      const first = world.getTargets()[0];
+      const catcher = world.getTargets().find(t => t.kind === 'mail_catcher')!;
+      const bag = world.cockpitRoot.getObjectByName('Tidepost dispatch | canvas mailbag')!;
+      const receipt = world.worldRoot.getObjectByName('Tidepost dispatch | receipt semaphore')!;
+      const mouth = catcher.getWorldPosition(new THREE.Vector3());
+      advance(first.u - .02, 1 / 60);
+      world.onTargetHit(first.id, new THREE.Vector3());
+      advance(catcher.u - .035, 1 / 60);
+      expect(receipt.visible).toBe(false);
+      expect(world.onTargetHit(catcher.id, mouth)?.points).toBe(100);
+      advance(catcher.u - .035, 1 / 60);
+      expect(bag.position.distanceTo(mouth) < 1).toBe(reduced);
+      expect(receipt.visible).toBe(reduced);
+      const frozen = bag.position.clone();
+      advance(catcher.u - .035, 0);
+      expect(bag.position.distanceTo(frozen)).toBeCloseTo(0);
+      advance(catcher.u - .025, .8);
+      expect(bag.position.distanceTo(mouth)).toBeLessThan(1);
+      expect(receipt.visible).toBe(true);
+      world.resetForLap();
+      advance(.005, 1 / 60);
+      expect(bag.visible).toBe(false);
+      expect(receipt.visible).toBe(false);
+      expect(catcher.inRange).toBe(false);
+    } finally { world.dispose(); vi.unstubAllGlobals(); }
   });
 
   for (const plugin of [nightCity2077World, arcaneCastleWorld]) {

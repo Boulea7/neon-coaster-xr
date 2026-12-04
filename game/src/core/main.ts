@@ -189,7 +189,7 @@ function bootstrap(): void {
       const details = [dict.trackNames[snap.trackId], dict.scoreLabel + ' ' + snap.telemetry.score, dict.lapLabel + ' ' + snap.telemetry.lap];
       if (snap.section && snap.challengeModeId !== 'scenic') {
         details.push(dict.postmarks + ' ' + snap.postmarks + '/3');
-        if (snap.lastDelivery) details.push(dict.mailDelivered + ' ' + snap.lastDelivery.postmarks + '/3 · ' + snap.lastDelivery.seconds.toFixed(1) + ' s');
+        if (snap.lastDelivery) details.push((snap.lastDelivery.handedOff ? dict.mailDelivered : dict.mailNotDelivered) + ' ' + snap.lastDelivery.postmarks + '/3 · ' + snap.lastDelivery.seconds.toFixed(1) + ' s');
       }
       writeText(summary, details.join(' · '));
     }

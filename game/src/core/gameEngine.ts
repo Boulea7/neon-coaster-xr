@@ -37,7 +37,7 @@ export interface EngineUiSnapshot {
   readonly section: TidepostSection | null;
   readonly postmarks: number;
   readonly keyboardStampReady: boolean;
-  readonly lastDelivery: { readonly postmarks: number; readonly seconds: number } | null;
+  readonly lastDelivery: { readonly postmarks: number; readonly seconds: number; readonly handedOff: boolean } | null;
   readonly telemetry: RideTelemetry;
   readonly breachCharge: number;
   readonly muted: boolean;
@@ -681,7 +681,7 @@ export class NeonCoasterEngine {
     const pan = this.computeStereoPan(endPoint);
     this.audio.playShot(this.activePlugin.theme, pan);
     this.activeWorld.spawnShotEffect(muzzleOrigin, endPoint);
-    this.spawnCoreBeam(muzzleOrigin, endPoint);
+    if (hit?.target.kind !== 'mail_catcher') this.spawnCoreBeam(muzzleOrigin, endPoint);
 
     if (hit) {
       this.resolveTargetOutcome(hit.target.id, hit.hitPoint, pan);
@@ -693,9 +693,18 @@ export class NeonCoasterEngine {
     const outcome = this.activeWorld.onTargetHit(targetId, hitPoint);
     if (!outcome) return;
 
+    const dict = getDictionary(this.locale);
+    this.lastShotHitAt = this.elapsed;
+    if (outcome.kind === 'mail_catcher') {
+      this.score += outcome.points;
+      this.audio.playUiClick();
+      this.showToast(dict.mailDelivered + ' · +' + outcome.points, 2);
+      this.emitUiSnapshot(true);
+      return;
+    }
+
     const modeDesc = this.challengeManager?.getMode(this.challengeModeId);
     const comboWindow = modeDesc?.comboWindowSec ?? COMBO_WINDOW_SEC;
-    this.lastShotHitAt = this.elapsed;
     this.combo += 1;
     if (this.combo > this.maxCombo) {
       this.maxCombo = this.combo;
@@ -705,7 +714,6 @@ export class NeonCoasterEngine {
     this.score += outcome.points * multiplier;
     this.breachCharge = Math.min(1, this.breachCharge + (outcome.breachCharge || 0.14));
 
-    const dict = getDictionary(this.locale);
     if (outcome.kind === 'postmark') {
       this.postmarks += 1;
       this.audio.playPostmark(this.postmarks);
@@ -867,6 +875,7 @@ export class NeonCoasterEngine {
       this.syncRigToSpline();
       if (modeDesc?.targetsEnabled !== false) this.checkBoostGateProximity();
       if (completedLap && this.activeWorld) {
+        const handedOff = this.trackId === 'tidepost' && this.activeWorld.getTargets().some(target => target.kind === 'mail_catcher' && !target.alive);
         this.activeWorld.resetForLap();
         this.score += 500;
         const dict = getDictionary(this.locale);
@@ -887,8 +896,8 @@ export class NeonCoasterEngine {
             : `${dict.toastLapComplete} · ${titleText}`;
         }
         if (this.trackId === 'tidepost' && modeDesc?.targetsEnabled !== false) {
-          this.lastDelivery = { postmarks: this.postmarks, seconds: this.lapElapsed };
-          lapBanner = dict.mailDelivered + ' · ' + dict.postmarks + ' ' + this.postmarks + '/3 · ' + this.lapElapsed.toFixed(1) + ' s';
+          this.lastDelivery = { postmarks: this.postmarks, seconds: this.lapElapsed, handedOff };
+          lapBanner = (handedOff ? dict.mailDelivered : dict.mailNotDelivered) + ' · ' + dict.postmarks + ' ' + this.postmarks + '/3 · ' + this.lapElapsed.toFixed(1) + ' s';
         }
         if (this.trackId === 'tidepost') {
           this.deliveryStartScore = this.score;

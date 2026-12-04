@@ -88,7 +88,7 @@ export type TrackZone =
   | 'tunnel'
   | 'scenic';
 
-export type TargetKind = 'drone' | 'wraith' | 'boost_gate' | 'barrier' | 'postmark';
+export type TargetKind = 'drone' | 'wraith' | 'boost_gate' | 'barrier' | 'postmark' | 'mail_catcher';
 
 export interface TrackWaypoint {
   readonly pos: readonly [number, number, number];

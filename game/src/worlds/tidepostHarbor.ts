@@ -5,6 +5,7 @@ import { mergeSimpleGeometries } from './shared/trackGeometry.ts';
 
 type Point = [number, number, number];
 type Finish = 'paint' | 'metal' | 'lamp' | 'shingle' | 'timber';
+export type HarborMaterials = Record<Finish, THREE.Material>;
 
 const CREAM = 0xf2e2b9;
 const OCHRE = 0xecc768;
@@ -19,7 +20,7 @@ const HALF_PI = Math.PI / 2;
 const VERTICAL = new THREE.Vector3(0, 1, 0);
 
 /** Bake local transforms and paint into a single indexed mesh per finish and culling group. */
-class HarborParts {
+export class HarborParts {
   readonly frame = new THREE.Matrix4();
   private readonly pieces = new Map<Finish, { geometry: THREE.BufferGeometry; color: number }[]>();
 
@@ -680,7 +681,7 @@ export function mountTidepostHarbor(parent: THREE.Group, ctx: WorldMountContext)
   cockpitRoot.add(hudAnchor);
   scenery.visible = !ctx.mrMode;
   return {
-    cockpitRoot, hudAnchor, muzzleAnchors,
+    cockpitRoot, hudAnchor, muzzleAnchors, materials,
     update(dt: number, u: number, reducedMotion: boolean): void {
       if (!reducedMotion && scenery.visible && (u < .26 || u > .92)) {
         flywheel.rotation.z = (flywheel.rotation.z + dt * .86) % (Math.PI * 2);

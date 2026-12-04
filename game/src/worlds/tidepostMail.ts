@@ -106,6 +106,8 @@ export function mountTidepostMail(parent: THREE.Group, cockpit: THREE.Group, ctx
 
   return {
     targets,
+    stampFaces: textures,
+    printReceipt() { postcard?.print(targets, true); },
     update(dt: number, u: number, reducedMotion: boolean, showTargets: boolean) {
       enabled = showTargets;
       if (postcard) postcard.mesh.visible = showTargets;
@@ -164,7 +166,7 @@ function makePostcard(cockpit: THREE.Group, stamps: THREE.Texture[]) {
   return {
     mesh,
     // The counter stays off the paintwork. Each impression is redrawn only when a set changes.
-    print(targets: InteractiveTarget[]) {
+    print(targets: InteractiveTarget[], delivered = false) {
       pen.fillStyle = '#efddad';
       pen.fillRect(0, 0, canvas.width, canvas.height);
       pen.strokeStyle = '#a58565';
@@ -175,6 +177,17 @@ function makePostcard(cockpit: THREE.Group, stamps: THREE.Texture[]) {
       pen.fillText('潮汐邮路', 26, 40);
       pen.font = 'bold 18px sans-serif';
       pen.fillText('TIDE POST', 378, 39);
+      // Keep the dock receipt in the carriage when a rider catches the hoop late on the bend.
+      if (delivered) {
+        pen.fillStyle = '#28585b';
+        pen.fillRect(282, 13, 205, 35);
+        pen.strokeStyle = pen.fillStyle = '#fff2cf';
+        pen.lineWidth = 5;
+        pen.beginPath(); pen.moveTo(294,29); pen.lineTo(303,38); pen.lineTo(321,20); pen.stroke();
+        pen.font = 'bold 21px sans-serif';
+        pen.fillText('POSTED', 344, 38);
+        pen.fillStyle = '#26474b';
+      }
       pen.fillRect(25, 52, 461, 3);
       targets.forEach((target, i) => {
         const x = 93 + i * 162, y = 150;
