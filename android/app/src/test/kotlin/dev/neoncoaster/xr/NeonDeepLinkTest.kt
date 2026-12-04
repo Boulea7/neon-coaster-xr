@@ -27,6 +27,51 @@ class NeonDeepLinkTest {
     }
 
     @Test
+    fun normalizeTrackAcceptsTolerantVariantSpellingsLikeWebTrackIdsContract() {
+        // Mirror game/src/__tests__/trackIds.test.ts variant matrix (B-T04/d1dded0):
+        // trim + lower-case + strip non-alphanumerics must resolve every legacy
+        // spelling to the canonical Rainline City id.
+        val legacyVariants = listOf(
+            "NightCity2077",
+            "NIGHTCITY2077",
+            "night-city-2077",
+            "night_city_2077",
+            "nightcity2077",
+            "  nightCity2077  ",
+            "NightCity-2077",
+        )
+        for (variant in legacyVariants) {
+            assertEquals("variant=$variant", NeonDeepLink.TRACK_RAINLINE_CITY, NeonDeepLink.normalizeTrack(variant))
+        }
+        // Canonical ids also survive separator/case variants; the normalized key
+        // of the camelCase id equals the normalized display spelling.
+        assertEquals(NeonDeepLink.TRACK_RAINLINE_CITY, NeonDeepLink.normalizeTrack("Rainline City"))
+        assertEquals(NeonDeepLink.TRACK_ARCANE_CASTLE, NeonDeepLink.normalizeTrack("Arcane-Castle"))
+        assertEquals(NeonDeepLink.TRACK_ARCANE_CASTLE, NeonDeepLink.normalizeTrack("arcane_castle"))
+        assertEquals(NeonDeepLink.TRACK_TIDEPOST, NeonDeepLink.normalizeTrack("TIDEPOST"))
+        // The key normalizer itself matches the web rule exactly.
+        assertEquals("nightcity2077", NeonDeepLink.normalizeTrackIdKey("Night-City_2077"))
+        assertEquals("rainlinecity", NeonDeepLink.normalizeTrackIdKey("  Rainline City "))
+    }
+
+    @Test
+    fun resolveTrackReturnsCanonicalOrNullWithoutShellDefault() {
+        assertEquals(NeonDeepLink.TRACK_RAINLINE_CITY, NeonDeepLink.resolveTrack("rainlineCity"))
+        assertEquals(NeonDeepLink.TRACK_RAINLINE_CITY, NeonDeepLink.resolveTrack("nightCity2077"))
+        assertEquals(NeonDeepLink.TRACK_ARCANE_CASTLE, NeonDeepLink.resolveTrack("arcaneCastle"))
+        assertEquals(NeonDeepLink.TRACK_TIDEPOST, NeonDeepLink.resolveTrack("tidepost"))
+        // Partial brand spellings are intentionally not aliases (mirrors the
+        // web trackIds.test.ts unknown-input cases).
+        assertNull(NeonDeepLink.resolveTrack("nightCity"))
+        assertNull(NeonDeepLink.resolveTrack("rainline"))
+        assertNull(NeonDeepLink.resolveTrack("cyberpunk"))
+        assertNull(NeonDeepLink.resolveTrack(null))
+        assertNull(NeonDeepLink.resolveTrack(""))
+        assertNull(NeonDeepLink.resolveTrack("   "))
+        assertNull(NeonDeepLink.resolveTrack("someFutureRoute"))
+    }
+
+    @Test
     fun normalizeModeKeepsKnownModesAndDefaultsToComfort() {
         assertEquals(NeonDeepLink.MODE_FULL_VR, NeonDeepLink.normalizeMode("full_vr"))
         assertEquals(NeonDeepLink.MODE_COMFORT_VIGNETTE, NeonDeepLink.normalizeMode("comfort_vignette"))

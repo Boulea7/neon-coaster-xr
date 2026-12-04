@@ -33,7 +33,7 @@ the system VIEW intent with a fallback toast). Parameter normalization
 
 | Parameter | Accepted values | Normalization |
 | --- | --- | --- |
-| `track` | `rainlineCity` (canonical), `nightCity2077` (legacy alias), `arcaneCastle`, `tidepost` | legacy alias maps to `rainlineCity`; unknown/blank → `rainlineCity`; the outgoing URL always uses the canonical id (T04) |
+| `track` | `rainlineCity` (canonical), `nightCity2077` (permanent legacy alias), `arcaneCastle`, `tidepost` | exact canonical/alias match first, then the same tolerant key rule as the web `game/src/core/trackIds.ts` (`trim` + lower-case + strip non-alphanumerics, so `NightCity-2077`/`night_city_2077`/`nightcity2077` resolve); unknown/blank → `rainlineCity`; the outgoing URL always uses the canonical id (T04) |
 | `mode` | `full_vr`, `comfort_vignette`, `mr_passthrough` | unknown/blank → `comfort_vignette` |
 | `lang` | `en-US`, otherwise | `en-US` or `zh-CN` |
 | `challenge` | `arcade`, `time_trial`, `scenic`, `mr_cockpit` | unknown/empty → parameter omitted |
