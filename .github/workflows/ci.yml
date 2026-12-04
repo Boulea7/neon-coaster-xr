@@ -52,6 +52,22 @@ jobs:
           path: game/dist/
           if-no-files-found: error
 
+  vibelab:
+    name: Vibe Lab manifest contract precheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate android/vibelab.yaml against the Vibe Lab contract
+        run: node android/tools/check-vibelab.mjs
+
+      - name: Run checker contract tests
+        run: node --test android/tools/
+
   android:
     name: PICO OS 6 Standalone Android APK (test, lint, assembleDebug, 16KB ELF, R1001)
     needs: game

@@ -1,0 +1,53 @@
+# android/tools
+
+Local release-engineering checks for the Neon Coaster XR Android shell and the
+PICO Vibe Lab submission manifest. These scripts are zero-dependency Node.js
+(Node 22+; the repository CI uses Node 22).
+
+## check-vibelab.mjs
+
+Validates [`../vibelab.yaml`](../vibelab.yaml) against the PICO Vibe Lab
+contract evidenced on 2026-12-04:
+
+- official `@picoxr/pico-release-cli-cn@0.1.16` zod schema: field lengths
+  (name 50 / slogan 80 / description 1000 / notes 1000), lowercase
+  `category: application|game`, exactly one canonical `vibelab_server_vibe_app_tag_*`
+  key on the CLI YAML route, the nine `build.features` enums, GitHub repo URL
+  and 40-char commit SHA rules, AI tool/model fields.
+- asset specs: icon 1024x1024 <=4 MiB, wide landscape and detail images
+  exactly 2560x1440 <=5 MiB (PNG/JPEG header sniffed, no image libraries),
+  video slot shape.
+- Manifest <-> descriptor consistency with `app/src/main/AndroidManifest.xml`:
+  `pico.spatial.windowcontainer.id` must match `spatial.containers[].id`, and
+  declared `eye_tracking` / `hand_tracking` features require the matching PICO
+  permissions.
+
+Run:
+
+```bash
+node android/tools/check-vibelab.mjs            # human report; exit 1 on any FAIL
+node android/tools/check-vibelab.mjs --json     # machine-readable report
+node --test android/tools/                      # contract + regression tests
+```
+
+`WARN` findings are non-blocking draft confirmations (web-form-only length
+limits, assets or APKs not built yet, creator-owned fields). `FAIL` findings
+must be cleared before submission; CI runs the checker and its tests in the
+`vibelab` workflow job.
+
+The rule set mirrors the team's authoritative rule table
+(`vibelab-starter/docs/VIBELAB_RULES.md` and `tools/vibelab_rules.json`,
+evidence baseline 2026-12-04) and the `pico-space-pro-kit` `spatial-lint`
+SP-VIBELAB / SP-ANDROID consistency rules. The independent Python reference
+checker (`vibelab-starter/tools/vibelab_check.py`) was used to reproduce the
+original 16 manifest FAILs and to verify this rewrite reaches 0 FAIL.
+
+## Contract notes for parallel zones
+
+- Store artwork paths in `vibelab.yaml` are resolved relative to `android/`
+  (the manifest's directory). T25 (store assets) replaces/extends
+  `android/assets/banner-wide-2560x1440.png` and adds detail images; keep every
+  referenced image at the exact pixel dimensions above.
+- `build.features` must stay truthful to implemented, degraded capabilities.
+  Eye/hand tracking are experimental (T31) and must not be declared until the
+  code and Manifest actually provide them.
