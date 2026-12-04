@@ -21,10 +21,192 @@ export interface XrInputCallbacks {
 }
 
 /**
+ * Structural shape of the Chromium/WebXR gamepad haptic actuator exposed as
+ * `Gamepad.hapticActuators[i].pulse(intensity, durationMs)`. The project's
+ * DOM lib typings only model the newer standard `vibrationActuator.playEffect`,
+ * so the WebXR pulse surface is described structurally and reached via casts.
+ */
+export interface WebXrHapticActuator {
+  pulse?: (intensity: number, durationMs: number) => unknown;
+  playEffect?: (type: string, params?: Record<string, number>) => unknown;
+}
+
+/** Minimal gamepad shape used by the haptic bus (standard Gamepad or XR source gamepad). */
+export interface HapticGamepadLike {
+  connected?: boolean;
+  hapticActuators?: ReadonlyArray<WebXrHapticActuator | null | undefined>;
+  vibrationActuator?: WebXrHapticActuator | null;
+}
+
+/** Named gameplay feedback events mapped to tactile patterns (T19). */
+export type HapticEventName =
+  | 'shot_hit'
+  | 'postmark_stamp'
+  | 'boost_gate'
+  | 'dive'
+  | 'mail_delivered'
+  | 'breach_activate'
+  | 'hud_confirm';
+
+export interface HapticPattern {
+  /** Vibration strength in [0, 1]. */
+  readonly intensity: number;
+  /** Pulse length in milliseconds. */
+  readonly durationMs: number;
+  /** Number of extra pulses after the first (for double/triple taps). */
+  readonly repeats?: number;
+  /** Gap between pulses in milliseconds. */
+  readonly gapMs?: number;
+}
+
+/**
+ * Tuned tactile language for the ride: crisp shot ticks, a two-tap stamp,
+ * a long boost-gate rumble, a short dive thump and celebratory delivery taps.
+ * Real-device feel is validated in the T07 headset acceptance campaign.
+ */
+export const HAPTIC_PATTERNS: Readonly<Record<HapticEventName, HapticPattern>> = {
+  shot_hit: { intensity: 0.32, durationMs: 55 },
+  postmark_stamp: { intensity: 0.62, durationMs: 80, repeats: 1, gapMs: 110 },
+  boost_gate: { intensity: 0.85, durationMs: 240 },
+  dive: { intensity: 0.5, durationMs: 170 },
+  mail_delivered: { intensity: 0.7, durationMs: 110, repeats: 2, gapMs: 120 },
+  breach_activate: { intensity: 0.45, durationMs: 160 },
+  hud_confirm: { intensity: 0.22, durationMs: 35 },
+};
+
+export type HapticGamepadProvider = () => ReadonlyArray<HapticGamepadLike | null | undefined>;
+
+function defaultHapticGamepadProvider(): ReadonlyArray<HapticGamepadLike | null | undefined> {
+  if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') {
+    return [];
+  }
+  try {
+    return Array.from(navigator.getGamepads() as ReadonlyArray<Gamepad | null>) as unknown as
+      ReadonlyArray<HapticGamepadLike | null>;
+  } catch {
+    return [];
+  }
+}
+
+function clampUnit(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, value));
+}
+
+/**
+ * Best-effort gamepad haptic player with capability detection and silent
+ * degradation. Every pulse is wrapped so a missing/unsupported/failing
+ * actuator can never interrupt the render loop or gameplay.
+ */
+export class GamepadHapticBus {
+  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
+  private disposed = false;
+
+  constructor(private readonly provider: HapticGamepadProvider = defaultHapticGamepadProvider) {}
+
+  /** All currently reachable actuators that can fire a vibration effect. */
+  getActuators(): WebXrHapticActuator[] {
+    const actuators: WebXrHapticActuator[] = [];
+    let gamepads: ReadonlyArray<HapticGamepadLike | null | undefined>;
+    try {
+      gamepads = this.provider();
+    } catch {
+      return actuators;
+    }
+    for (const gamepad of gamepads) {
+      if (!gamepad) continue;
+      for (const actuator of gamepad.hapticActuators ?? []) {
+        if (actuator && typeof actuator.pulse === 'function') {
+          actuators.push(actuator);
+        }
+      }
+      // Standard Gamepad Haptics API fallback (e.g. desktop Chrome).
+      const standard = gamepad.vibrationActuator;
+      if (standard && typeof standard.playEffect === 'function' && typeof standard.pulse !== 'function') {
+        actuators.push(standard);
+      }
+    }
+    return actuators;
+  }
+
+  /** True when at least one pulse-capable actuator is reachable right now. */
+  isSupported(): boolean {
+    return this.getActuators().length > 0;
+  }
+
+  /**
+   * Play a pattern on every reachable actuator. Returns the number of
+   * actuators that received the immediate pulse (0 = no haptic hardware).
+   * Repeat pulses are scheduled with timers and cancelled on dispose.
+   */
+  playPattern(pattern: HapticPattern): number {
+    if (this.disposed) return 0;
+    const actuators = this.getActuators();
+    const intensity = clampUnit(pattern.intensity);
+    const durationMs = Math.max(1, Math.round(pattern.durationMs));
+    for (const actuator of actuators) {
+      this.fire(actuator, intensity, durationMs);
+    }
+
+    const repeats = Math.max(0, Math.floor(pattern.repeats ?? 0));
+    const gapMs = Math.max(0, Math.round(pattern.gapMs ?? durationMs));
+    for (let repeat = 1; repeat <= repeats; repeat += 1) {
+      const timer = setTimeout(() => {
+        this.timers.delete(timer);
+        if (this.disposed) return;
+        for (const actuator of this.getActuators()) {
+          this.fire(actuator, intensity, durationMs);
+        }
+      }, repeat * gapMs);
+      this.timers.add(timer);
+    }
+    return actuators.length;
+  }
+
+  /** Play the tuned pattern for a named gameplay event. */
+  trigger(event: HapticEventName): number {
+    return this.playPattern(HAPTIC_PATTERNS[event]);
+  }
+
+  private fire(actuator: WebXrHapticActuator, intensity: number, durationMs: number): void {
+    try {
+      if (typeof actuator.pulse === 'function') {
+        actuator.pulse(intensity, durationMs);
+        return;
+      }
+      if (typeof actuator.playEffect === 'function') {
+        void actuator.playEffect('dual-rumble', {
+          duration: durationMs,
+          weakMagnitude: intensity * 0.6,
+          strongMagnitude: intensity,
+        });
+      }
+    } catch {
+      // Haptics are purely additive feedback; swallow hardware/runtime errors.
+    }
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    for (const timer of this.timers) {
+      clearTimeout(timer);
+    }
+    this.timers.clear();
+  }
+}
+
+/**
  * Unified input controller handling:
- * 1. PICO Space Pro WebXR motion controllers & hand-tracking pinch rays (`selectstart`, `squeezestart`)
- * 2. Seated gaze reticle fallback when no XR controller beam is connected
- * 3. Desktop/WebView mouse & touch look-around + tap-to-shoot aiming
+ * 1. PICO Space Pro WebXR motion controllers: target-ray `selectstart` fires
+ *    the aim ray, `squeezestart` triggers Breach Slow-Mo, and gamepad
+ *    hapticActuators deliver the T19 tactile event language.
+ * 2. Seated HMD center-gaze reticle fallback when no XR controller is connected
+ *    (no dwell/auto-fire; firing still comes from select / Space / tap).
+ * 3. Desktop/WebView mouse & touch look-around + tap-to-shoot aiming.
+ *
+ * NOTE: hand-tracking pinch rays and eye-gaze input are NOT consumed yet; the
+ * session only requests the `hand-tracking` optional feature. Experimental
+ * eye/hand adaptation is tracked separately as T31 (P2, device-gated).
  */
 export class XrInputController {
   private readonly renderer: THREE.WebGLRenderer;
@@ -63,6 +245,9 @@ export class XrInputController {
   private hoveredHudAction: CockpitHudAction | null = null;
   private readonly boundHandlers: Array<() => void> = [];
 
+  /** Tactile feedback bus (T19); no-op when no pulse-capable gamepad exists. */
+  readonly haptics: GamepadHapticBus;
+
   constructor(
     renderer: THREE.WebGLRenderer,
     camera: THREE.PerspectiveCamera,
@@ -73,6 +258,7 @@ export class XrInputController {
     this.camera = camera;
     this.cameraRig = cameraRig;
     this.callbacks = callbacks;
+    this.haptics = new GamepadHapticBus(() => this.collectHapticGamepads());
 
     this.lockReticle = new THREE.Group();
     const ringGeo = new THREE.RingGeometry(0.11, 0.145, 24);
@@ -214,6 +400,46 @@ export class XrInputController {
     return this.hoveredHudAction;
   }
 
+  /**
+   * Gather haptic-capable gamepads from both the standard Gamepad API and the
+   * active WebXR session's input sources (Chromium exposes XR controller
+   * haptics on `XRInputSource.gamepad.hapticActuators`).
+   */
+  private collectHapticGamepads(): HapticGamepadLike[] {
+    const gamepads: HapticGamepadLike[] = [];
+    if (typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function') {
+      try {
+        for (const gamepad of navigator.getGamepads()) {
+          if (gamepad) {
+            gamepads.push(gamepad as unknown as HapticGamepadLike);
+          }
+        }
+      } catch {
+        // Gamepad enumeration can throw in restricted WebViews; XR sources below still work.
+      }
+    }
+    const session = this.renderer.xr.getSession?.();
+    if (session) {
+      for (const source of session.inputSources) {
+        const gamepad = (source as XRInputSource).gamepad;
+        if (gamepad) {
+          gamepads.push(gamepad as unknown as HapticGamepadLike);
+        }
+      }
+    }
+    return gamepads;
+  }
+
+  /** Fire a named tactile event on connected controllers; silently degrades without haptics. */
+  pulseHaptic(event: HapticEventName): number {
+    return this.haptics.trigger(event);
+  }
+
+  /** Whether at least one pulse-capable actuator is currently reachable. */
+  hasHaptics(): boolean {
+    return this.haptics.isSupported();
+  }
+
   getCenterGazeRay(): AimRay {
     const origin = new THREE.Vector3();
     const direction = new THREE.Vector3(0, 0, -1);
@@ -348,6 +574,7 @@ export class XrInputController {
       cleanup();
     }
     this.boundHandlers.length = 0;
+    this.haptics.dispose();
     for (const line of this.controllerLines) {
       line.geometry.dispose();
       (line.material as THREE.Material).dispose();

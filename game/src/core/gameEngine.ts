@@ -65,6 +65,8 @@ const SEAT_Z_OFFSET = 0.15;
 const COMBO_WINDOW_SEC = 4.6;
 const BREACH_DURATION_SEC = 4.5;
 const BREACH_TIME_SCALE = 0.38;
+/** Minimum spacing between dive-entry haptic pulses across repeated drop zones. */
+const DIVE_HAPTIC_COOLDOWN_SEC = 2.5;
 
 /**
  * Main 90fps WebXR VR/MR roller coaster orchestrator managing physics, world plugins,
@@ -111,6 +113,8 @@ export class NeonCoasterEngine {
   private breachRemaining = 0;
   private muzzleToggle = 0;
   private lastShotHitAt = -10;
+  private lastHapticZone: TrackZone | undefined;
+  private lastDiveHapticAt = -10;
   private toastMessage: string | null = null;
   private toastRemaining = 0;
   private readonly tmpTargetPos = new THREE.Vector3();
@@ -539,6 +543,7 @@ export class NeonCoasterEngine {
     this.breachCharge = Math.max(0, this.breachCharge - 0.5);
     this.breachRemaining = BREACH_DURATION_SEC;
     this.audio.playBreachActivate();
+    this.input.pulseHaptic('breach_activate');
     const dict = getDictionary(this.locale);
     this.showToast(
       this.activePlugin.theme === 'cyberpunk' ? dict.toastBreachCyber : dict.toastBreachArcane,
@@ -568,6 +573,7 @@ export class NeonCoasterEngine {
 
   private handleHudAction(action: CockpitHudAction): void {
     if (this.xrInputObscured) return;
+    this.input.pulseHaptic('hud_confirm');
     switch (action) {
       case 'toggle_track':
         this.switchTrack(nextTrack(this.trackId));
@@ -710,6 +716,7 @@ export class NeonCoasterEngine {
     if (outcome.kind === 'mail_catcher') {
       this.score += outcome.points;
       this.audio.playUiClick();
+      this.input.pulseHaptic('mail_delivered');
       this.showToast(dict.mailDelivered + ' · +' + outcome.points, 2);
       this.emitUiSnapshot(true);
       return;
@@ -729,15 +736,19 @@ export class NeonCoasterEngine {
     if (outcome.kind === 'postmark') {
       this.postmarks += 1;
       this.audio.playPostmark(this.postmarks);
+      this.input.pulseHaptic('postmark_stamp');
       if (this.postmarks === 3) this.score += 600;
       this.showToast(this.postmarks === 3 ? dict.mailSetComplete : dict.postmarks + ' ' + this.postmarks + '/3', 2);
     } else {
       this.audio.playHit(outcome.kind, this.combo, pan);
+      // Boost gates own their stronger rumble in the block below.
+      if (outcome.kind !== 'boost_gate') this.input.pulseHaptic('shot_hit');
     }
     if (outcome.isBoostGate || outcome.boostImpulse > 0) {
       const impulse = outcome.boostImpulse > 0 ? outcome.boostImpulse : 14;
       this.physics.applyBoost(impulse, 3.0);
       this.audio.playBoost();
+      this.input.pulseHaptic('boost_gate');
       this.showToast(
         this.activePlugin.theme === 'cyberpunk'
           ? dict.toastBoostCyber
@@ -760,6 +771,23 @@ export class NeonCoasterEngine {
         this.resolveTargetOutcome(t.id, this.tmpTargetPos.clone(), 0);
       }
     }
+  }
+
+  /**
+   * T19 tactile zone cues: a pulse when the car enters a plunge (drop) zone.
+   * Edge-triggered on zone transitions with a cooldown so a long drop or a
+   * paused frame cannot spam actuators.
+   */
+  private updateRideHaptics(zone: TrackZone): void {
+    if (
+      zone === 'drop' &&
+      this.lastHapticZone !== 'drop' &&
+      this.elapsed - this.lastDiveHapticAt >= DIVE_HAPTIC_COOLDOWN_SEC
+    ) {
+      this.lastDiveHapticAt = this.elapsed;
+      this.input.pulseHaptic('dive');
+    }
+    this.lastHapticZone = zone;
   }
 
   private resolveMuzzleOrigin(ray: AimRay): THREE.Vector3 {
@@ -922,6 +950,8 @@ export class NeonCoasterEngine {
     }
 
     const telemetry = this.buildTelemetry();
+
+    this.updateRideHaptics(this.tmpFrame.zone);
 
     // Dynamic FOV punch on 2D screen only (WebXR uses calibrated HMD stereo projection matrices).
     if (!this.renderer.xr.isPresenting) {
