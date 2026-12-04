@@ -194,6 +194,50 @@ describe('Coaster routes', () => {
     }
   });
 
+  it('T17 adds instanced trackside light layers to the two legacy routes within the draw-call budget', () => {
+    const layers: Array<{ plugin: WorldTrackPlugin; name: string; instancesPerLayer: number; meshCount: number }> = [
+      { plugin: rainlineCityWorld, name: 'Rainline trackside neon pylons', instancesPerLayer: 44, meshCount: 2 },
+      { plugin: arcaneCastleWorld, name: 'Arcane trackside lantern posts', instancesPerLayer: 36, meshCount: 3 },
+    ];
+    for (const layerSpec of layers) {
+      const physics = new CoasterSplinePhysics(layerSpec.plugin.waypoints, layerSpec.plugin.physics);
+      const world = layerSpec.plugin.mount({
+        sampleFrame: (u, out) => physics.sampleFrame(u, out),
+        trackLength: physics.totalLength,
+        mrMode: false,
+      });
+      try {
+        const layer = world.worldRoot.getObjectByName(layerSpec.name);
+        expect(layer).toBeDefined();
+        let instancedCount = 0;
+        let instancedMeshes = 0;
+        layer!.traverse((obj) => {
+          const inst = obj as THREE.InstancedMesh;
+          if (inst.isInstancedMesh) {
+            instancedMeshes += 1;
+            instancedCount += inst.count;
+          }
+        });
+        expect(instancedMeshes).toBe(layerSpec.meshCount);
+        expect(instancedCount).toBe(layerSpec.instancesPerLayer * layerSpec.meshCount);
+        expect(countRenderableDrawCalls(world.worldRoot).drawCalls).toBeLessThan(260);
+      } finally {
+        world.dispose();
+      }
+    }
+  });
+
+  it('T17 ships three valid WebP route cards rendered from the live worlds', async () => {
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: URL): Uint8Array }>('node:fs');
+    for (const file of ['night-city.webp', 'arcane-castle.webp', 'tidepost.webp']) {
+      const bytes = readFileSync(new URL(`../../public/routes/${file}`, import.meta.url));
+      expect(String.fromCharCode(...bytes.slice(0, 4))).toBe('RIFF');
+      expect(String.fromCharCode(...bytes.slice(8, 12))).toBe('WEBP');
+      // Real 1280x720 encoded artwork, not a placeholder.
+      expect(bytes.length).toBeGreaterThan(40_000);
+    }
+  });
+
   it('Arcane Castle Express has ~950m+ closed spline, elevated viaduct & starlit lake swoop, and balanced lap time', () => {
     const physics = new CoasterSplinePhysics(arcaneCastleWorld.waypoints, arcaneCastleWorld.physics);
     const bounds = physics.getElevationBounds();

@@ -29,6 +29,7 @@ import {
   sampleTrackLoop,
 } from './shared/trackGeometry.ts';
 import { MILK_FROG_TARGET_ID, mountMilkFrog } from './rainlineFrog.ts';
+import { mountRainlineNeonPylons } from './tracksideLights.ts';
 
 const BG_COLOR = 0x050714;
 const FOG_COLOR = 0x353646;
@@ -808,6 +809,10 @@ export const rainlineCityWorld: WorldTrackPlugin = {
     targets.push(milkFrog.target);
     targetById.set(milkFrog.target.id, milkFrog.target);
 
+    // T17: instanced neon pylon rhythm along the whole loop (2 draw calls).
+    const streetLights = mountRainlineNeonPylons(ctx);
+    worldRoot.add(streetLights.group);
+
     const setMrMode = (enabled: boolean): void => {
       mrHiddenGroup.visible = !enabled;
     };
@@ -1028,6 +1033,7 @@ export const rainlineCityWorld: WorldTrackPlugin = {
 
       dispose(): void {
         milkFrog.dispose();
+        streetLights.dispose();
         fxPool.dispose();
         for (const d of disposables) {
           d.dispose();
