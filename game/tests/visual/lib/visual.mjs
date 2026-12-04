@@ -250,7 +250,11 @@ export async function launchChromeAndConnect(options) {
       await session.send('Emulation.setEmulatedMedia', { features });
     }
     await session.send('Page.navigate', { url: options.url });
-    await waitForAppReady(session);
+    if (options.waitForApp === false) {
+      await sleep(700);
+    } else {
+      await waitForAppReady(session);
+    }
     return {
       session,
       close: async () => {

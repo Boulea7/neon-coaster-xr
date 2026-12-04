@@ -279,6 +279,68 @@ input[type="checkbox"]:disabled { opacity: .6; }
 .ride-controls { padding: 4px; gap: 2px; pointer-events: auto; }
 .ride-controls button { background: transparent; }
 .ride-controls button:disabled { background: transparent; }
+
+/* T11 Breach (slow-motion) button: icon + label + charge bar with explicit
+   charging / ready / active states so the ability is perceivable. */
+.ride-controls .breach-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 138px;
+  min-height: 56px;
+  padding: 10px 16px 15px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .5);
+  color: var(--ink-strong);
+  overflow: hidden;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+.ride-controls .breach-btn .breach-icon { width: 19px; height: 19px; flex: none; }
+.ride-controls .breach-btn .breach-label { font-size: 15px; font-weight: 620; white-space: nowrap; }
+.breach-charge {
+  position: absolute; left: 12px; right: 12px; bottom: 6px;
+  height: 4px; border-radius: 999px;
+  background: rgba(32, 34, 38, .14);
+  overflow: hidden;
+}
+.breach-charge-fill {
+  display: block; height: 100%; width: 35%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #9aa4b2, #6b7686);
+  transition: width 120ms linear;
+}
+.ride-controls .breach-btn.is-charging { color: var(--ink-muted); }
+.ride-controls .breach-btn:disabled { color: var(--ink-muted); cursor: default; }
+.ride-controls .breach-btn.is-ready {
+  background: linear-gradient(120deg, #1f6fc4, #125a9e);
+  color: #fff;
+  box-shadow: 0 10px 22px -10px rgba(18, 90, 158, .7), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+.ride-controls .breach-btn.is-ready .breach-charge-fill {
+  background: linear-gradient(90deg, #7dd3fc, #e0f2fe);
+}
+.ride-controls .breach-btn.is-ready:hover:not(:disabled) {
+  background: linear-gradient(120deg, #2a7fd6, #1668b4);
+}
+.ride-controls .breach-btn.is-ready:active:not(:disabled) { transform: scale(.98); }
+.ride-controls .breach-btn.is-active {
+  background: linear-gradient(120deg, #0e7490, #155e75);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(125, 211, 252, .55), 0 10px 24px -10px rgba(14, 116, 144, .75);
+}
+.ride-controls .breach-btn.is-active .breach-charge-fill { background: linear-gradient(90deg, #67e8f9, #cffafe); }
+.ride-controls .breach-btn.is-active .breach-icon { animation: breach-icon-pulse 1.1s ease-in-out infinite; }
+@keyframes breach-icon-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.14); opacity: .75; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ride-controls .breach-btn.is-active .breach-icon { animation: none; }
+  .breach-charge-fill { transition: none; }
+  .ride-controls .breach-btn { transition: none; }
+}
 .crosshair {
   position: fixed;
   inset: 50% auto auto 50%;
@@ -400,4 +462,10 @@ input[type="checkbox"]:disabled { opacity: .6; }
   .onboarding-dots .dot.active { background: Highlight; }
   .onboarding-keys kbd { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
   .replay-guide { color: ButtonText; background: ButtonFace; border: 1px solid ButtonText; }
+  .ride-controls .breach-btn,
+  .ride-controls .breach-btn.is-ready,
+  .ride-controls .breach-btn.is-active { background: ButtonFace; color: ButtonText; box-shadow: none; }
+  .breach-charge { background: ButtonText; }
+  .breach-charge-fill { background: Highlight; }
+  .ride-controls .breach-btn.is-active .breach-icon { animation: none; }
 }

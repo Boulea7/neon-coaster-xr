@@ -4,6 +4,7 @@ import { CHALLENGE_MODE_ORDER, createChallengeModeManager, isChallengeModeId } f
 import { NeonCoasterEngine, type EngineUiSnapshot } from './gameEngine.ts';
 import { getDictionary, resolveInitialLocale, type TextKey } from './i18n.ts';
 import { OnboardingState, pickControlsHintKey } from './onboarding.ts';
+import { breachButtonLabel, describeBreachButton } from './breachButton.ts';
 import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes.ts';
 
 type DisplayMode = 'screen' | 'immersive-vr' | 'immersive-ar';
@@ -63,6 +64,8 @@ function bootstrap(): void {
   const pause = element<HTMLButtonElement>('btn-pause');
   const returnToStation = element<HTMLButtonElement>('btn-station');
   const breach = element<HTMLButtonElement>('btn-breach');
+  const breachLabel = element('breach-label');
+  const breachFill = element<HTMLElement>('breach-charge-fill');
   const trackChoices = overlay.querySelectorAll<HTMLInputElement>('input[name="track"]');
   const trackNames = overlay.querySelectorAll<HTMLElement>('[data-track-name]');
   const display = element<HTMLSelectElement>('display');
@@ -219,11 +222,20 @@ function bootstrap(): void {
       stampKey.hidden = !snap.keyboardStampReady || !keyboardHint.matches || Boolean(host);
       writeText(speed, Math.round(snap.telemetry.speedKmh) + ' km/h');
       writeText(score, snap.telemetry.score.toLocaleString(snap.locale));
-      const charged = snap.breachCharge >= 0.5;
       const scenic = snap.challengeModeId === 'scenic';
-      breach.hidden = crosshair.hidden = scenic;
-      breach.disabled = snap.telemetry.breachActive || !charged;
-      writeText(breach, snap.telemetry.breachActive ? dict.breachActive : charged ? dict.breachReady : dict.breachLabel + ' ' + Math.round(snap.breachCharge * 100) + '%');
+      const breachView = describeBreachButton({
+        breachActive: snap.telemetry.breachActive,
+        breachCharge: snap.breachCharge,
+        scenic,
+      });
+      breach.hidden = breachView.hidden;
+      crosshair.hidden = scenic;
+      breach.disabled = breachView.disabled;
+      breach.classList.toggle('is-charging', breachView.state === 'charging');
+      breach.classList.toggle('is-ready', breachView.state === 'ready');
+      breach.classList.toggle('is-active', breachView.state === 'active');
+      writeText(breachLabel, breachButtonLabel(dict, breachView));
+      breachFill.style.width = breachView.fillPercent + '%';
       crosshair.classList.toggle('hit', engine.wasRecentHit());
     }
     const message = view === 'ride' ? snap.toastMessage : null;

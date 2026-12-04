@@ -23,7 +23,16 @@
           </div>
           <div class="ride-controls glass">
             <button id="btn-pause" class="icon-label"><img class="icon" src="/lucide/pause.svg" alt="" /><span data-copy="pause">暂停</span></button>
-            <button id="btn-breach"></button>
+            <button id="btn-breach" class="breach-btn" type="button">
+              <svg class="breach-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 22h14"></path>
+                <path d="M5 2h14"></path>
+                <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>
+                <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>
+              </svg>
+              <span class="breach-label" id="breach-label">慢动作</span>
+              <span class="breach-charge" aria-hidden="true"><span class="breach-charge-fill" id="breach-charge-fill"></span></span>
+            </button>
           </div>
           <span class="crosshair" id="crosshair" aria-hidden="true"></span>
         </div>
