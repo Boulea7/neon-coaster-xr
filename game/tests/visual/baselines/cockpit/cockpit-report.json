@@ -1,0 +1,472 @@
+{
+  "task": "T14",
+  "generatedAt": "2026-12-04T13:26:59.898Z",
+  "shots": [
+    {
+      "name": "cockpit-paused-zh",
+      "page": "main",
+      "hitCount": 4,
+      "hits": [
+        {
+          "action": "toggle_pause",
+          "x": 36,
+          "y": 108,
+          "w": 304,
+          "h": 168,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "restart",
+          "x": 360,
+          "y": 108,
+          "w": 304,
+          "h": 168,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "return_station",
+          "x": 684,
+          "y": 108,
+          "w": 304,
+          "h": 168,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "open_settings",
+          "x": 352,
+          "y": 296,
+          "w": 320,
+          "h": 84,
+          "kind": "nav",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "name": "cockpit-paused-en-hover-resume",
+      "page": "main",
+      "hitCount": 4,
+      "hits": [
+        {
+          "action": "toggle_pause",
+          "x": 36,
+          "y": 108,
+          "w": 304,
+          "h": 168,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "restart",
+          "x": 360,
+          "y": 108,
+          "w": 304,
+          "h": 168,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "return_station",
+          "x": 684,
+          "y": 108,
+          "w": 304,
+          "h": 168,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "open_settings",
+          "x": 352,
+          "y": 296,
+          "w": 320,
+          "h": 84,
+          "kind": "nav",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "name": "cockpit-settings-zh",
+      "page": "settings",
+      "hitCount": 6,
+      "hits": [
+        {
+          "action": "close_settings",
+          "x": 36,
+          "y": 12,
+          "w": 168,
+          "h": 62,
+          "kind": "nav",
+          "enabled": true
+        },
+        {
+          "action": "cycle_comfort",
+          "x": 36,
+          "y": 88,
+          "w": 952,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "cycle_challenge",
+          "x": 36,
+          "y": 154,
+          "w": 952,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "toggle_track",
+          "x": 36,
+          "y": 220,
+          "w": 952,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "toggle_audio",
+          "x": 36,
+          "y": 286,
+          "w": 952,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "toggle_lang",
+          "x": 36,
+          "y": 352,
+          "w": 952,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "name": "cockpit-settings-en",
+      "page": "settings",
+      "hitCount": 6,
+      "hits": [
+        {
+          "action": "close_settings",
+          "x": 36,
+          "y": 12,
+          "w": 168,
+          "h": 62,
+          "kind": "nav",
+          "enabled": true
+        },
+        {
+          "action": "cycle_comfort",
+          "x": 36,
+          "y": 88,
+          "w": 952,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "cycle_challenge",
+          "x": 36,
+          "y": 154,
+          "w": 952,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "toggle_track",
+          "x": 36,
+          "y": 220,
+          "w": 952,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "toggle_audio",
+          "x": 36,
+          "y": 286,
+          "w": 952,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        },
+        {
+          "action": "toggle_lang",
+          "x": 36,
+          "y": 352,
+          "w": 952,
+          "h": 60,
+          "kind": "secondary",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "name": "cockpit-riding-zh",
+      "page": "main",
+      "hitCount": 2,
+      "hits": [
+        {
+          "action": "toggle_pause",
+          "x": 36,
+          "y": 284,
+          "w": 468,
+          "h": 118,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "trigger_breach",
+          "x": 520,
+          "y": 284,
+          "w": 468,
+          "h": 118,
+          "kind": "primary",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "name": "cockpit-riding-en-breach-charging",
+      "page": "main",
+      "hitCount": 2,
+      "hits": [
+        {
+          "action": "toggle_pause",
+          "x": 36,
+          "y": 284,
+          "w": 468,
+          "h": 118,
+          "kind": "primary",
+          "enabled": true
+        },
+        {
+          "action": "trigger_breach",
+          "x": 520,
+          "y": 284,
+          "w": 468,
+          "h": 118,
+          "kind": "primary",
+          "enabled": false
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "name": "paused-main-page",
+      "pass": true,
+      "detail": "main"
+    },
+    {
+      "name": "paused-main-hit-count-4",
+      "pass": true,
+      "detail": [
+        "toggle_pause",
+        "restart",
+        "return_station",
+        "open_settings"
+      ]
+    },
+    {
+      "name": "paused-three-primary-actions",
+      "pass": true,
+      "detail": [
+        "restart",
+        "return_station",
+        "toggle_pause"
+      ]
+    },
+    {
+      "name": "pick-resume-center",
+      "pass": true,
+      "detail": {
+        "resume": "toggle_pause",
+        "restart": "restart",
+        "station": "return_station",
+        "settings": "open_settings",
+        "outside": null
+      }
+    },
+    {
+      "name": "pick-restart-center",
+      "pass": true,
+      "detail": {
+        "resume": "toggle_pause",
+        "restart": "restart",
+        "station": "return_station",
+        "settings": "open_settings",
+        "outside": null
+      }
+    },
+    {
+      "name": "pick-station-center",
+      "pass": true,
+      "detail": {
+        "resume": "toggle_pause",
+        "restart": "restart",
+        "station": "return_station",
+        "settings": "open_settings",
+        "outside": null
+      }
+    },
+    {
+      "name": "pick-settings-entry",
+      "pass": true,
+      "detail": {
+        "resume": "toggle_pause",
+        "restart": "restart",
+        "station": "return_station",
+        "settings": "open_settings",
+        "outside": null
+      }
+    },
+    {
+      "name": "pick-outside-null",
+      "pass": true,
+      "detail": {
+        "resume": "toggle_pause",
+        "restart": "restart",
+        "station": "return_station",
+        "settings": "open_settings",
+        "outside": null
+      }
+    },
+    {
+      "name": "activate-settings-nav",
+      "pass": true,
+      "detail": "open_settings"
+    },
+    {
+      "name": "settings-page-opened",
+      "pass": true,
+      "detail": {
+        "page": "settings",
+        "actions": [
+          "close_settings",
+          "cycle_comfort",
+          "cycle_challenge",
+          "toggle_track",
+          "toggle_audio",
+          "toggle_lang"
+        ]
+      }
+    },
+    {
+      "name": "settings-row-comfort",
+      "pass": true,
+      "detail": {
+        "comfort": "cycle_comfort",
+        "challenge": "cycle_challenge",
+        "track": "toggle_track",
+        "audio": "toggle_audio",
+        "lang": "toggle_lang",
+        "back": "close_settings"
+      }
+    },
+    {
+      "name": "settings-row-challenge",
+      "pass": true,
+      "detail": {
+        "comfort": "cycle_comfort",
+        "challenge": "cycle_challenge",
+        "track": "toggle_track",
+        "audio": "toggle_audio",
+        "lang": "toggle_lang",
+        "back": "close_settings"
+      }
+    },
+    {
+      "name": "settings-row-track",
+      "pass": true,
+      "detail": {
+        "comfort": "cycle_comfort",
+        "challenge": "cycle_challenge",
+        "track": "toggle_track",
+        "audio": "toggle_audio",
+        "lang": "toggle_lang",
+        "back": "close_settings"
+      }
+    },
+    {
+      "name": "settings-row-audio",
+      "pass": true,
+      "detail": {
+        "comfort": "cycle_comfort",
+        "challenge": "cycle_challenge",
+        "track": "toggle_track",
+        "audio": "toggle_audio",
+        "lang": "toggle_lang",
+        "back": "close_settings"
+      }
+    },
+    {
+      "name": "settings-row-lang",
+      "pass": true,
+      "detail": {
+        "comfort": "cycle_comfort",
+        "challenge": "cycle_challenge",
+        "track": "toggle_track",
+        "audio": "toggle_audio",
+        "lang": "toggle_lang",
+        "back": "close_settings"
+      }
+    },
+    {
+      "name": "settings-back-target",
+      "pass": true,
+      "detail": {
+        "comfort": "cycle_comfort",
+        "challenge": "cycle_challenge",
+        "track": "toggle_track",
+        "audio": "toggle_audio",
+        "lang": "toggle_lang",
+        "back": "close_settings"
+      }
+    },
+    {
+      "name": "activate-back-nav",
+      "pass": true,
+      "detail": "close_settings"
+    },
+    {
+      "name": "back-returns-to-main",
+      "pass": true,
+      "detail": "main"
+    },
+    {
+      "name": "settings-zh-layout",
+      "pass": true,
+      "detail": {
+        "page": "settings",
+        "actions": [
+          "close_settings",
+          "cycle_comfort",
+          "cycle_challenge",
+          "toggle_track",
+          "toggle_audio",
+          "toggle_lang"
+        ]
+      }
+    },
+    {
+      "name": "riding-layout-pause-breach",
+      "pass": true,
+      "detail": [
+        "toggle_pause",
+        "trigger_breach"
+      ]
+    }
+  ],
+  "diffs": [],
+  "failures": 0
+}
