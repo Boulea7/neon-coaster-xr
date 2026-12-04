@@ -1,6 +1,6 @@
 {
   "task": "T09",
-  "generatedAt": "2026-12-04T13:42:41.185Z",
+  "generatedAt": "2026-12-04T19:06:07.730Z",
   "shots": [
     {
       "name": "responsive-320-zh",
@@ -69,6 +69,11 @@
           },
           {
             "id": "language",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "speed-limit",
             "appearance": "none",
             "chevron": true
           }
@@ -147,6 +152,11 @@
             "id": "language",
             "appearance": "none",
             "chevron": true
+          },
+          {
+            "id": "speed-limit",
+            "appearance": "none",
+            "chevron": true
           }
         ],
         "headerPosition": "sticky",
@@ -221,6 +231,11 @@
           },
           {
             "id": "language",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "speed-limit",
             "appearance": "none",
             "chevron": true
           }
@@ -299,6 +314,11 @@
             "id": "language",
             "appearance": "none",
             "chevron": true
+          },
+          {
+            "id": "speed-limit",
+            "appearance": "none",
+            "chevron": true
           }
         ],
         "headerPosition": "sticky",
@@ -373,6 +393,11 @@
           },
           {
             "id": "language",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "speed-limit",
             "appearance": "none",
             "chevron": true
           }
@@ -451,6 +476,11 @@
             "id": "language",
             "appearance": "none",
             "chevron": true
+          },
+          {
+            "id": "speed-limit",
+            "appearance": "none",
+            "chevron": true
           }
         ],
         "headerPosition": "sticky",
@@ -461,7 +491,7 @@
     {
       "name": "responsive-400x300-station",
       "file": "responsive-400x300-station.png",
-      "bytes": 111617,
+      "bytes": 111881,
       "layout": {
         "viewport": {
           "w": 400,
@@ -525,6 +555,11 @@
           },
           {
             "id": "language",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "speed-limit",
             "appearance": "none",
             "chevron": true
           }
@@ -603,6 +638,11 @@
             "id": "language",
             "appearance": "none",
             "chevron": true
+          },
+          {
+            "id": "speed-limit",
+            "appearance": "none",
+            "chevron": true
           }
         ],
         "headerPosition": "sticky",
@@ -613,7 +653,7 @@
     {
       "name": "responsive-400x300-settings-scrolled",
       "file": "responsive-400x300-settings-scrolled.png",
-      "bytes": 86487,
+      "bytes": 81889,
       "layout": {
         "viewport": {
           "w": 400,
@@ -679,13 +719,18 @@
             "id": "language",
             "appearance": "none",
             "chevron": true
+          },
+          {
+            "id": "speed-limit",
+            "appearance": "none",
+            "chevron": true
           }
         ],
         "headerPosition": "sticky",
         "sheetScrollable": true
       },
       "scrolled": {
-        "scrollTop": 175,
+        "scrollTop": 370,
         "sheetTop": 10,
         "headerTop": 10,
         "headerRect": {
@@ -1264,6 +1309,16 @@
       }
     },
     {
+      "shot": "responsive-400x300-settings",
+      "name": "select-chevron:speed-limit",
+      "pass": true,
+      "detail": {
+        "id": "speed-limit",
+        "appearance": "none",
+        "chevron": true
+      }
+    },
+    {
       "shot": "responsive-400x300-settings-scrolled",
       "name": "route-name-no-overflow:雨线城",
       "pass": true,
@@ -1328,7 +1383,7 @@
       "name": "sticky-back-visible-after-scroll",
       "pass": true,
       "detail": {
-        "scrollTop": 175,
+        "scrollTop": 370,
         "sheetTop": 10,
         "headerTop": 10,
         "headerRect": {

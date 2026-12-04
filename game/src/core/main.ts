@@ -24,6 +24,7 @@ type DisplayMode = 'screen' | 'immersive-vr' | 'immersive-ar';
 
 interface NeonCoasterAndroidHost {
   setBackEnabled?: (enabled: boolean) => void;
+  openPicoBrowserForRide?: (track: TrackId, mode: ComfortMode, lang: Locale, challenge: ChallengeModeId, muted: boolean, horizon: boolean, speedLimit: number) => void;
   openPicoBrowserWithSettings?: (track: TrackId, mode: ComfortMode, lang: Locale, challenge: ChallengeModeId, muted: boolean) => void;
   openPicoBrowser?: (track: TrackId, mode: ComfortMode, lang: Locale) => void;
 }
@@ -33,6 +34,7 @@ declare global {
     NeonCoasterHost?: NeonCoasterAndroidHost;
     __NEON_COASTER__?: {
       getSnapshot: () => EngineUiSnapshot;
+      getDiagnostics: NeonCoasterEngine['getDiagnostics'];
       switchTrack: (id: TrackId) => void;
       setComfortMode: (mode: ComfortMode) => void;
       setChallengeMode: (mode: ChallengeModeId) => void;
@@ -149,6 +151,9 @@ function bootstrap(): void {
   // parsed snapshot here drives challenge selection, the display preference
   // and the one-tap confirmation card.
   const launch = parseLaunchParams(window.location.search);
+  // The host and the external browser have separate storage. A rider who has
+  // already passed the host guide should go straight to the XR confirmation.
+  if (launch.immersiveIntent && new URLSearchParams(location.search).get('guide') === 'done') onboarding.finish();
   const modes = createChallengeModeManager({ initialMode: launch.challenge ?? undefined });
   engine.attachChallengeModeManager(modes);
   engine.attachMusicComposerFactory(createMusicComposer);
@@ -187,7 +192,11 @@ function bootstrap(): void {
   const canOpenBrowser = typeof host?.openPicoBrowser === 'function';
   const keyboardHint = window.matchMedia('(any-pointer: fine)');
   let preferredDisplay: DisplayMode = launch.display;
+  let chooseDisplay = !new URLSearchParams(location.search).has('display') && !launch.immersiveIntent;
+  let deferredLaunch = launch.immersiveIntent;
   let showingSettings = false;
+  let showingRanking = false;
+  let rankingSignature = '';
   let pendingLaunch = false;
   let launchNote: TextKey | undefined;
   let launchCardMode: LaunchDisplayMode | null = null;
@@ -204,10 +213,10 @@ function bootstrap(): void {
     }
     const inXr = snap.xrSessionMode !== 'none';
     const atRest = snap.telemetry.paused;
-    const view = inXr ? 'immersive' : !atRest ? 'ride' : showingSettings ? 'settings' : snap.atStation ? 'station' : 'paused';
+    const view = inXr ? 'immersive' : !atRest ? 'ride' : showingRanking ? 'ranking' : showingSettings ? 'settings' : snap.atStation ? 'station' : 'paused';
     const couldHandleBack = Boolean(backTarget);
     backTarget = view === 'ride' ? pause : view === 'paused' ? returnToStation
-      : view === 'settings' && !pendingLaunch ? back : undefined;
+      : (view === 'settings' || view === 'ranking') && !pendingLaunch ? back : undefined;
     if (couldHandleBack !== Boolean(backTarget)) host?.setBackEnabled?.(Boolean(backTarget));
 
     if (lastLocale !== snap.locale) {
@@ -238,6 +247,21 @@ function bootstrap(): void {
     sheet.hidden = !atRest;
     station.hidden = view !== 'station';
     paused.hidden = view !== 'paused';
+    element('ranking-controls').hidden = view !== 'ranking';
+    if (view === 'ranking') {
+      const entries = engine.getLeaderboard(8);
+      const rows = entries.map(entry => dict.trackShort[entry.trackId] + ' · ' + entry.score + ' · ' + entry.lapTimeSec.toFixed(1) + ' s');
+      const signature = rows.join('|');
+      if (rankingSignature !== signature) {
+        rankingSignature = signature;
+        element('ranking-rows').replaceChildren(...rows.map(text => {
+          const row = document.createElement('li');
+          row.textContent = text;
+          return row;
+        }));
+      }
+      element('ranking-empty').hidden = rows.length > 0;
+    }
     settings.hidden = view !== 'settings';
     // T23: the postcard export belongs to the Tidepost Run collection loop.
     exportPostcardButton.hidden = snap.trackId !== 'tidepost';
@@ -246,7 +270,7 @@ function bootstrap(): void {
       : !host && keyboardHint.matches && preferredDisplay === 'screen' ? dict.mailKeyboardHint : dict.mailHint);
     back.hidden = !showingSettings;
     settingsButton.hidden = showingSettings;
-    writeText(title, showingSettings ? dict.settings : snap.atStation ? dict.appTitle : dict.paused);
+    writeText(title, showingRanking ? dict.spatialTabLeaderboard : showingSettings ? dict.settings : snap.atStation ? dict.appTitle : snap.result ? dict.results : dict.paused);
     for (const choice of trackChoices) {
       const selected = choice.value === snap.trackId;
       if (choice.checked !== selected) choice.checked = selected;
@@ -254,9 +278,13 @@ function bootstrap(): void {
     language.value = snap.locale;
     challenge.value = snap.challengeModeId;
     audio.checked = !snap.muted;
+    element<HTMLInputElement>('horizon').checked = snap.horizonAnchor;
+    element<HTMLSelectElement>('speed-limit').value = String(snap.speedLimit);
+    writeText(element('drive-level'), dict.drive + ' ' + (snap.drive > 0 ? '+' : '') + snap.drive);
 
     const vr = snap.vrSupported || canOpenBrowser;
     const ar = snap.arSupported || canOpenBrowser;
+    if (chooseDisplay && vr) { preferredDisplay = 'immersive-vr'; chooseDisplay = false; }
     display.options[1].hidden = display.options[1].disabled = !vr;
     display.options[2].hidden = display.options[2].disabled = !ar;
     mrChallenge.disabled = !ar;
@@ -288,6 +316,7 @@ function bootstrap(): void {
         details.push(dict.postmarks + ' ' + snap.postmarks + '/3');
         if (snap.lastDelivery) details.push((snap.lastDelivery.handedOff ? dict.mailDelivered : dict.mailNotDelivered) + ' ' + snap.lastDelivery.postmarks + '/3 · ' + snap.lastDelivery.seconds.toFixed(1) + ' s');
       }
+      if (snap.result) details.splice(1, 2, dict.scoreLabel + ' ' + snap.result.score, snap.result.seconds.toFixed(1) + ' s');
       writeText(summary, details.join(' · '));
     }
     if (view === 'ride') {
@@ -320,7 +349,7 @@ function bootstrap(): void {
     writeText(toast, message ?? '');
 
     if (lastView && lastView !== view && !inXr) {
-      const target = view === 'ride' ? hud : view === 'settings' ? back
+      const target = view === 'ride' ? hud : (view === 'settings' || view === 'ranking') ? back
         : lastView === 'settings' ? settingsButton : snap.atStation ? start : resume;
       target.focus({ preventScroll: true });
     }
@@ -369,17 +398,20 @@ function bootstrap(): void {
     onboardingRoot.hidden = !onboarding.active;
     if (!onboarding.active) return;
     const stepKey = onboarding.step;
-    const titleKey: TextKey = stepKey === 'route' ? 'onboardingStepRouteTitle'
-      : stepKey === 'start' ? 'onboardingStepStartTitle' : 'onboardingStepAimTitle';
-    const textKey: TextKey = stepKey === 'route' ? 'onboardingStepRouteText'
-      : stepKey === 'start' ? 'onboardingStepStartText' : 'onboardingStepAimText';
+    const art = element<HTMLImageElement>('gesture-art');
+    const src = './assets/ride/gestures/' + stepKey + '.svg';
+    if (art.getAttribute('src') !== src) art.setAttribute('src', src);
+    const titleKey: TextKey = stepKey === 'look' ? 'onboardingStepRouteTitle'
+      : stepKey === 'pinch' ? 'onboardingStepStartTitle' : 'onboardingStepAimTitle';
+    const textKey: TextKey = stepKey === 'look' ? 'onboardingStepRouteText'
+      : stepKey === 'pinch' ? 'onboardingStepStartText' : 'onboardingStepAimText';
     writeText(onboardingStepTitle, dict[titleKey]);
     writeText(onboardingText, dict[textKey]);
     writeText(onboardingNextLabel, onboarding.isLastStep ? dict.onboardingFinish : dict.onboardingNext);
     onboardingPrev.hidden = onboarding.stepIndex === 0;
-    onboardingKeys.hidden = stepKey !== 'aim';
+    onboardingKeys.hidden = stepKey !== 'open';
     writeText(onboardingKeyDrag, dict.onboardingKeyDrag);
-    writeText(onboardingKeySpace, dict.stampKey);
+    writeText(onboardingKeySpace, '↑ ↓');
     for (const dot of onboardingDots.querySelectorAll<HTMLElement>('.dot')) {
       const index = Number(dot.dataset.step ?? '0');
       dot.classList.toggle('active', index === onboarding.stepIndex);
@@ -397,6 +429,7 @@ function bootstrap(): void {
     onboarding.finish();
     renderOnboarding(getDictionary(engine.getUiSnapshot().locale));
     start.focus({ preventScroll: true });
+    if (deferredLaunch) { openLaunchConfirm(deferredLaunch); deferredLaunch = null; }
   }
 
   function refresh(): void { render(engine.getUiSnapshot()); }
@@ -408,13 +441,23 @@ function bootstrap(): void {
   }
 
   settingsButton.onclick = () => { showingSettings = true; launchNote = undefined; refresh(); };
-  back.onclick = () => { showingSettings = false; refresh(); };
+  back.onclick = () => {
+    if (showingRanking) showingRanking = false;
+    else showingSettings = false;
+    refresh();
+    if (showingSettings) element('btn-ranking').focus();
+  };
+  element('btn-ranking').onclick = () => { showingRanking = true; refresh(); };
+  element<HTMLInputElement>('horizon').onchange = event => engine.setHorizonAnchor((event.currentTarget as HTMLInputElement).checked);
+  element<HTMLSelectElement>('speed-limit').onchange = event => engine.setSpeedLimit(Number((event.currentTarget as HTMLSelectElement).value));
+  element('btn-accelerate').onclick = () => engine.changeDrive(1);
+  element('btn-brake').onclick = () => engine.changeDrive(-1);
   for (const choice of trackChoices) {
     choice.onchange = () => {
       if (choice.checked) engine.switchTrack(choice.value as TrackId);
     };
   }
-  display.onchange = () => { preferredDisplay = display.value as DisplayMode; launchNote = undefined; refresh(); };
+  display.onchange = () => { chooseDisplay = false; preferredDisplay = display.value as DisplayMode; launchNote = undefined; refresh(); };
   language.onchange = () => engine.setLocale(language.value as Locale);
   audio.onchange = () => engine.toggleMute();
   comfort.onchange = () => engine.setComfortMode(comfort.checked ? 'comfort_vignette' : 'full_vr');
@@ -437,7 +480,9 @@ function bootstrap(): void {
       } else if (canOpenBrowser) {
         const comfortMode = mode === 'immersive-ar' ? 'mr_passthrough'
           : snap.comfortMode === 'full_vr' ? 'full_vr' : 'comfort_vignette';
-        if (host?.openPicoBrowserWithSettings) {
+        if (host?.openPicoBrowserForRide) {
+          host.openPicoBrowserForRide(snap.trackId, comfortMode, snap.locale, snap.challengeModeId, snap.muted, snap.horizonAnchor, snap.speedLimit);
+        } else if (host?.openPicoBrowserWithSettings) {
           host.openPicoBrowserWithSettings(snap.trackId, comfortMode, snap.locale, snap.challengeModeId, snap.muted);
         } else {
           host?.openPicoBrowser?.(snap.trackId, comfortMode, snap.locale);
@@ -650,6 +695,10 @@ function bootstrap(): void {
       return;
     }
     if (snap.telemetry.paused) return;
+    if (key === 'arrowup' || key === 'arrowdown') {
+      event.preventDefault();
+      engine.changeDrive(key === 'arrowup' ? 1 : -1);
+    }
     if (event.code === 'Space') {
       if (event.target instanceof Element && event.target.closest('button')) return;
       event.preventDefault();
@@ -673,6 +722,7 @@ function bootstrap(): void {
   });
   window.__NEON_COASTER__ = {
     getSnapshot: () => engine.getUiSnapshot(),
+    getDiagnostics: () => engine.getDiagnostics(),
     switchTrack: (id) => engine.switchTrack(id),
     setComfortMode: (mode) => engine.setComfortMode(mode),
     setChallengeMode: (mode) => engine.setChallengeMode(mode),
@@ -685,12 +735,11 @@ function bootstrap(): void {
   };
   engine.onUiChange(render);
   engine.start();
-  if (launch.immersiveIntent) {
-    // T15 handoff: the URL already selected route/mode/lang/display; present
-    // the single confirmation card whose OK gesture requests the XR session.
-    openLaunchConfirm(launch.immersiveIntent);
-  } else if (onboarding.shouldShowOnFirstRun) {
+  if (onboarding.shouldShowOnFirstRun) {
     openOnboarding();
+  } else if (deferredLaunch) {
+    openLaunchConfirm(deferredLaunch);
+    deferredLaunch = null;
   }
 }
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RecordedRide } from '../audio/recordedRide.ts';
 import { RideSoundscape } from '../audio/rideSoundscape.ts';
 import { createTidepostAudio } from '../audio/tidepostAudio.ts';
 import { RAINLINE_CITY_TRACK_ID } from './trackIds.ts';
@@ -27,6 +28,7 @@ export class ProceduralAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private ride: RideSoundscape | null = null;
+  private recordings: RecordedRide | null = null;
   private tidepost: ReturnType<typeof createTidepostAudio> | null = null;
   private trackId: TrackId = RAINLINE_CITY_TRACK_ID;
   private musicGain: GainNode | null = null;
@@ -58,7 +60,8 @@ export class ProceduralAudioEngine {
    * Safe before the AudioContext exists; `unlock()` creates the context and
    * the next frame's call populates the listener.
    */
-  updateListener(camera: THREE.Camera): void {
+  updateListener(camera: THREE.Camera, car?: THREE.Object3D): void {
+    if (car) this.recordings?.positionEmitters(car);
     if (this.ctx) updateAudioListener(this.ctx, camera);
   }
 
@@ -90,14 +93,18 @@ export class ProceduralAudioEngine {
     this.composer?.setTheme(theme);
   }
 
+  get loadedLayers(): readonly string[] { return this.recordings?.loadedLayers ?? []; }
+
   setTrack(trackId: TrackId): void {
     if (this.trackId === trackId) return;
+    this.recordings?.mix(this.trackId, 0, false, true);
     this.trackId = trackId;
     this.ride?.setPaused(true);
     this.selectScore();
   }
 
   resetRide(): void {
+    this.recordings?.mix(this.trackId, 0, false, true);
     this.ride?.setPaused(true);
     this.tidepost?.reset();
     this.stepAccum = 0;
@@ -155,6 +162,7 @@ export class ProceduralAudioEngine {
     this.musicGain = musicBus;
 
     this.ride = new RideSoundscape(ctx, master);
+    this.recordings = new RecordedRide(ctx, master);
     this.selectScore();
   }
 
@@ -174,6 +182,7 @@ export class ProceduralAudioEngine {
   ): void {
     if (!this.ctx || this.ctx.state !== 'running' || !this.musicGain) return;
     const silent = paused || this.muted || this.interrupted;
+    this.recordings?.mix(this.trackId, speedKmh, inLift, silent);
     this.ride?.update(speedKmh, zone, lateralG, grade, boostActive, breachActive, silent);
     if (this.tidepost) {
       this.tidepost.update(dt, u, speedKmh, silent);
@@ -181,7 +190,7 @@ export class ProceduralAudioEngine {
     }
     if (this.composer) {
       this.composer.update(dt, {
-        speedKmh, inLift, boostActive, breachActive, combo, paused: silent, modeId,
+        speedKmh, inLift, boostActive, breachActive, combo, paused: silent || (this.trackId === RAINLINE_CITY_TRACK_ID && Boolean(this.recordings?.hasScore)), modeId,
       });
       return;
     }
@@ -449,6 +458,8 @@ export class ProceduralAudioEngine {
   }
 
   dispose(): void {
+    this.recordings?.dispose();
+    this.recordings = null;
     this.ride?.dispose();
     this.ride = null;
     this.tidepost?.dispose();

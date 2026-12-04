@@ -46,6 +46,22 @@ function assertFiniteVector3(v: THREE.Vector3): void {
   expect(Number.isFinite(v.z)).toBe(true);
 }
 
+describe('passenger speed controls', () => {
+  it('accelerates and brakes on the same spline and respects a 45 km/h cap over a full lap', () => {
+    const newCar = () => new CoasterSplinePhysics(rainlineCityWorld.waypoints, rainlineCityWorld.physics);
+    const fast = newCar(), slow = newCar(), capped = newCar();
+    for (let frame = 0; frame < 180; frame++) { fast.step(1/72, 3); slow.step(1/72, -3); }
+    expect(fast.u).toBeGreaterThan(slow.u);
+    expect(fast.speedMps).toBeGreaterThan(slow.speedMps);
+    let finished = false;
+    for (let frame = 0; frame < 72 * 400 && !finished; frame++) {
+      finished = capped.step(1/72, 3, 45/3.6);
+      if (capped.speedMps * 3.6 > 45.001) throw Error('Exceeded passenger speed cap');
+    }
+    expect(finished).toBe(true);
+  });
+});
+
 describe('Closed-spline continuity & zero-NaN parallel-transport frames (real worlds)', () => {
   for (const world of WORLDS) {
     it(`${world.id}: maintains C0/frame continuity across seam u=0..1 with zero NaNs`, () => {

@@ -30,7 +30,7 @@ import {
   PIXEL_GATE,
 } from './lib/visual.mjs';
 
-const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_onboarding_v1: 'done' });
+const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_eyehand_guide_v1: 'done' });
 
 const BASELINE_DIR = join(VISUAL_DIR, 'baselines', 'launch');
 const OUT_DIR = join(VISUAL_DIR, 'out', 'launch');
@@ -85,7 +85,7 @@ const COLLECT_AFTER_OK = `(() => {
 const SCENARIOS = [
   {
     name: 'launch-handoff-en-vr',
-    url: '?track=tidepost&mode=comfort_vignette&lang=en-US&display=immersive-vr&challenge=arcade&muted=1',
+    url: '?track=tidepost&mode=comfort_vignette&lang=en-US&display=immersive-vr&challenge=arcade&muted=1&horizon=1&limit=45&guide=done',
     gated: true,
     locale: 'en-US',
     width: 320,
@@ -159,12 +159,16 @@ async function main() {
         width: scenario.width ?? 390,
         height: scenario.height ?? 844,
         url: `${baseUrl}${scenario.url}`,
-        initScript: ONBOARDING_DONE_INIT,
+        initScript: scenario.url.includes('guide=done') ? undefined : ONBOARDING_DONE_INIT,
       });
       let card = null;
       let after = null;
       try {
         card = await handle.session.evaluate(COLLECT_CARD);
+        if (scenario.url.includes('guide=done')) {
+          const snap = await handle.session.evaluate('window.__NEON_COASTER__.getSnapshot()');
+          addAssertion(report, scenario, 'host-guide-and-comfort-carry-over', card.onboardingHidden && !card.cardHidden && snap.horizonAnchor && snap.speedLimit === 45, card);
+        }
         report.scenarios.push({ name: scenario.name, card });
 
         if (scenario.expect.cardHidden) {

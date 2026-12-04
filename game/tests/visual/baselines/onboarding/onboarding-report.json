@@ -1,22 +1,22 @@
 {
   "task": "T10",
-  "generatedAt": "2026-12-04T13:44:16.047Z",
+  "generatedAt": "2026-12-04T19:04:51.519Z",
   "updateMode": true,
   "shots": [
     {
       "name": "onboarding-zh-step1",
       "file": "onboarding-zh-step1.png",
-      "bytes": 224207
+      "bytes": 219049
     },
     {
       "name": "onboarding-zh-step2",
       "file": "onboarding-zh-step2.png",
-      "bytes": 225920
+      "bytes": 220060
     },
     {
       "name": "onboarding-zh-step3",
       "file": "onboarding-zh-step3.png",
-      "bytes": 230659
+      "bytes": 221641
     },
     {
       "name": "onboarding-zh-finished",
@@ -31,17 +31,17 @@
     {
       "name": "onboarding-replay-from-settings",
       "file": "onboarding-replay-from-settings.png",
-      "bytes": 224207
+      "bytes": 219045
     },
     {
       "name": "onboarding-en-step1",
       "file": "onboarding-en-step1.png",
-      "bytes": 226345
+      "bytes": 220922
     },
     {
       "name": "onboarding-en-step3",
       "file": "onboarding-en-step3.png",
-      "bytes": 236724
+      "bytes": 228224
     }
   ],
   "assertions": [
@@ -50,8 +50,8 @@
       "pass": true,
       "detail": {
         "hidden": false,
-        "stepTitle": "第 1 步 · 选择路线",
-        "text": "在三张路线卡中选一条：雨线城、魔导城堡或潮汐邮路。",
+        "stepTitle": "第 1 步 · 看",
+        "text": "看向你想乘坐的路线。若头显只显示中心准星，转头把准星对准路线。",
         "nextLabel": "下一步",
         "prevHidden": true,
         "keysHidden": true,
@@ -63,7 +63,7 @@
     {
       "name": "zh step 1 title",
       "pass": true,
-      "detail": "第 1 步 · 选择路线"
+      "detail": "第 1 步 · 看"
     },
     {
       "name": "zh step1 next label",
@@ -83,7 +83,7 @@
     {
       "name": "zh step 2 title",
       "pass": true,
-      "detail": "第 2 步 · 开始乘坐"
+      "detail": "第 2 步 · 捏"
     },
     {
       "name": "zh step2 prev visible",
@@ -98,7 +98,7 @@
     {
       "name": "zh step 3 title",
       "pass": true,
-      "detail": "第 3 步 · 瞄准与操作"
+      "detail": "第 3 步 · 张手"
     },
     {
       "name": "zh step3 key chips visible",
@@ -108,7 +108,7 @@
     {
       "name": "zh final next label is finish",
       "pass": true,
-      "detail": "开始骑行"
+      "detail": "去选路线"
     },
     {
       "name": "zh tour closed after finish",
@@ -130,8 +130,8 @@
       "pass": true,
       "detail": {
         "hidden": false,
-        "stepTitle": "第 1 步 · 选择路线",
-        "text": "在三张路线卡中选一条：雨线城、魔导城堡或潮汐邮路。",
+        "stepTitle": "第 1 步 · 看",
+        "text": "看向你想乘坐的路线。若头显只显示中心准星，转头把准星对准路线。",
         "nextLabel": "下一步",
         "prevHidden": true,
         "keysHidden": true,
@@ -150,8 +150,8 @@
       "pass": true,
       "detail": {
         "hidden": false,
-        "stepTitle": "Step 1 · Choose a track",
-        "text": "Pick one of the three route cards: Rainline City, Arcane Castle or Tidepost Run.",
+        "stepTitle": "Step 1 · Look",
+        "text": "Look at the route you want. If your headset shows a centre reticle, turn your head to line it up.",
         "nextLabel": "Next",
         "prevHidden": true,
         "keysHidden": true,
@@ -163,7 +163,7 @@
     {
       "name": "en step 1 title",
       "pass": true,
-      "detail": "Step 1 · Choose a track"
+      "detail": "Step 1 · Look"
     },
     {
       "name": "en next label",
@@ -173,12 +173,12 @@
     {
       "name": "en step 3 title",
       "pass": true,
-      "detail": "Step 3 · Aim and controls"
+      "detail": "Step 3 · Open your hand"
     },
     {
       "name": "en finish label",
       "pass": true,
-      "detail": "Start riding"
+      "detail": "Choose a route"
     },
     {
       "name": "en key chips visible",

@@ -203,6 +203,7 @@ export function buildRollerCoasterTrack(
   const tieGeo = createCrossTieGeometry(gauge, spineDrop);
   disposables.push(tieGeo);
   const tieInst = new THREE.InstancedMesh(tieGeo, options.tieMaterial, tieCount);
+  tieInst.name = 'Spline sleepers';
   tieInst.frustumCulled = false;
 
   let accentInst: THREE.InstancedMesh | null = null;

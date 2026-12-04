@@ -33,18 +33,18 @@ describe('OnboardingState first-run tour', () => {
     expect(tour.stepIndex).toBe(0);
   });
 
-  it('walks route -> start -> aim and persists completion on the final Next', () => {
+  it('walks look -> pinch -> open palm and persists completion on the final Next', () => {
     const storage = new FakeStorage();
     const tour = new OnboardingState(storage);
     tour.start();
     expect(tour.active).toBe(true);
-    expect(tour.step).toBe('route');
+    expect(tour.step).toBe('look');
     expect(tour.isLastStep).toBe(false);
 
     tour.next();
-    expect(tour.step).toBe('start');
+    expect(tour.step).toBe('pinch');
     tour.next();
-    expect(tour.step).toBe('aim');
+    expect(tour.step).toBe('open');
     expect(tour.isLastStep).toBe(true);
 
     tour.next(); // final step finishes
@@ -81,11 +81,11 @@ describe('OnboardingState first-run tour', () => {
     expect(tour.stepIndex).toBe(0);
     tour.next();
     tour.next();
-    expect(tour.step).toBe('aim');
+    expect(tour.step).toBe('open');
     tour.prev();
-    expect(tour.step).toBe('start');
+    expect(tour.step).toBe('pinch');
     tour.prev();
-    expect(tour.step).toBe('route');
+    expect(tour.step).toBe('look');
   });
 
   it('reset clears the persisted flag so the tour can show again', () => {

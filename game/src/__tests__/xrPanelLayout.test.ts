@@ -27,12 +27,12 @@ describe('T14 cockpit panel layout contract', () => {
     }
   });
 
-  it('settings page holds the five secondary rows and the back navigation', () => {
+  it('settings page holds the seven secondary controls and the back navigation', () => {
     const hits = buildCockpitLayout({ page: 'settings', paused: true, targetsEnabled: true, mrMode: false });
     expect(hits.map((h) => h.action).sort()).toEqual([
-      'close_settings', 'cycle_challenge', 'cycle_comfort', 'toggle_audio', 'toggle_lang', 'toggle_track',
+      'cycle_limit', 'toggle_horizon', 'close_settings', 'cycle_challenge', 'cycle_comfort', 'toggle_audio', 'toggle_lang', 'toggle_track',
     ].sort());
-    expect(hits.filter((h) => h.kind === 'secondary')).toHaveLength(5);
+    expect(hits.filter((h) => h.kind === 'secondary')).toHaveLength(7);
     expect(hits.find((h) => h.action === 'close_settings')?.kind).toBe('nav');
   });
 
@@ -44,9 +44,9 @@ describe('T14 cockpit panel layout contract', () => {
 
   it('riding page has pause and breach only when targets are enabled', () => {
     const arcade = buildCockpitLayout({ page: 'main', paused: false, targetsEnabled: true, mrMode: false });
-    expect(arcade.map((h) => h.action).sort()).toEqual(['toggle_pause', 'trigger_breach']);
+    expect(arcade.map((h) => h.action).sort()).toEqual(['accelerate', 'brake', 'toggle_pause', 'trigger_breach']);
     const scenic = buildCockpitLayout({ page: 'main', paused: false, targetsEnabled: false, mrMode: false });
-    expect(scenic.map((h) => h.action)).toEqual(['toggle_pause']);
+    expect(scenic.map((h) => h.action)).toEqual(['brake', 'accelerate', 'toggle_pause']);
   });
 
   it('keeps every hit rect inside the 1024x420 canvas', () => {

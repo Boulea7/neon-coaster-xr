@@ -27,7 +27,7 @@ import {
 
 const BASELINE_DIR = join(VISUAL_DIR, 'baselines', 'focus');
 const OUT_DIR = join(VISUAL_DIR, 'out', 'focus');
-const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_onboarding_v1: 'done' });
+const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_eyehand_guide_v1: 'done' });
 const FOCUS_RGB = 'rgb(47, 127, 209)'; // --focus #2f7fd1
 
 const COLLECT_FOCUS = (selector, target = selector) => `(() => {

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { HandGestures, sampleHand } from './handGestures.ts';
 import type { CockpitHud3D, CockpitHudAction } from './cockpitHud3d.ts';
 import type { InteractiveTarget, WorldTheme } from './worldTypes.ts';
 
 export interface AimRay {
   origin: THREE.Vector3;
   direction: THREE.Vector3;
-  source: 'controller-0' | 'controller-1' | 'gaze' | 'pointer';
+  source: 'controller-0' | 'controller-1' | 'gaze' | 'xr-gaze' | 'transient-pointer' | 'pointer';
 }
 
 export interface TargetRaycastResult {
@@ -17,7 +18,7 @@ export interface TargetRaycastResult {
 export interface XrInputCallbacks {
   onFireRay(ray: AimRay): void;
   onSqueezeBreach(): void;
-  onHudAction(action: CockpitHudAction): void;
+  onPalmPause(): void;
 }
 
 /**
@@ -195,33 +196,18 @@ export class GamepadHapticBus {
   }
 }
 
-/**
- * The exact XR input surface this build consumes (T21 honesty contract).
- * Code, the Android Manifest permissions and store/README claims must stay
- * aligned with this table: hand pinch and eye tracking are requested as an
- * optional WebXR feature / declared as PICO permissions but are NOT read by
- * the game yet (experimental T31, device-gated).
- */
+/** Supported paths are distinct from the input observed in a live session. */
 export const IMPLEMENTED_XR_INPUT_CAPABILITIES = {
-  /** Up to two PICO 6DoF motion controllers with target rays. */
   motionControllerRay: true,
-  /** `selectstart` fires the aim ray (trigger). */
   controllerSelect: true,
-  /** `squeezestart` triggers Breach Slow-Mo (grip). */
   controllerSqueeze: true,
-  /** Gamepad hapticActuators / vibrationActuator feedback (T19, runtime-detected). */
   controllerHaptics: true,
-  /** HMD center-gaze ray fallback when no controller is active. */
   centerGazeFallback: true,
-  /** Desktop pointer drag-look and tap-to-shoot. */
   desktopPointerAim: true,
-  /** Hand-tracking pinch rays are not consumed in this build (T31). */
-  handTrackingPinch: false,
-  /** Eye-gaze aiming/dwell is not consumed in this build (T31). */
-  eyeTrackingAim: false,
+  handTrackingPinch: true,
+  eyeTrackingAim: true,
 } as const;
 
-/** Live, testable snapshot of the input controller state (T21). */
 export interface XrInputState {
   /** Whether a WebXR session is currently presenting. */
   readonly presenting: boolean;
@@ -239,25 +225,12 @@ export interface XrInputState {
   readonly xrHandApiAvailable: boolean;
   /** A live XR input source exposes eye-gaze pose (API availability only). */
   readonly xrEyeApiAvailable: boolean;
-  /** This build actually consumes hand pinch input (always false until T31). */
+  /** A hand or transient selection was observed in this session. */
   readonly handPinchConsumed: boolean;
-  /** This build actually consumes eye-gaze input (always false until T31). */
+  /** The runtime supplied a gaze or transient intent ray. */
   readonly eyeGazeConsumed: boolean;
 }
 
-/**
- * Unified input controller handling:
- * 1. PICO Space Pro WebXR motion controllers: target-ray `selectstart` fires
- *    the aim ray, `squeezestart` triggers Breach Slow-Mo, and gamepad
- *    hapticActuators deliver the T19 tactile event language.
- * 2. Seated HMD center-gaze reticle fallback when no XR controller is connected
- *    (no dwell/auto-fire; firing still comes from select / Space / tap).
- * 3. Desktop/WebView mouse & touch look-around + tap-to-shoot aiming.
- *
- * NOTE: hand-tracking pinch rays and eye-gaze input are NOT consumed yet; the
- * session only requests the `hand-tracking` optional feature. Experimental
- * eye/hand adaptation is tracked separately as T31 (P2, device-gated).
- */
 export class XrInputController {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly camera: THREE.PerspectiveCamera;
@@ -292,6 +265,16 @@ export class XrInputController {
   private readonly tmpPointerNdc = new THREE.Vector2();
 
   private activeControllerIndex = -1;
+  private session: XRSession | null = null;
+  private readonly gestures = new Map<XRHandedness, HandGestures>();
+  private gazeRay: AimRay | null = null;
+  private viewerRay: AimRay | null = null;
+  private handAim = false;
+  private usedController = false;
+  private sawPinch = false;
+  private sawGaze = false;
+  private anonymousNativePinch = false;
+  private readonly poseMatrix = new THREE.Matrix4();
   /** Explicitly tracked current aim source so the gaze fallback is observable (T21). */
   private activeAimSource: AimRay['source'] = 'gaze';
   private hoveredHudAction: CockpitHudAction | null = null;
@@ -329,6 +312,15 @@ export class XrInputController {
 
     this.setupXrControllers();
     this.setupPointerListeners();
+    const attach = () => this.bindSession(this.renderer.xr.getSession());
+    const detach = () => this.bindSession(null);
+    renderer.xr.addEventListener('sessionstart', attach);
+    renderer.xr.addEventListener('sessionend', detach);
+    this.boundHandlers.push(() => {
+      renderer.xr.removeEventListener('sessionstart', attach);
+      renderer.xr.removeEventListener('sessionend', detach);
+      detach();
+    });
   }
 
   private setupXrControllers(): void {
@@ -347,30 +339,140 @@ export class XrInputController {
       line.visible = false;
       controller.add(line);
 
-      controller.addEventListener('connected', () => {
+      controller.addEventListener('connected', (event) => {
+        if (event.data.hand || event.data.targetRayMode !== 'tracked-pointer') return;
+        controller.userData.inputSource = event.data;
         this.controllerConnected[i] = true;
         this.activeControllerIndex = i;
         line.visible = true;
       });
       controller.addEventListener('disconnected', () => {
+        delete controller.userData.inputSource;
         this.controllerConnected[i] = false;
         line.visible = false;
         if (this.activeControllerIndex === i) {
           this.activeControllerIndex = this.controllerConnected[1 - i] ? 1 - i : -1;
         }
       });
-      controller.addEventListener('selectstart', () => {
-        this.activeControllerIndex = i;
-        const ray = this.getControllerRay(i);
-        this.callbacks.onFireRay(ray);
-      });
-      controller.addEventListener('squeezestart', () => {
-        this.callbacks.onSqueezeBreach();
-      });
-
       this.cameraRig.add(controller);
       this.controllers.push(controller);
       this.controllerLines.push(line);
+    }
+  }
+
+  private bindSession(session: XRSession | null): void {
+    this.session?.removeEventListener('selectstart', this.select);
+    this.session?.removeEventListener('squeezestart', this.squeeze);
+    this.session?.removeEventListener('inputsourceschange', this.sourcesChanged);
+    this.session?.removeEventListener('visibilitychange', this.visibilityChanged);
+    this.session = session;
+    this.gestures.clear();
+    this.handAim = this.usedController = false;
+    this.sawPinch = this.sawGaze = this.anonymousNativePinch = false;
+    this.viewerRay = this.gazeRay = null;
+    session?.addEventListener('selectstart', this.select);
+    session?.addEventListener('squeezestart', this.squeeze);
+    session?.addEventListener('inputsourceschange', this.sourcesChanged);
+    session?.addEventListener('visibilitychange', this.visibilityChanged);
+  }
+
+  private readonly visibilityChanged = () => {
+    if (this.session?.visibilityState === 'visible') return;
+    this.viewerRay = this.gazeRay = null;
+    for (const gesture of this.gestures.values()) gesture.resetPose();
+  };
+
+  private readonly sourcesChanged = (event: XRInputSourcesChangeEvent) => {
+    for (const source of event.removed) {
+      if (source.hand) this.gestures.delete(source.handedness);
+    }
+  };
+
+  private gestureFor(hand: XRHandedness): HandGestures {
+    let state = this.gestures.get(hand);
+    if (!state) { state = new HandGestures(); this.gestures.set(hand, state); }
+    return state;
+  }
+
+  private readonly squeeze = () => {
+    if (this.session?.visibilityState === 'visible') this.callbacks.onSqueezeBreach();
+  };
+
+  private poseRay(pose: XRPose, source: AimRay['source'], reuse?: AimRay | null): AimRay {
+    const ray = reuse ?? { origin: new THREE.Vector3(), direction: new THREE.Vector3(), source };
+    this.cameraRig.updateWorldMatrix(true, false);
+    this.poseMatrix.fromArray(pose.transform.matrix).premultiply(this.cameraRig.matrixWorld);
+    ray.origin.setFromMatrixPosition(this.poseMatrix);
+    ray.direction.set(0, 0, -1).transformDirection(this.poseMatrix);
+    ray.source = source;
+    return ray;
+  }
+
+  private readonly select = (event: XRInputSourceEvent) => {
+    const ref = this.renderer.xr.getReferenceSpace();
+    if (this.session?.visibilityState !== 'visible' || !ref) return;
+    const source = event.inputSource;
+    const mode = source.targetRayMode;
+    const eventRay = mode === 'gaze' || mode === 'transient-pointer';
+    const pose = eventRay || !source.hand ? event.frame.getPose(source.targetRaySpace, ref) : undefined;
+    if (eventRay && !pose) return;
+    if (source.hand || mode === 'transient-pointer' || mode === 'gaze') {
+      this.handAim = true;
+      this.usedController = false;
+      if (source.hand || mode === 'transient-pointer') this.sawPinch = true;
+      const now = performance.now();
+      let accept = this.gestureFor(source.handedness).nativePinch(now);
+      if (source.handedness === 'none') {
+        // Some runtimes publish an anonymous eye intent alongside two joint sources.
+        this.anonymousNativePinch = true;
+        for (const [side, gesture] of this.gestures) {
+          if (side !== 'none' && !gesture.nativePinch(now)) accept = false;
+        }
+      }
+      if (!accept) return;
+    }
+    if (eventRay) {
+      if (pose) {
+        this.sawGaze = true;
+        this.callbacks.onFireRay(this.poseRay(pose, mode === 'gaze' ? 'xr-gaze' : 'transient-pointer'));
+      }
+      return;
+    }
+    if (source.hand) {
+      this.callbacks.onFireRay(this.gazeRay ?? this.getCenterGazeRay());
+      return;
+    }
+    if (pose) {
+      const index = this.controllers.findIndex(controller => controller.userData.inputSource === source);
+      this.handAim = false;
+      this.usedController = index >= 0;
+      if (this.usedController) this.activeControllerIndex = index;
+      this.callbacks.onFireRay(this.poseRay(pose, index < 0 ? 'pointer' : index === 1 ? 'controller-1' : 'controller-0'));
+    }
+  };
+
+  updateFrame(frame: XRFrame): void {
+    const ref = this.renderer.xr.getReferenceSpace();
+    if (!ref || !this.session || this.session.visibilityState !== 'visible') return;
+    const viewer = frame.getViewerPose(ref);
+    this.viewerRay = viewer ? this.poseRay(viewer, 'gaze', this.viewerRay) : null;
+    let gaze: XRPose | undefined | null;
+    for (const source of this.session.inputSources) {
+      if (source.targetRayMode === 'gaze') gaze = frame.getPose(source.targetRaySpace, ref);
+    }
+    this.gazeRay = gaze ? this.poseRay(gaze, 'xr-gaze', this.gazeRay) : null;
+    if (gaze) this.sawGaze = true;
+    for (const source of this.session.inputSources) {
+      if (!source.hand) continue;
+      const gesture = this.gestureFor(source.handedness);
+      if (!viewer) { gesture.resetPose(); continue; }
+      const edge = sampleHand(frame, source.hand, ref, viewer.transform.position.y, gesture, performance.now());
+      if (edge === 'palm') this.callbacks.onPalmPause();
+      if (edge === 'pinch' && !this.anonymousNativePinch) {
+        this.handAim = this.sawPinch = true;
+        this.usedController = false;
+        this.callbacks.onFireRay(this.gazeRay ?? this.getCenterGazeRay());
+      }
     }
   }
 
@@ -493,6 +595,7 @@ export class XrInputController {
   }
 
   getCenterGazeRay(): AimRay {
+    if (this.viewerRay) return this.viewerRay;
     const origin = new THREE.Vector3();
     const direction = new THREE.Vector3(0, 0, -1);
     this.camera.getWorldPosition(origin);
@@ -515,9 +618,10 @@ export class XrInputController {
     };
   }
 
-  /** Gets the current active aim ray (preferred active XR controller, else HMD/camera gaze). */
+  /** Continuous highlight uses the available gaze or last active input modality. */
   getActiveAimRay(): AimRay {
-    if (this.renderer.xr.isPresenting && this.activeControllerIndex >= 0) {
+    if (this.gazeRay && !(this.usedController && this.activeControllerIndex >= 0)) { this.activeAimSource = 'xr-gaze'; return this.gazeRay; }
+    if (!this.handAim && this.renderer.xr.isPresenting && this.activeControllerIndex >= 0) {
       this.activeAimSource = this.activeControllerIndex === 0 ? 'controller-0' : 'controller-1';
       return this.getControllerRay(this.activeControllerIndex);
     }
@@ -530,24 +634,15 @@ export class XrInputController {
     return this.activeAimSource;
   }
 
-  /**
-   * Snapshot of live input capabilities and fallback state (T21). The
-   * `*Consumed` flags deliberately mirror IMPLEMENTED_XR_INPUT_CAPABILITIES
-   * so callers/tests can prove the game never claims hand/eye input it does
-   * not read.
-   */
+  /** Observed input for this session. The browser chooses the origin of a gaze ray. */
   getInputState(): XrInputState {
     let xrHandApiAvailable = false;
     let xrEyeApiAvailable = false;
     const session = this.renderer.xr.getSession?.() ?? null;
     if (session) {
       for (const source of session.inputSources) {
-        const xrSource = source as XRInputSource & {
-          hand?: unknown;
-          eyeGaze?: unknown;
-        };
-        if (xrSource.hand) xrHandApiAvailable = true;
-        if (xrSource.eyeGaze) xrEyeApiAvailable = true;
+        if (source.hand) xrHandApiAvailable = true;
+        if (source.targetRayMode === 'gaze') xrEyeApiAvailable = true;
       }
     }
     return {
@@ -559,8 +654,8 @@ export class XrInputController {
       hapticsAvailable: this.haptics.isSupported(),
       xrHandApiAvailable,
       xrEyeApiAvailable,
-      handPinchConsumed: IMPLEMENTED_XR_INPUT_CAPABILITIES.handTrackingPinch,
-      eyeGazeConsumed: IMPLEMENTED_XR_INPUT_CAPABILITIES.eyeTrackingAim,
+      handPinchConsumed: this.sawPinch,
+      eyeGazeConsumed: this.sawGaze,
     };
   }
 

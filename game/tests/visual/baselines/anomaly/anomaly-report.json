@@ -1,6 +1,6 @@
 {
   "task": "T16",
-  "generatedAt": "2026-12-04T18:26:36.850Z",
+  "generatedAt": "2026-12-04T19:13:34.562Z",
   "anomalyDescription": "320x568 English forced-colors tier: pure-black card, white stroke, cyan Highlight ring, missing settings icon (recon ux20)",
   "shots": [
     {
@@ -92,6 +92,12 @@
             "complete": true,
             "naturalWidth": 1280,
             "naturalHeight": 720
+          },
+          {
+            "src": "./assets/ride/gestures/look.svg",
+            "complete": true,
+            "naturalWidth": 150,
+            "naturalHeight": 150
           }
         ],
         "colorScheme": "light",
@@ -149,10 +155,10 @@
         },
         "sheetRect": {
           "x": 14,
-          "y": 27.21875,
+          "y": 14,
           "w": 292,
-          "h": 526.78125,
-          "top": 27.21875,
+          "h": 540,
+          "top": 14,
           "bottom": 554,
           "left": 14,
           "right": 306
@@ -195,11 +201,11 @@
           "id": "btn-back",
           "rect": {
             "x": 233,
-            "y": 37.21875,
+            "y": 24,
             "w": 56,
             "h": 56,
-            "top": 37.21875,
-            "bottom": 93.21875,
+            "top": 24,
+            "bottom": 80,
             "left": 233,
             "right": 289
           },
@@ -227,6 +233,12 @@
             "complete": true,
             "naturalWidth": 1280,
             "naturalHeight": 720
+          },
+          {
+            "src": "./assets/ride/gestures/look.svg",
+            "complete": true,
+            "naturalWidth": 150,
+            "naturalHeight": 150
           }
         ],
         "colorScheme": "light",
@@ -238,38 +250,38 @@
           "height": 568
         },
         "wholeImage": {
-          "meanLuma": 190.64,
-          "darkRatio": 0.0342,
-          "cyanPixels": 175,
-          "cyanRatio": 0.00096,
+          "meanLuma": 197.77,
+          "darkRatio": 0.0341,
+          "cyanPixels": 170,
+          "cyanRatio": 0.00094,
           "cyanBBox": {
             "x": 0,
-            "y": 24,
+            "y": 26,
             "w": 320,
-            "h": 365
+            "h": 363
           }
         },
         "sheetRegion": {
-          "pixels": 153884,
-          "meanLuma": 217.35,
-          "darkRatio": 0.0394,
-          "brightRatio": 0.9228
+          "pixels": 157680,
+          "meanLuma": 221.48,
+          "darkRatio": 0.0324,
+          "brightRatio": 0.9393
         },
         "sheetChromeRegion": {
-          "pixels": 153884,
-          "meanLuma": 217.35,
-          "darkRatio": 0.0394,
-          "brightRatio": 0.9228
+          "pixels": 157680,
+          "meanLuma": 221.48,
+          "darkRatio": 0.0324,
+          "brightRatio": 0.9393
         },
-        "sheetCyanPixels": 2,
-        "sheetChromeCyanPixels": 2,
+        "sheetCyanPixels": 0,
+        "sheetChromeCyanPixels": 0,
         "headerToolRegion": {
-          "pixels": 3192,
-          "meanLuma": 245.86,
-          "darkRatio": 0.0053,
-          "brightRatio": 0.9931
+          "pixels": 3136,
+          "meanLuma": 246.55,
+          "darkRatio": 0.0054,
+          "brightRatio": 0.993
         },
-        "iconContrastRatio": 0.006,
+        "iconContrastRatio": 0.0061,
         "signatureReproduced": false
       }
     },
@@ -362,6 +374,12 @@
             "complete": true,
             "naturalWidth": 1280,
             "naturalHeight": 720
+          },
+          {
+            "src": "./assets/ride/gestures/look.svg",
+            "complete": true,
+            "naturalWidth": 150,
+            "naturalHeight": 150
           }
         ],
         "colorScheme": "light dark",
@@ -497,6 +515,12 @@
             "complete": true,
             "naturalWidth": 1280,
             "naturalHeight": 720
+          },
+          {
+            "src": "./assets/ride/gestures/look.svg",
+            "complete": true,
+            "naturalWidth": 150,
+            "naturalHeight": 150
           }
         ],
         "colorScheme": "light",
@@ -677,11 +701,11 @@
         "id": "btn-back",
         "rect": {
           "x": 233,
-          "y": 37.21875,
+          "y": 24,
           "w": 56,
           "h": 56,
-          "top": 37.21875,
-          "bottom": 93.21875,
+          "top": 24,
+          "bottom": 80,
           "left": 233,
           "right": 289
         },
@@ -697,7 +721,7 @@
       "name": "header-tool-icon-contrasts",
       "pass": true,
       "detail": {
-        "iconContrastRatio": 0.006
+        "iconContrastRatio": 0.0061
       }
     },
     {
@@ -705,10 +729,10 @@
       "name": "sheet-remains-light-glass",
       "pass": true,
       "detail": {
-        "pixels": 153884,
-        "meanLuma": 217.35,
-        "darkRatio": 0.0394,
-        "brightRatio": 0.9228
+        "pixels": 157680,
+        "meanLuma": 221.48,
+        "darkRatio": 0.0324,
+        "brightRatio": 0.9393
       }
     },
     {
@@ -716,10 +740,10 @@
       "name": "no-pure-black-card",
       "pass": true,
       "detail": {
-        "pixels": 153884,
-        "meanLuma": 217.35,
-        "darkRatio": 0.0394,
-        "brightRatio": 0.9228
+        "pixels": 157680,
+        "meanLuma": 221.48,
+        "darkRatio": 0.0324,
+        "brightRatio": 0.9393
       }
     },
     {
@@ -727,9 +751,9 @@
       "name": "no-cyan-ring-signature",
       "pass": true,
       "detail": {
-        "sheetChromeCyanPixels": 2,
-        "sheetCyanPixels": 2,
-        "wholeImageCyanPixels": 175
+        "sheetChromeCyanPixels": 0,
+        "sheetCyanPixels": 0,
+        "wholeImageCyanPixels": 170
       }
     },
     {
@@ -742,38 +766,38 @@
           "height": 568
         },
         "wholeImage": {
-          "meanLuma": 190.64,
-          "darkRatio": 0.0342,
-          "cyanPixels": 175,
-          "cyanRatio": 0.00096,
+          "meanLuma": 197.77,
+          "darkRatio": 0.0341,
+          "cyanPixels": 170,
+          "cyanRatio": 0.00094,
           "cyanBBox": {
             "x": 0,
-            "y": 24,
+            "y": 26,
             "w": 320,
-            "h": 365
+            "h": 363
           }
         },
         "sheetRegion": {
-          "pixels": 153884,
-          "meanLuma": 217.35,
-          "darkRatio": 0.0394,
-          "brightRatio": 0.9228
+          "pixels": 157680,
+          "meanLuma": 221.48,
+          "darkRatio": 0.0324,
+          "brightRatio": 0.9393
         },
         "sheetChromeRegion": {
-          "pixels": 153884,
-          "meanLuma": 217.35,
-          "darkRatio": 0.0394,
-          "brightRatio": 0.9228
+          "pixels": 157680,
+          "meanLuma": 221.48,
+          "darkRatio": 0.0324,
+          "brightRatio": 0.9393
         },
-        "sheetCyanPixels": 2,
-        "sheetChromeCyanPixels": 2,
+        "sheetCyanPixels": 0,
+        "sheetChromeCyanPixels": 0,
         "headerToolRegion": {
-          "pixels": 3192,
-          "meanLuma": 245.86,
-          "darkRatio": 0.0053,
-          "brightRatio": 0.9931
+          "pixels": 3136,
+          "meanLuma": 246.55,
+          "darkRatio": 0.0054,
+          "brightRatio": 0.993
         },
-        "iconContrastRatio": 0.006,
+        "iconContrastRatio": 0.0061,
         "signatureReproduced": false
       }
     },

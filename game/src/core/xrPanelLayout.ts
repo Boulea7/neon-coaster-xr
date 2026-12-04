@@ -34,6 +34,7 @@ export type CockpitPage = 'main' | 'settings';
  * hit through `CockpitHud3D.handleSelection`; see C-T14 contract).
  */
 export type CockpitHudAction =
+  | 'accelerate' | 'brake' | 'toggle_horizon' | 'cycle_limit'
   | 'toggle_track'
   | 'cycle_comfort'
   | 'cycle_challenge'
@@ -100,7 +101,6 @@ export function navigateCockpitPage(page: CockpitPage, action: CockpitHudAction)
 }
 
 const MARGIN = 36;
-const FULL_W = COCKPIT_CANVAS_W - MARGIN * 2; // 952
 
 function hit(
   action: CockpitHudAction,
@@ -121,6 +121,8 @@ export function buildCockpitLayout(input: CockpitLayoutInput): CockpitLayoutHit[
     // challenge, audio, language). Rows are used while the ride is paused.
     const rows: Array<{ action: CockpitHudAction; disabled?: boolean }> = [
       { action: 'cycle_comfort', disabled: input.mrMode },
+      { action: 'toggle_horizon' },
+      { action: 'cycle_limit' },
       { action: 'cycle_challenge' },
       { action: 'toggle_track' },
       { action: 'toggle_audio' },
@@ -135,9 +137,9 @@ export function buildCockpitLayout(input: CockpitLayoutInput): CockpitLayoutHit[
     rows.forEach((row, index) => {
       hits.push(hit(
         row.action,
-        MARGIN,
-        startY + index * (rowH + rowGap),
-        FULL_W,
+        MARGIN + (index % 2) * 484,
+        startY + Math.floor(index / 2) * (rowH + rowGap + 14),
+        468,
         rowH,
         'secondary',
         !row.disabled,
@@ -172,12 +174,15 @@ export function buildCockpitLayout(input: CockpitLayoutInput): CockpitLayoutHit[
   // large controls: Pause and Slow-motion Breach (mode-gated).
   const rideH = 118;
   const rideY = 284;
-  const rideW = (FULL_W - 16) / 2; // 468
+  const rideW = input.targetsEnabled ? 229 : 306;
+  const pitch = rideW + 12;
   const hits: CockpitLayoutHit[] = [
-    hit('toggle_pause', MARGIN, rideY, rideW, rideH, 'primary'),
+    hit('brake', MARGIN, rideY, rideW, rideH, 'primary'),
+    hit('accelerate', MARGIN + pitch, rideY, rideW, rideH, 'primary'),
+    hit('toggle_pause', MARGIN + 2 * pitch, rideY, rideW, rideH, 'primary'),
   ];
   if (input.targetsEnabled) {
-    hits.push(hit('trigger_breach', MARGIN + rideW + 16, rideY, rideW, rideH, 'primary'));
+    hits.push(hit('trigger_breach', MARGIN + 3 * pitch, rideY, rideW, rideH, 'primary'));
   }
   return hits;
 }
