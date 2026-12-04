@@ -53,7 +53,7 @@ describe('T18 original Milk Frog (奶蛙) easter egg', () => {
       const target = handle.target;
       expect(target.id).toBe(MILK_FROG_TARGET_ID);
       expect(target.u).toBe(MILK_FROG_U);
-      expect(target.kind).toBe('drone');
+      expect(target.kind).toBe('frog');
       expect(target.hitRadius).toBeGreaterThanOrEqual(2);
       expect(target.points).toBe(500);
       expect(target.alive).toBe(true);
@@ -75,7 +75,7 @@ describe('T18 original Milk Frog (奶蛙) easter egg', () => {
       const outcome = handle.hit();
       expect(outcome).toMatchObject({
         id: MILK_FROG_TARGET_ID,
-        kind: 'drone',
+        kind: 'frog',
         points: 500,
         boostImpulse: 0,
         isBoostGate: false,

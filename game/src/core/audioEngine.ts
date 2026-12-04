@@ -323,6 +323,28 @@ export class ProceduralAudioEngine {
       return;
     }
 
+    if (kind === 'frog') {
+      // D-T18 optional contract: an original two-blip Milk Frog ribbit,
+      // spatialized at the stall like the other world hit cues.
+      const ribbit = (start: number, fromHz: number, toHz: number, duration: number): void => {
+        const osc = this.ctx!.createOscillator();
+        const gain = this.ctx!.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(fromHz * pitchScale, start);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, toHz * pitchScale), start + duration);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.22, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(panner);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      };
+      ribbit(now, 190, 120, 0.11);
+      ribbit(now + 0.13, 165, 95, 0.14);
+      return;
+    }
+
     if (kind === 'drone' || kind === 'barrier') {
       osc.type = 'square';
       osc.frequency.setValueAtTime(420 * pitchScale, now);

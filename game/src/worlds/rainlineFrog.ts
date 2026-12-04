@@ -316,9 +316,10 @@ export function mountMilkFrog(ctx: WorldMountContext, options?: { u?: number; si
 
   const target: InteractiveTarget = {
     id: MILK_FROG_TARGET_ID,
-    // Reuses the drone hit kind so the engine scoring/audio pipeline works
-    // unchanged; the world special-cases the id for frog-specific feedback.
-    kind: 'drone',
+    // D-T18 integration contract: the original Milk Frog is its own target
+    // kind so the engine can play a dedicated ribbit cue and discovery toast;
+    // scoring/combo/breach reuse the standard hit pipeline.
+    kind: 'frog',
     u,
     mesh: group,
     hitRadius: 2.9,

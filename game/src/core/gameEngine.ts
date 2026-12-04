@@ -829,6 +829,12 @@ export class NeonCoasterEngine {
       this.input.pulseHaptic('postmark_stamp');
       if (this.postmarks === 3) this.score += 600;
       this.showToast(this.postmarks === 3 ? dict.mailSetComplete : dict.postmarks + ' ' + this.postmarks + '/3', 2);
+    } else if (outcome.kind === 'frog') {
+      // D-T18 optional contract: dedicated Milk Frog discovery feedback on top
+      // of the standard score/combo/breach pipeline.
+      this.audio.playHit('frog', this.combo, pan, hitPoint);
+      this.input.pulseHaptic('shot_hit');
+      this.showToast(dict.frogFound + ' · +' + outcome.points, 2.6);
     } else {
       this.audio.playHit(outcome.kind, this.combo, pan, hitPoint);
       // Boost gates own their stronger rumble in the block below.

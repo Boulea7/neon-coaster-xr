@@ -162,7 +162,7 @@ describe('Coaster routes', () => {
     try {
       const frogTarget = world.getTargets().find((target) => target.id === MILK_FROG_TARGET_ID);
       expect(frogTarget).toBeDefined();
-      expect(frogTarget?.kind).toBe('drone');
+      expect(frogTarget?.kind).toBe('frog');
       expect(frogTarget?.points).toBe(500);
       const frogGroup = world.worldRoot.getObjectByName('Rainline Milk Frog | original Naiwa easter egg');
       expect(frogGroup).toBeDefined();
@@ -173,7 +173,7 @@ describe('Coaster routes', () => {
 
       const hitPoint = frogTarget!.getWorldPosition(new THREE.Vector3());
       const outcome = world.onTargetHit(MILK_FROG_TARGET_ID, hitPoint);
-      expect(outcome).toMatchObject({ id: MILK_FROG_TARGET_ID, points: 500, kind: 'drone' });
+      expect(outcome).toMatchObject({ id: MILK_FROG_TARGET_ID, points: 500, kind: 'frog' });
       expect(frogTarget!.alive).toBe(false);
       // The mascot stays visible while playing its celebration hop.
       expect(frogGroup!.visible).toBe(true);

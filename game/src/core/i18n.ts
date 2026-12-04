@@ -107,6 +107,7 @@ const ZH_CN = {
   photoCaptured: '照片已导出',
   photoNoFrame: '画面尚未就绪，请稍后再拍',
   photoFailed: '照片导出失败，请重试',
+  frogFound: '呱！发现原创奶蛙',
 };
 
 export type UiDictionary = typeof ZH_CN;
@@ -219,6 +220,7 @@ const EN_US: UiDictionary = {
   photoCaptured: 'Photo exported',
   photoNoFrame: 'Frame not ready yet — try again in a moment',
   photoFailed: 'Photo export failed, please try again',
+  frogFound: 'Ribbit! Original Milk Frog found',
 };
 
 export function getDictionary(locale: Locale): UiDictionary {
