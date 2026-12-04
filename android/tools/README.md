@@ -46,9 +46,15 @@ three-SDF 1024x1024 R1001 icons. Pair it with
 ## Cloud build entry
 
 See [CLOUD_BUILD.md](CLOUD_BUILD.md) for the repository-root Gradle facade
-added in T02, the two-entry layout, and the procedure for refreshing and
+added in T02, the two-entry layout, the procedure for refreshing and
 committing the offline `android/app/src/main/assets/web` bundle that the
-Node-less Vibe Lab cloud build packages.
+Node-less Vibe Lab cloud build packages, and the T03 signing modes.
+
+## Permissions & capability consistency
+
+See [PERMISSIONS.md](PERMISSIONS.md) for the T30 four-way table of
+`AndroidManifest.xml` permissions, Kotlin shell usage, `vibelab.yaml`
+features and documentation claims, including the T21 cross-zone follow-ups.
 
 The rule set mirrors the team's authoritative rule table
 (`vibelab-starter/docs/VIBELAB_RULES.md` and `tools/vibelab_rules.json`,
