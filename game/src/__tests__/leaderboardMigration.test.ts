@@ -21,6 +21,7 @@ import { LeaderboardStore, MemoryStorage } from '../modes/leaderboard.ts';
  */
 
 const LEADERBOARD_KEY = 'neon_coaster_xr_leaderboard_v1';
+const TITLES_KEY = 'neon_coaster_xr_unlocked_titles_v1';
 
 interface V1RowOverrides {
   trackId?: unknown;
@@ -198,7 +199,7 @@ describe('T04 leaderboard legacy track-id migration', () => {
       maxCombo: 4,
       lapTimeSec: 60,
     });
-    expect(result.unlockedTitle.id).toBe('cyber_netrunner');
+    expect(result.unlockedTitle.id).toBe('rainline_ace');
     expect(result.unlockedTitle.zh).toBe('雨线王牌');
     expect(result.unlockedTitle.en).toBe('Rainline Ace');
 
@@ -211,5 +212,66 @@ describe('T04 leaderboard legacy track-id migration', () => {
       lapTimeSec: 70,
     });
     expect(low.unlockedTitle.id).toBe('first_ride');
+  });
+
+  it('migrates the retired cyber_netrunner title id to rainline_ace on load', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      TITLES_KEY,
+      JSON.stringify([
+        // v1 registry entry persisted under the old brand-flavoured id and names.
+        { id: 'cyber_netrunner', zh: '夜城骇客王牌', en: 'Night City Netrunner Ace' },
+        { id: 'first_ride', zh: '星轨启航者', en: 'Rail Initiate' },
+      ]),
+    );
+
+    const store = new LeaderboardStore(storage);
+    const titles = store.getUnlockedTitles();
+
+    const rainlineAce = titles.find((t) => t.id === 'rainline_ace');
+    expect(rainlineAce).toEqual({ id: 'rainline_ace', zh: '雨线王牌', en: 'Rainline Ace' });
+    expect(titles.find((t) => t.id === 'cyber_netrunner')).toBeUndefined();
+    // Unrelated title ids and their stored labels pass through untouched.
+    expect(titles.find((t) => t.id === 'first_ride')).toEqual({
+      id: 'first_ride',
+      zh: '星轨启航者',
+      en: 'Rail Initiate',
+    });
+  });
+
+  it('rewrites the titles registry to the canonical rainline_ace id on the next persist and survives reload', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      TITLES_KEY,
+      JSON.stringify([
+        { id: 'cyber_netrunner', zh: '夜城骇客王牌', en: 'Night City Netrunner Ace' },
+      ]),
+    );
+    const store = new LeaderboardStore(storage, () => 12345);
+
+    // Any recordRun triggers persist() of the in-memory migrated title map.
+    store.recordRun({
+      trackId: 'tidepost',
+      modeId: 'scenic',
+      score: 3000,
+      maxCombo: 0,
+      lapTimeSec: 90,
+    });
+
+    const persistedTitles = JSON.parse(storage.getItem(TITLES_KEY) ?? '[]') as Array<{
+      id: string;
+      zh: string;
+      en: string;
+    }>;
+    expect(persistedTitles.find((t) => t.id === 'rainline_ace')).toEqual({
+      id: 'rainline_ace',
+      zh: '雨线王牌',
+      en: 'Rainline Ace',
+    });
+    expect(persistedTitles.some((t) => t.id === 'cyber_netrunner')).toBe(false);
+
+    const reloaded = new LeaderboardStore(storage, () => 12345);
+    expect(reloaded.getUnlockedTitles().map((t) => t.id)).toContain('rainline_ace');
+    expect(reloaded.getUnlockedTitles().map((t) => t.id)).not.toContain('cyber_netrunner');
   });
 });

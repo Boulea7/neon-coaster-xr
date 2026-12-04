@@ -54,7 +54,7 @@ describe('buildSpatialPanelData — E read-only spatial panel contract (T22)', (
     const firstRide = data.titles.find((t) => t.id === 'first_ride');
     expect(firstRide?.unlocked).toBe(true);
     expect(firstRide?.zh).toBe('星轨启航者');
-    const rainlineAce = data.titles.find((t) => t.id === 'cyber_netrunner');
+    const rainlineAce = data.titles.find((t) => t.id === 'rainline_ace');
     // No rainlineCity run in this fixture -> Rainline Ace locked.
     expect(rainlineAce?.unlocked).toBe(false);
 
@@ -100,7 +100,7 @@ describe('buildSpatialPanelData — E read-only spatial panel contract (T22)', (
     });
 
     const data = buildSpatialPanelData('en-US', { leaderboard: manager, collection });
-    const rainlineAce = data.titles.find((t) => t.id === 'cyber_netrunner');
+    const rainlineAce = data.titles.find((t) => t.id === 'rainline_ace');
     expect(rainlineAce?.unlocked).toBe(true);
     expect(rainlineAce?.en).toBe('Rainline Ace');
     expect(data.tracks.find((t) => t.id === 'rainlineCity')?.nameEn).toBe('Rainline City');

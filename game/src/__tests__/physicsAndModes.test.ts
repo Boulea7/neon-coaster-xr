@@ -448,7 +448,7 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
       lapTimeSec: 73.4,
     });
     expect(r1.isNewRecord).toBe(true);
-    expect(r1.unlockedTitle.id).toBe('cyber_netrunner');
+    expect(r1.unlockedTitle.id).toBe('rainline_ace');
 
     const r2 = mgrA.recordRun({
       trackId: 'rainlineCity',
@@ -481,7 +481,7 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
     const unlockedIds = mgrB.getUnlockedTitles().map((t) => t.id);
     expect(unlockedIds).toContain('first_ride');
     expect(unlockedIds).toContain('combo_striker');
-    expect(unlockedIds).toContain('cyber_netrunner');
+    expect(unlockedIds).toContain('rainline_ace');
     expect(unlockedIds).toContain('arcane_archmage');
     expect(unlockedIds).toContain('warp_speedster');
     expect(unlockedIds).toContain('dual_realm_master');
@@ -526,7 +526,9 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
     expect(getWorldById(route).name).toEqual({ zh: '雨线城', en: 'Rainline City' });
 
     const oldTitle = { id: 'cyber_netrunner', zh: '夜城骇客王牌', en: 'Night City Netrunner Ace' };
-    const newTitle = { id: oldTitle.id, zh: '雨线王牌', en: 'Rainline Ace' };
+    // The retired title id migrates to the canonical rainline_ace id while the
+    // v1 brand-flavoured display strings are remapped to 雨线王牌 / Rainline Ace.
+    const newTitle = { id: 'rainline_ace', zh: '雨线王牌', en: 'Rainline Ace' };
     // The pinned v1 storage row still carries the retired literal; the store
     // migrates it to the canonical id on load (detailed in leaderboardMigration.test.ts).
     const saved = {
@@ -549,7 +551,9 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
     expect(next.unlockedTitle).toEqual(newTitle);
     const reloaded = createChallengeModeManager({ storage });
     expect(reloaded.getLeaderboard(route)[1]).toEqual(expected);
-    expect(reloaded.getUnlockedTitles().filter((t) => t.id === oldTitle.id)).toEqual([newTitle]);
+    expect(reloaded.getUnlockedTitles().filter((t) => t.id === newTitle.id)).toEqual([newTitle]);
+    // The legacy title id is never presented after migration.
+    expect(reloaded.getUnlockedTitles().some((t) => t.id === oldTitle.id)).toBe(false);
   });
 
   it('evaluates mode-specific titles accurately', () => {

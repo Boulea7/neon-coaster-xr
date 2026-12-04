@@ -12,6 +12,7 @@ import {
   type TrackIdInput,
 } from '../core/trackIds.ts';
 import {
+  LEGACY_TITLE_ID_ALIASES,
   RAINLINE_ACE,
   TITLE_DEFINITIONS,
   evaluateTitleForRun,
@@ -161,7 +162,11 @@ function parseTitle(raw: unknown): UnlockedTitle | null {
   ) {
     return null;
   }
-  const id = obj.id.trim();
+  const rawId = obj.id.trim();
+  // IP rename migration: the v1 Rainline Ace title was stored under the
+  // brand-flavoured id `cyber_netrunner`; map it to the canonical
+  // `rainline_ace` and let the current definition supply the bilingual names.
+  const id = LEGACY_TITLE_ID_ALIASES[rawId] ?? rawId;
   if (id === RAINLINE_ACE.id) return { ...RAINLINE_ACE };
   return {
     id,
