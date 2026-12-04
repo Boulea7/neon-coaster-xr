@@ -24,9 +24,8 @@ import type {
 import { getWorldById } from '../worlds/index.ts';
 import { nextTrack } from './worldTypes.ts';
 import {
-  LEGACY_RAINLINE_CITY_TRACK_ID,
   RAINLINE_CITY_TRACK_ID,
-  resolveTrackId,
+  parseTrackParam,
 } from './trackIds.ts';
 import { tidepostSection, type TidepostSection } from '../worlds/tidepostRoute.ts';
 
@@ -89,7 +88,7 @@ export class NeonCoasterEngine {
   private activeWorld: WorldInstance | null = null;
   private physics!: CoasterSplinePhysics;
 
-  private trackId: TrackId = LEGACY_RAINLINE_CITY_TRACK_ID;
+  private trackId: TrackId = RAINLINE_CITY_TRACK_ID;
   private locale: Locale = resolveInitialLocale(
     typeof window !== 'undefined' ? window.location.search : undefined,
   );
@@ -196,19 +195,15 @@ export class NeonCoasterEngine {
     });
     this.scene.add(this.input.lockReticle);
 
-    // Parse optional deep-link launch query params (?track=arcaneCastle&mode=mr_passthrough)
+    // Parse optional deep-link launch query params (?track=rainlineCity or the
+    // permanent legacy nightCity2077 alias; mode/muted are read below).
     const params = new URLSearchParams(window.location.search);
     this.audio.setMuted(params.get('muted') === '1');
-    const paramTrack = params.get('track');
-    const resolvedParamTrack = resolveTrackId(paramTrack);
+    const resolvedParamTrack = parseTrackParam(window.location.search);
     if (resolvedParamTrack) {
-      // T04 contract: canonical ids are the permanent surface. The live world
-      // plugin still registers the legacy city literal until the D-zone rename
-      // seam merges (docs/iterate/contracts/B-T04.md); map canonical -> runtime.
-      this.trackId =
-        resolvedParamTrack === RAINLINE_CITY_TRACK_ID
-          ? LEGACY_RAINLINE_CITY_TRACK_ID
-          : resolvedParamTrack;
+      // T04 integration closure: the engine runtime id domain is the canonical
+      // contract union; resolveTrackId already maps every legacy/variant value.
+      this.trackId = resolvedParamTrack;
     }
     const paramMode = params.get('mode');
     if (

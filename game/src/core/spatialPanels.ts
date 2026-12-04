@@ -131,7 +131,6 @@ export function formatLapTime(seconds: number | null | undefined): string {
 }
 
 const TRACK_ACCENT: Record<string, string> = {
-  nightCity2077: '#2f7fd1',
   rainlineCity: '#2f7fd1',
   arcaneCastle: '#d9a441',
   tidepost: '#0e7490',

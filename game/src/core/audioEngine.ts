@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RideSoundscape } from '../audio/rideSoundscape.ts';
 import { createTidepostAudio } from '../audio/tidepostAudio.ts';
-import { LEGACY_RAINLINE_CITY_TRACK_ID } from './trackIds.ts';
+import { RAINLINE_CITY_TRACK_ID } from './trackIds.ts';
 import { createWorldPanner, updateAudioListener } from './spatialAudio.ts';
 import type {
   ChallengeModeId,
@@ -28,7 +28,7 @@ export class ProceduralAudioEngine {
   private masterGain: GainNode | null = null;
   private ride: RideSoundscape | null = null;
   private tidepost: ReturnType<typeof createTidepostAudio> | null = null;
-  private trackId: TrackId = LEGACY_RAINLINE_CITY_TRACK_ID;
+  private trackId: TrackId = RAINLINE_CITY_TRACK_ID;
   private musicGain: GainNode | null = null;
   private composerFactory: MusicComposerFactory | null = null;
   private composer: MusicComposerHandle | null = null;

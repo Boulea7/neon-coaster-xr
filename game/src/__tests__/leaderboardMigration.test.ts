@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LEGACY_RAINLINE_CITY_TRACK_ID,
   migrateStoredTrackId,
   RAINLINE_CITY_TRACK_ID,
 } from '../core/trackIds.ts';
@@ -187,8 +188,11 @@ describe('T04 leaderboard legacy track-id migration', () => {
 
   it('keeps the legacy Rainline Ace title rule working for runs still using the old literal', () => {
     const store = storeWithRows([]);
+    // The runtime input domain is canonical after the T04 closure; the cast
+    // simulates a pre-integration caller still emitting the retired literal.
+    // challengeModes resolves it through the permanent alias contract.
     const result = store.recordRun({
-      trackId: 'nightCity2077',
+      trackId: LEGACY_RAINLINE_CITY_TRACK_ID as unknown as TrackId,
       modeId: 'arcade',
       score: 6000,
       maxCombo: 4,
@@ -198,10 +202,9 @@ describe('T04 leaderboard legacy track-id migration', () => {
     expect(result.unlockedTitle.zh).toBe('雨线王牌');
     expect(result.unlockedTitle.en).toBe('Rainline Ace');
 
-    // A sub-threshold city run does not earn the signature title. The cast is
-    // the staged bridge until worldTypes switches TrackId to CanonicalTrackId.
+    // A sub-threshold city run does not earn the signature title.
     const low = store.recordRun({
-      trackId: RAINLINE_CITY_TRACK_ID as TrackId,
+      trackId: RAINLINE_CITY_TRACK_ID,
       modeId: 'arcade',
       score: 4999,
       maxCombo: 0,

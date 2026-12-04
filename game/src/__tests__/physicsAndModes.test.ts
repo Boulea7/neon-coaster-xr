@@ -31,8 +31,12 @@ import {
   evaluateTitleForRun,
   type StorageLike,
 } from '../modes/index.ts';
-import { isTrackId } from '../core/worldTypes.ts';
-import { WORLDS, arcaneCastleWorld, getWorldById, nightCity2077World } from '../worlds/index.ts';
+import {
+  LEGACY_RAINLINE_CITY_TRACK_ID,
+  RAINLINE_CITY_TRACK_ID,
+  parseTrackParam,
+} from '../core/trackIds.ts';
+import { WORLDS, arcaneCastleWorld, getWorldById, rainlineCityWorld } from '../worlds/index.ts';
 
 const CJK_REGEX = /[\u4e00-\u9fff]/;
 
@@ -133,10 +137,10 @@ describe('Closed-spline continuity & zero-NaN parallel-transport frames (real wo
 
   it('executes a smooth 360-degree corkscrew barrel roll on Rainline City', () => {
     const physics = new CoasterSplinePhysics(
-      nightCity2077World.waypoints,
-      nightCity2077World.physics,
+      rainlineCityWorld.waypoints,
+      rainlineCityWorld.physics,
     );
-    const seg = nightCity2077World.physics.corkscrews?.[0];
+    const seg = rainlineCityWorld.physics.corkscrews?.[0];
     expect(seg).toBeDefined();
 
     const entry = physics.sampleFrame(seg!.uStart - 0.01);
@@ -303,7 +307,7 @@ describe('i18n Simplified Chinese & English completeness', () => {
     const enKeys = Object.keys(en).sort();
     expect(zhKeys).toEqual(enKeys);
 
-    const trackIds: TrackId[] = ['nightCity2077', 'arcaneCastle'];
+    const trackIds: TrackId[] = ['rainlineCity', 'arcaneCastle'];
     const comfortModes: ComfortMode[] = ['full_vr', 'comfort_vignette', 'mr_passthrough'];
 
     for (const id of trackIds) {
@@ -437,7 +441,7 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
     mgrA.setMode('time_trial');
 
     const r1 = mgrA.recordRun({
-      trackId: 'nightCity2077',
+      trackId: 'rainlineCity',
       modeId: 'arcade',
       score: 6200,
       maxCombo: 9,
@@ -447,7 +451,7 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
     expect(r1.unlockedTitle.id).toBe('cyber_netrunner');
 
     const r2 = mgrA.recordRun({
-      trackId: 'nightCity2077',
+      trackId: 'rainlineCity',
       modeId: 'arcade',
       score: 4100,
       maxCombo: 5,
@@ -469,10 +473,10 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
     // Reload from same storage in a fresh manager instance
     const mgrB = createChallengeModeManager({ storage });
     expect(mgrB.getMode().id).toBe('time_trial');
-    expect(mgrB.getBestScore('nightCity2077', 'arcade')).toBe(6200);
+    expect(mgrB.getBestScore('rainlineCity', 'arcade')).toBe(6200);
     expect(mgrB.getBestScore('arcaneCastle')).toBe(8800);
     expect(mgrB.getLeaderboard(undefined, 5).map((e) => e.score)).toEqual([8800, 6200, 4100]);
-    expect(mgrB.getLeaderboard('nightCity2077', 5).length).toBe(2);
+    expect(mgrB.getLeaderboard('rainlineCity', 5).length).toBe(2);
 
     const unlockedIds = mgrB.getUnlockedTitles().map((t) => t.id);
     expect(unlockedIds).toContain('first_ride');
@@ -514,14 +518,19 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
 
   it('opens the original city deep link and preserves version 1 scores and titles under the new names', () => {
     const deepLink = new URL('neoncoaster://ride?track=nightCity2077&mode=comfort_vignette&lang=en-US');
-    const route = deepLink.searchParams.get('track');
-    if (!isTrackId(route)) throw new Error('Existing city route link is no longer supported');
+    // T04 integration closure (B-T04.md): the retired query literal resolves
+    // through the single trackIds contract to the canonical route id.
+    const route = parseTrackParam(deepLink.search);
+    if (!route) throw new Error('Existing city route link is no longer supported');
+    expect(route).toBe(RAINLINE_CITY_TRACK_ID);
     expect(getWorldById(route).name).toEqual({ zh: '雨线城', en: 'Rainline City' });
 
     const oldTitle = { id: 'cyber_netrunner', zh: '夜城骇客王牌', en: 'Night City Netrunner Ace' };
     const newTitle = { id: oldTitle.id, zh: '雨线王牌', en: 'Rainline Ace' };
+    // The pinned v1 storage row still carries the retired literal; the store
+    // migrates it to the canonical id on load (detailed in leaderboardMigration.test.ts).
     const saved = {
-      trackId: route, modeId: 'arcade', score: 6200, maxCombo: 9,
+      trackId: LEGACY_RAINLINE_CITY_TRACK_ID, modeId: 'arcade', score: 6200, maxCombo: 9,
       lapTimeSec: 65.4, achievedAt: 1700000000000, titleZh: oldTitle.zh, titleEn: oldTitle.en,
     };
     const storage = new MemoryStorage();
@@ -529,7 +538,7 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
     storage.setItem(leaderboardKey, JSON.stringify([saved]));
     storage.setItem('neon_coaster_xr_unlocked_titles_v1', JSON.stringify([oldTitle]));
     const manager = createChallengeModeManager({ storage });
-    const expected = { ...saved, titleZh: newTitle.zh, titleEn: newTitle.en };
+    const expected = { ...saved, trackId: route, titleZh: newTitle.zh, titleEn: newTitle.en };
 
     expect(manager.getBestScore(route, 'arcade')).toBe(saved.score);
     expect(manager.getLeaderboard(route)).toEqual([expected]);
@@ -556,7 +565,7 @@ describe('Challenge Modes, Score/Combo Math, Leaderboard & Unlockable Titles', (
 
     expect(
       evaluateTitleForRun({
-        trackId: 'nightCity2077',
+        trackId: 'rainlineCity',
         modeId: 'mr_cockpit',
         score: 1500,
         maxCombo: 4,

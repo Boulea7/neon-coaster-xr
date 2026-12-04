@@ -55,7 +55,7 @@ describe('buildSpatialPanelData — E read-only spatial panel contract (T22)', (
     expect(firstRide?.unlocked).toBe(true);
     expect(firstRide?.zh).toBe('星轨启航者');
     const rainlineAce = data.titles.find((t) => t.id === 'cyber_netrunner');
-    // No nightCity2077 run in this fixture -> Rainline Ace locked.
+    // No rainlineCity run in this fixture -> Rainline Ace locked.
     expect(rainlineAce?.unlocked).toBe(false);
 
     // Track map summaries carry both localized names and best stats.
@@ -73,7 +73,7 @@ describe('buildSpatialPanelData — E read-only spatial panel contract (T22)', (
     expect(castle?.postmarksCollected).toBe(0);
     expect(castle?.postmarksTotal).toBe(0);
 
-    const city = data.tracks.find((t) => t.id === 'nightCity2077');
+    const city = data.tracks.find((t) => t.id === 'rainlineCity');
     expect(city?.nameZh).toBe('雨线城');
     expect(city?.nameEn).toBe('Rainline City');
     expect(city?.bestScore).toBe(0);
@@ -92,7 +92,7 @@ describe('buildSpatialPanelData — E read-only spatial panel contract (T22)', (
     const collection = new CollectionStore(storage);
 
     manager.recordRun({
-      trackId: 'nightCity2077',
+      trackId: 'rainlineCity',
       modeId: 'arcade',
       score: 6000,
       maxCombo: 5,
@@ -103,7 +103,7 @@ describe('buildSpatialPanelData — E read-only spatial panel contract (T22)', (
     const rainlineAce = data.titles.find((t) => t.id === 'cyber_netrunner');
     expect(rainlineAce?.unlocked).toBe(true);
     expect(rainlineAce?.en).toBe('Rainline Ace');
-    expect(data.tracks.find((t) => t.id === 'nightCity2077')?.nameEn).toBe('Rainline City');
+    expect(data.tracks.find((t) => t.id === 'rainlineCity')?.nameEn).toBe('Rainline City');
   });
 
   it('returns empty-but-valid snapshots for a fresh store', () => {

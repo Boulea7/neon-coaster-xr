@@ -6,6 +6,7 @@ import { getDictionary, resolveDiagnosticNote, resolveInitialLocale, type TextKe
 import { OnboardingState, pickControlsHintKey } from './onboarding.ts';
 import { breachButtonLabel, describeBreachButton } from './breachButton.ts';
 import { parseLaunchParams, type LaunchDisplayMode } from './launchParams.ts';
+import { RAINLINE_CITY_TRACK_ID } from './trackIds.ts';
 import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes.ts';
 
 type DisplayMode = 'screen' | 'immersive-vr' | 'immersive-ar';
@@ -50,7 +51,7 @@ function bootstrap(): void {
   const backdrop = element('station-backdrop');
   const backdropArt = element<HTMLImageElement>('backdrop-art');
   const routeArt: Record<TrackId, string> = {
-    nightCity2077: element<HTMLImageElement>('art-city').src,
+    rainlineCity: element<HTMLImageElement>('art-city').src,
     arcaneCastle: element<HTMLImageElement>('art-castle').src,
     tidepost: element<HTMLImageElement>('art-tidepost').src,
   };
@@ -133,8 +134,9 @@ function bootstrap(): void {
   engine.attachChallengeModeManager(modes);
   engine.attachMusicComposerFactory(createMusicComposer);
   for (const id of CHALLENGE_MODE_ORDER) challenge.add(new Option('', id));
-  // The A-shell may emit the T04 canonical id (rainlineCity); on this branch
-  // launchParams maps it to the runtime route until the T04 merge lands.
+  // T04/C-T15 closure: launch.track is already the canonical id (legacy
+  // aliases and tolerant variants resolve inside launchParams/trackIds), and
+  // the engine constructor applies the same parser to the raw search.
   if (launch.track && engine.getUiSnapshot().trackId !== launch.track) {
     engine.switchTrack(launch.track);
   }
@@ -488,7 +490,7 @@ function bootstrap(): void {
       engine.fireCenterShot();
     }
     if (key === 'b') engine.triggerBreachSlowMo();
-    if (key === '1') engine.switchTrack('nightCity2077');
+    if (key === '1') engine.switchTrack(RAINLINE_CITY_TRACK_ID);
     if (key === '2') engine.switchTrack('arcaneCastle');
     if (key === '3') engine.switchTrack('tidepost');
     if (key === 'm') engine.cycleComfortMode();

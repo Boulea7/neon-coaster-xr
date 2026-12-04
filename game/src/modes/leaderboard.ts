@@ -9,7 +9,7 @@ import {
   LEGACY_TRACK_ID_ALIASES,
   migrateStoredTrackId,
   RAINLINE_CITY_TRACK_ID,
-  type CanonicalTrackId,
+  type TrackIdInput,
 } from '../core/trackIds.ts';
 import {
   RAINLINE_ACE,
@@ -132,10 +132,10 @@ function parseEntry(raw: unknown): LeaderboardEntry | null {
   const legacyRainlineTitle = titleZh === '夜城骇客王牌' || titleEn === 'Night City Netrunner Ace';
 
   return {
-    // T04 staged bridge: runtime value is the canonical id. `worldTypes.TrackId`
-    // still names the legacy runtime union until the integration switch to
-    // `CanonicalTrackId` (B-T04.md 集成收尾); the cast disappears with that switch.
-    trackId: trackId as TrackId,
+    // T04 integration closure: parseEntry canonicalizes every loaded row via
+    // the single trackIds contract, and worldTypes.TrackId is now the canonical
+    // union, so the id is assigned directly.
+    trackId,
     modeId: obj.modeId,
     score,
     maxCombo,
@@ -295,7 +295,7 @@ export class LeaderboardStore {
   }
 
   getLeaderboard(
-    trackId?: TrackId | CanonicalTrackId,
+    trackId?: TrackIdInput,
     limit = 10,
   ): ReadonlyArray<LeaderboardEntry> {
     const safeLimit = Math.max(0, Math.floor(limit));
@@ -311,11 +311,9 @@ export class LeaderboardStore {
     const page = filtered.slice(0, safeLimit);
 
     // Permanent read compatibility: callers (and the pinned v1 deep-link
-    // acceptance test in B-owned physicsAndModes.test.ts) that query the
+    // acceptance coverage in leaderboardMigration.test.ts) that query the
     // retired literal receive rows presented in that same id domain. Canonical
-    // queries return the migrated canonical id. The integration switch of
-    // worldTypes.TrackId to CanonicalTrackId (B-T04.md 集成收尾) may retire
-    // this presentation branch once all callers use parseTrackParam.
+    // queries return the migrated canonical id.
     const legacyAlias =
       typeof trackId === 'string' ? LEGACY_TRACK_ID_ALIASES[trackId] : undefined;
     if (legacyAlias && legacyAlias === wanted && trackId !== wanted) {
@@ -325,7 +323,7 @@ export class LeaderboardStore {
   }
 
   getBestScore(
-    trackId: TrackId | CanonicalTrackId,
+    trackId: TrackIdInput,
     modeId?: ChallengeModeId,
   ): number {
     const wanted = migrateStoredTrackId(trackId);
@@ -341,7 +339,7 @@ export class LeaderboardStore {
   }
 
   getBestLapTime(
-    trackId: TrackId | CanonicalTrackId,
+    trackId: TrackIdInput,
     modeId?: ChallengeModeId,
   ): number | null {
     const wanted = migrateStoredTrackId(trackId);

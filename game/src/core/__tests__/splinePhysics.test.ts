@@ -119,11 +119,11 @@ describe('i18n', () => {
 
     const zh = getDictionary('zh-CN');
     const en = getDictionary('en-US');
-    expect(zh.trackNames.nightCity2077).toBe('雨线城');
-    expect(zh.trackShort.nightCity2077).toBe('雨线城');
+    expect(zh.trackNames.rainlineCity).toBe('雨线城');
+    expect(zh.trackShort.rainlineCity).toBe('雨线城');
     expect(zh.trackNames.arcaneCastle).toContain('魔导');
-    expect(en.trackNames.nightCity2077).toBe('Rainline City');
-    expect(en.trackShort.nightCity2077).toBe('Rainline City');
+    expect(en.trackNames.rainlineCity).toBe('Rainline City');
+    expect(en.trackShort.rainlineCity).toBe('Rainline City');
     expect(en.trackNames.arcaneCastle).toContain('Arcane');
   });
 });
