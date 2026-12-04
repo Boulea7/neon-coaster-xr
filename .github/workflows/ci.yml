@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, claude/nc-xr-iterate]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -123,6 +123,8 @@ jobs:
   android-release:
     name: Cloud-shape release build from repository root (committed web bundle)
     runs-on: ubuntu-latest
+    outputs:
+      signing_configured: ${{ steps.signing.outputs.configured }}
     steps:
       - uses: actions/checkout@v4
 
@@ -162,9 +164,16 @@ jobs:
           "$ZIPALIGN" -c -P 16 4 "$APK"
           python3 android/tools/verify_apk.py --apk "$APK" --res-dir android/app/src/main/res
 
+      - name: Check release signing availability
+        id: signing
+        env:
+          CONFIGURED: ${{ secrets.NEONCOASTER_KEYSTORE_BASE64 != '' }}
+        run: echo "configured=$CONFIGURED" >> "$GITHUB_OUTPUT"
+
   android-release-signing:
     name: Signed release APK with the owner keystore (only when signing secrets are set)
-    if: ${{ secrets.NEONCOASTER_KEYSTORE_BASE64 != '' }}
+    needs: android-release
+    if: github.event_name == 'push' && needs.android-release.outputs.signing_configured == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
