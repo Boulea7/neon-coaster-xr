@@ -3,7 +3,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
 import { CoasterSplinePhysics } from '../core/splinePhysics.ts';
 import type { RideTelemetry, WorldTrackPlugin } from '../core/worldTypes.ts';
-import { arcaneCastleWorld, getWorldById, nightCity2077World, tidepostWorld, WORLDS } from './index.ts';
+import { arcaneCastleWorld, getWorldById, rainlineCityWorld, tidepostWorld, WORLDS } from './index.ts';
+import { MILK_FROG_TARGET_ID, MILK_FROG_U } from './rainlineFrog.ts';
 
 function createRideTelemetry(u: number, pos: THREE.Vector3, fwd: THREE.Vector3, mrMode = false): RideTelemetry {
   return {
@@ -114,17 +115,22 @@ describe('Coaster routes', () => {
     expect(Math.abs(physics.sampleFrame(0).bankAngle)).toBeLessThan(0.05);
   });
 
-  it('registers the three playable track IDs', () => {
+  it('registers the three playable track IDs and resolves the retired nightCity2077 alias', () => {
     expect(WORLDS).toHaveLength(3);
-    expect(getWorldById('nightCity2077')).toBe(nightCity2077World);
+    expect(rainlineCityWorld.id).toBe('rainlineCity');
+    expect(getWorldById('rainlineCity')).toBe(rainlineCityWorld);
+    // T04: old deep links and saved runs carrying nightCity2077 still board Rainline City.
+    expect(getWorldById('nightCity2077')).toBe(rainlineCityWorld);
     expect(getWorldById('arcaneCastle')).toBe(arcaneCastleWorld);
     expect(getWorldById('tidepost')).toBe(tidepostWorld);
-    expect(nightCity2077World.theme).toBe('cyberpunk');
+    // Unknown ids keep the historical fallback to the city route.
+    expect(getWorldById('does-not-exist')).toBe(rainlineCityWorld);
+    expect(rainlineCityWorld.theme).toBe('cyberpunk');
     expect(arcaneCastleWorld.theme).toBe('arcane');
   });
 
   it('Rainline City has ~900m+ closed spline, 140m+ vertical plunge, smooth 360° corkscrew, and balanced lap time', () => {
-    const physics = new CoasterSplinePhysics(nightCity2077World.waypoints, nightCity2077World.physics);
+    const physics = new CoasterSplinePhysics(rainlineCityWorld.waypoints, rainlineCityWorld.physics);
     const bounds = physics.getElevationBounds();
     const dropHeight = bounds.max - bounds.min;
 
@@ -137,13 +143,99 @@ describe('Coaster routes', () => {
     expect(bounds.min).toBeGreaterThan(8);
     expect(dropHeight).toBeGreaterThanOrEqual(138);
 
-    const sim = simulateLapSeconds(nightCity2077World);
+    const sim = simulateLapSeconds(rainlineCityWorld);
     console.info(
       `[Rainline City] lap=${sim.lapSeconds.toFixed(1)}s, speed=${sim.minSpeedKmh.toFixed(0)}..${sim.maxSpeedKmh.toFixed(0)} km/h`,
     );
     expect(sim.lapSeconds).toBeGreaterThan(30);
     expect(sim.lapSeconds).toBeLessThan(110);
     expect(sim.maxSpeedKmh).toBeGreaterThan(120);
+  });
+
+  it('T18 mounts the original Milk Frog easter egg on Rainline City and triggers it through the hit pipeline', () => {
+    const physics = new CoasterSplinePhysics(rainlineCityWorld.waypoints, rainlineCityWorld.physics);
+    const world = rainlineCityWorld.mount({
+      sampleFrame: (u, out) => physics.sampleFrame(u, out),
+      trackLength: physics.totalLength,
+      mrMode: false,
+    });
+    try {
+      const frogTarget = world.getTargets().find((target) => target.id === MILK_FROG_TARGET_ID);
+      expect(frogTarget).toBeDefined();
+      expect(frogTarget?.kind).toBe('frog');
+      expect(frogTarget?.points).toBe(500);
+      const frogGroup = world.worldRoot.getObjectByName('Rainline Milk Frog | original Naiwa easter egg');
+      expect(frogGroup).toBeDefined();
+
+      const frame = physics.sampleFrame(MILK_FROG_U);
+      const ride = createRideTelemetry(MILK_FROG_U, frame.position, frame.tangent);
+      world.update(1 / 60, 1, ride);
+
+      const hitPoint = frogTarget!.getWorldPosition(new THREE.Vector3());
+      const outcome = world.onTargetHit(MILK_FROG_TARGET_ID, hitPoint);
+      expect(outcome).toMatchObject({ id: MILK_FROG_TARGET_ID, points: 500, kind: 'frog' });
+      expect(frogTarget!.alive).toBe(false);
+      // The mascot stays visible while playing its celebration hop.
+      expect(frogGroup!.visible).toBe(true);
+
+      for (let i = 0; i < 90; i++) {
+        world.update(1 / 60, 1 + i / 60, ride);
+      }
+      // Re-hitting the spent frog returns null through the world pipeline.
+      expect(world.onTargetHit(MILK_FROG_TARGET_ID, hitPoint)).toBeNull();
+
+      // Lap reset revives the frog for the next run.
+      world.resetForLap();
+      expect(frogTarget!.alive).toBe(true);
+      expect(frogGroup!.visible).toBe(true);
+      expect(world.onTargetHit(MILK_FROG_TARGET_ID, hitPoint)).not.toBeNull();
+    } finally {
+      world.dispose();
+    }
+  });
+
+  it('T17 adds instanced trackside light layers to the two legacy routes within the draw-call budget', () => {
+    const layers: Array<{ plugin: WorldTrackPlugin; name: string; instancesPerLayer: number; meshCount: number }> = [
+      { plugin: rainlineCityWorld, name: 'Rainline trackside neon pylons', instancesPerLayer: 44, meshCount: 2 },
+      { plugin: arcaneCastleWorld, name: 'Arcane trackside lantern posts', instancesPerLayer: 36, meshCount: 3 },
+    ];
+    for (const layerSpec of layers) {
+      const physics = new CoasterSplinePhysics(layerSpec.plugin.waypoints, layerSpec.plugin.physics);
+      const world = layerSpec.plugin.mount({
+        sampleFrame: (u, out) => physics.sampleFrame(u, out),
+        trackLength: physics.totalLength,
+        mrMode: false,
+      });
+      try {
+        const layer = world.worldRoot.getObjectByName(layerSpec.name);
+        expect(layer).toBeDefined();
+        let instancedCount = 0;
+        let instancedMeshes = 0;
+        layer!.traverse((obj) => {
+          const inst = obj as THREE.InstancedMesh;
+          if (inst.isInstancedMesh) {
+            instancedMeshes += 1;
+            instancedCount += inst.count;
+          }
+        });
+        expect(instancedMeshes).toBe(layerSpec.meshCount);
+        expect(instancedCount).toBe(layerSpec.instancesPerLayer * layerSpec.meshCount);
+        expect(countRenderableDrawCalls(world.worldRoot).drawCalls).toBeLessThan(260);
+      } finally {
+        world.dispose();
+      }
+    }
+  });
+
+  it('T17 ships three valid WebP route cards rendered from the live worlds', async () => {
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: URL): Uint8Array }>('node:fs');
+    for (const file of ['rainline-city.webp', 'arcane-castle.webp', 'tidepost.webp']) {
+      const bytes = readFileSync(new URL(`../../public/routes/${file}`, import.meta.url));
+      expect(String.fromCharCode(...bytes.slice(0, 4))).toBe('RIFF');
+      expect(String.fromCharCode(...bytes.slice(8, 12))).toBe('WEBP');
+      // Real 1280x720 encoded artwork, not a placeholder.
+      expect(bytes.length).toBeGreaterThan(40_000);
+    }
   });
 
   it('Arcane Castle Express has ~950m+ closed spline, elevated viaduct & starlit lake swoop, and balanced lap time', () => {
@@ -176,7 +268,14 @@ describe('Coaster routes', () => {
       world.update(1 / 60, 1, { ...createRideTelemetry(u, frame.position, frame.tangent), targetsEnabled });
     };
     try {
-      const marks = world.getTargets();
+      const marks = world.getTargets().filter(mark => mark.kind === 'postmark');
+      const catcher = world.getTargets().find(target => target.kind === 'mail_catcher')!;
+      const point = catcher.getWorldPosition(new THREE.Vector3());
+      const rack = world.worldRoot.getObjectByName('Tidepost dispatch | dock catcher')!;
+      const bag = world.cockpitRoot.getObjectByName('Tidepost dispatch | canvas mailbag')!;
+      ride(catcher.u - .026);
+      expect(world.onTargetHit(catcher.id, point)).toBeNull();
+      expect(bag.visible).toBe(false);
       expect(marks.map((mark) => mark.id)).toEqual(['postmark-harbor', 'postmark-strait', 'postmark-grotto']);
       expect(track.totalLength).toBeCloseTo(598, -1);
       expect(track.getElevationBounds().max - track.getElevationBounds().min).toBeGreaterThan(48);
@@ -188,15 +287,74 @@ describe('Coaster routes', () => {
         ride(mark.u - .025); expect(world.onTargetHit(mark.id, point)).toMatchObject({ kind: 'postmark', points: 240 });
         expect(world.onTargetHit(mark.id, point)).toBeNull();
       }
+      ride(catcher.u - .08);
+      expect(bag.visible).toBe(true);
+      expect(world.onTargetHit(catcher.id, point)).toBeNull();
+      ride(catcher.u - .026, false);
+      expect(rack.visible).toBe(false);
+      expect(bag.visible).toBe(false);
+      expect(world.onTargetHit(catcher.id, point)).toBeNull();
+      world.setMrMode(true);
+      ride(catcher.u - .026);
+      expect(rack.visible).toBe(true);
+      expect(world.onTargetHit(catcher.id, point)).toMatchObject({kind: 'mail_catcher', points: 300});
+      expect(world.onTargetHit(catcher.id, point)).toBeNull();
+      expect(bag.parent).toBe(world.worldRoot);
+      for (let i = 0; i < 50; i++) ride(catcher.u - .021);
+      expect(bag.getWorldPosition(new THREE.Vector3()).distanceTo(point)).toBeLessThan(1);
       world.resetForLap();
       expect(marks.every((mark) => mark.alive)).toBe(true);
+      expect(catcher.alive).toBe(true);
+      expect(bag.parent).toBe(world.cockpitRoot);
+      expect(bag.visible).toBe(false);
+      ride(marks[0].u - .02);
+      world.onTargetHit(marks[0].id, point);
+      ride(catcher.u - .025);
+      expect(world.onTargetHit(catcher.id, point)?.points).toBe(100);
       const cave = world.worldRoot.getObjectByName('Tidepost sea, limestone cavern and offshore islands')!;
       world.setMrMode(true); expect(cave.visible).toBe(false); expect(world.cockpitRoot.visible).toBe(true);
       world.setMrMode(false); expect(cave.visible).toBe(true);
     } finally { world.dispose(); }
   });
 
-  for (const plugin of [nightCity2077World, arcaneCastleWorld]) {
+  it.each([false, true])('exchanges one physical bag with reduced motion %s and freezes it during pause', reduced => {
+    const media = { matches: reduced };
+    vi.stubGlobal('window', {matchMedia: () => media});
+    const physics = new CoasterSplinePhysics(tidepostWorld.waypoints, tidepostWorld.physics);
+    const world = tidepostWorld.mount({sampleFrame: (u, out) => physics.sampleFrame(u, out), trackLength: physics.totalLength, mrMode: false});
+    const advance = (u: number, dt: number) => {
+      const frame = physics.sampleFrame(u);
+      world.update(dt, 0, { ...createRideTelemetry(u, frame.position, frame.tangent), paused: dt === 0 });
+    };
+    try {
+      const first = world.getTargets()[0];
+      const catcher = world.getTargets().find(t => t.kind === 'mail_catcher')!;
+      const bag = world.cockpitRoot.getObjectByName('Tidepost dispatch | canvas mailbag')!;
+      const receipt = world.worldRoot.getObjectByName('Tidepost dispatch | receipt semaphore')!;
+      const mouth = catcher.getWorldPosition(new THREE.Vector3());
+      advance(first.u - .02, 1 / 60);
+      world.onTargetHit(first.id, new THREE.Vector3());
+      advance(catcher.u - .035, 1 / 60);
+      expect(receipt.visible).toBe(false);
+      expect(world.onTargetHit(catcher.id, mouth)?.points).toBe(100);
+      advance(catcher.u - .035, 1 / 60);
+      expect(bag.position.distanceTo(mouth) < 1).toBe(reduced);
+      expect(receipt.visible).toBe(reduced);
+      const frozen = bag.position.clone();
+      advance(catcher.u - .035, 0);
+      expect(bag.position.distanceTo(frozen)).toBeCloseTo(0);
+      advance(catcher.u - .025, .8);
+      expect(bag.position.distanceTo(mouth)).toBeLessThan(1);
+      expect(receipt.visible).toBe(true);
+      world.resetForLap();
+      advance(.005, 1 / 60);
+      expect(bag.visible).toBe(false);
+      expect(receipt.visible).toBe(false);
+      expect(catcher.inRange).toBe(false);
+    } finally { world.dispose(); vi.unstubAllGlobals(); }
+  });
+
+  for (const plugin of [rainlineCityWorld, arcaneCastleWorld]) {
     it(`mounts, animates, handles target hits, MR passthrough toggling, lap reset, and 90fps draw-call budget for ${plugin.id}`, () => {
       const physics = new CoasterSplinePhysics(plugin.waypoints, plugin.physics);
       const world = plugin.mount({

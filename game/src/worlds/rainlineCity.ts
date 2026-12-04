@@ -28,6 +28,8 @@ import {
   minDistanceToTrackXZ,
   sampleTrackLoop,
 } from './shared/trackGeometry.ts';
+import { MILK_FROG_TARGET_ID, mountMilkFrog } from './rainlineFrog.ts';
+import { mountRainlineNeonPylons } from './tracksideLights.ts';
 
 const BG_COLOR = 0x050714;
 const FOG_COLOR = 0x353646;
@@ -41,7 +43,7 @@ const TWILIGHT_DIRECTION = new THREE.Vector3(-0.52, 0.32, -0.79).normalize();
  * orbital highway spiral climb (24m -> 96m) -> 360° glowing corkscrew tunnel ->
  * hovering neon cyber-bridge finish!
  */
-const NIGHT_CITY_WAYPOINTS: ReadonlyArray<TrackWaypoint> = [
+const RAINLINE_CITY_WAYPOINTS: ReadonlyArray<TrackWaypoint> = [
   // 0-1: Hovering Sky-Station (heading -Z)
   { pos: [0, 18, 28], zone: 'station', bankOverride: 0 },
   { pos: [0, 18, -14], zone: 'station', bankOverride: 0 },
@@ -119,6 +121,8 @@ const _tmpColorCyan = new THREE.Color(0x00f5ff);
 const _tmpColorOrange = new THREE.Color(0xff7b00);
 const _tmpColorMagenta = new THREE.Color(0xff2a85);
 const _tmpColorAmber = new THREE.Color(0xffc300);
+const _tmpColorMint = new THREE.Color(0x8ff0c0);
+const _tmpColorCream = new THREE.Color(0xfff3c4);
 
 function findZoneSpan(frames: ReadonlyArray<TrackFrame>, zone: string, fallback: [number, number]): [number, number] {
   let start = -1;
@@ -132,8 +136,13 @@ function findZoneSpan(frames: ReadonlyArray<TrackFrame>, zone: string, fallback:
   return start >= 0 && end > start ? [start, end] : fallback;
 }
 
-export const nightCity2077World: WorldTrackPlugin = {
-  id: 'nightCity2077',
+/**
+ * Rainline City (canonical track id `rainlineCity`; legacy internal id
+ * `nightCity2077` is resolved by the alias table in `./index.ts` and by the
+ * cross-zone `core/trackIds.ts` contract — see docs/iterate/contracts/D-T04.md).
+ */
+export const rainlineCityWorld: WorldTrackPlugin = {
+  id: 'rainlineCity',
   theme: 'cyberpunk',
   name: {
     zh: '雨线城',
@@ -146,7 +155,7 @@ export const nightCity2077World: WorldTrackPlugin = {
   accentColor: 0x00f5ff,
   secondaryColor: 0xff2a85,
   targetLapSeconds: 75,
-  waypoints: NIGHT_CITY_WAYPOINTS,
+  waypoints: RAINLINE_CITY_WAYPOINTS,
   physics: {
     minSpeed: 9.0,
     maxSpeed: 38.0,
@@ -159,14 +168,15 @@ export const nightCity2077World: WorldTrackPlugin = {
 
   mount(ctx: WorldMountContext): WorldInstance {
     const disposables: Array<{ dispose(): void }> = [];
-    const rand = createSeededRandom(20770901);
+    // T04: Rainline-themed deterministic seed (the old 20770901 seed carried the retired brand id).
+    const rand = createSeededRandom(20261204);
 
     const worldRoot = new THREE.Group();
-    worldRoot.name = 'NightCity2077_World';
+    worldRoot.name = 'RainlineCity_World';
 
     // Automatically hidden when mrMode === true so track + car + targets float in the real room!
     const mrHiddenGroup = new THREE.Group();
-    mrHiddenGroup.name = 'NightCity2077_MrHidden';
+    mrHiddenGroup.name = 'RainlineCity_MrHidden';
     worldRoot.add(mrHiddenGroup);
 
     // ------------------------------------------------------------------------
@@ -262,7 +272,7 @@ export const nightCity2077World: WorldTrackPlugin = {
     // 4. SKY-STATION, 360° GLOWING CORKSCREW TUNNEL & HOVERING CYBER-BRIDGE
     // ------------------------------------------------------------------------
     const architectureGroup = new THREE.Group();
-    architectureGroup.name = 'NightCity_TrackLandmarks';
+    architectureGroup.name = 'RainlineCity_TrackLandmarks';
     worldRoot.add(architectureGroup);
 
     // Auto-align corkscrew neon tunnel ribs to exact physics corkscrew span!
@@ -793,6 +803,16 @@ export const nightCity2077World: WorldTrackPlugin = {
       barriers.push({ target, barsMesh, phase: i * 1.2 });
     }
 
+    // T18: original Milk Frog (奶蛙) trackside easter-egg stall on the opening straight.
+    const milkFrog = mountMilkFrog(ctx);
+    worldRoot.add(milkFrog.group);
+    targets.push(milkFrog.target);
+    targetById.set(milkFrog.target.id, milkFrog.target);
+
+    // T17: instanced neon pylon rhythm along the whole loop (2 draw calls).
+    const streetLights = mountRainlineNeonPylons(ctx);
+    worldRoot.add(streetLights.group);
+
     const setMrMode = (enabled: boolean): void => {
       mrHiddenGroup.visible = !enabled;
     };
@@ -881,6 +901,8 @@ export const nightCity2077World: WorldTrackPlugin = {
           b.barsMesh.position.y = Math.sin(elapsed * 5.0 + b.phase) * 0.14;
         }
 
+        milkFrog.update(dt, elapsed);
+
         if (muzzleRecoil > 0.001) {
           muzzleRecoil = Math.max(0, muzzleRecoil - dt * 6.0);
           for (const tip of emitterTips) {
@@ -894,6 +916,33 @@ export const nightCity2077World: WorldTrackPlugin = {
       onTargetHit(id: string, hitPoint: THREE.Vector3): HitOutcome | null {
         const target = targetById.get(id);
         if (!target || !target.alive) return null;
+
+        // T18 Milk Frog: the mascot stays on its stall and plays its own hop;
+        // the world emits a milk/mint burst instead of the generic target pop.
+        if (id === MILK_FROG_TARGET_ID) {
+          const frogOutcome = milkFrog.hit();
+          if (frogOutcome) {
+            fxPool.spawnBurst(
+              hitPoint,
+              {
+                count: 96,
+                primaryColor: _tmpColorMint,
+                secondaryColor: _tmpColorCream,
+                speedMin: 5,
+                speedMax: 20,
+                sizeMin: 0.28,
+                sizeMax: 0.72,
+                lifetimeMin: 0.45,
+                lifetimeMax: 1.0,
+                gravity: -4.2,
+                ringScale: 8.5,
+                hexRing: false,
+              },
+              lastViewerPos,
+            );
+          }
+          return frogOutcome;
+        }
 
         target.alive = false;
         target.mesh.visible = false;
@@ -979,9 +1028,12 @@ export const nightCity2077World: WorldTrackPlugin = {
           t.alive = true;
           t.mesh.visible = true;
         }
+        milkFrog.reset();
       },
 
       dispose(): void {
+        milkFrog.dispose();
+        streetLights.dispose();
         fxPool.dispose();
         for (const d of disposables) {
           d.dispose();

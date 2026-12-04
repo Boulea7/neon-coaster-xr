@@ -17,18 +17,19 @@ const ZH_CN = {
   launching: '正在打开沉浸体验…',
   browserLaunch: '请在头显浏览器中点「开始乘坐」。',
   launchFailed: '未能开始沉浸体验。可以重试或选择窗口模式。',
-  xrUnsupported: '此浏览器仅支持窗口模式。',
+  xrHeadsetGuidance: '当前浏览器只能窗口游玩。在 PICO 头显浏览器中打开本页，即可进入沉浸 VR 或透视 MR。',
   graphicsError: '此窗口无法运行 3D 画面。请开启硬件加速，或在头显浏览器中打开。',
-  trackNames: { nightCity2077: '雨线城', arcaneCastle: '魔导城堡', tidepost: '潮汐邮路' },
-  trackShort: { nightCity2077: '雨线城', arcaneCastle: '魔导城堡', tidepost: '潮汐邮路' },
+  trackNames: { rainlineCity:'雨线城', arcaneCastle: '魔导城堡', tidepost: '潮汐邮路' },
+  trackShort: { rainlineCity:'雨线城', arcaneCastle: '魔导城堡', tidepost: '潮汐邮路' },
   tidepostSections: { harbor: '归帆港', strait: '砂岩海峡', grotto: '蓝潮洞' },
-  mailHint: '瞄准沿途的三座邮戳牌。集齐一套，额外获得 600 分。',
-  mailKeyboardHint: '点按三座邮戳牌，或在靠近时按空格盖章。集齐额外获得 600 分。',
+  mailHint: '沿途瞄准邮戳牌盖章，返港时瞄准码头的红白接收环交袋。',
+  mailKeyboardHint: '点按邮戳牌盖章，返港时点红白接收环交袋。靠近时也可按空格。',
   stampKey: '空格',
   mailPostcard: '途经归帆港、砂岩海峡和蓝潮洞。',
   postmarks: '邮戳',
   mailSetComplete: '三枚邮戳集齐 · +600',
   mailDelivered: '海邮已送达',
+  mailNotDelivered: '本圈未交袋',
   comfortLabels: { full_vr: '完整视野', comfort_vignette: '舒适视野', mr_passthrough: '透视座舱' },
   enterVr: '沉浸 VR',
   enterMr: '透视 MR',
@@ -48,7 +49,22 @@ const ZH_CN = {
   soundOff: '声音关',
   langToggle: 'English',
   controlsHintDesktop: '拖动可环顾四周，点按目标或按空格射击。按 P 暂停。',
-  controlsHintXr: '用手柄或捏合选择目标。座舱面板可以暂停乘坐或返回站台。',
+  controlsHintXr: '用手柄射线瞄准、扳机选择目标，握持键触发慢动作；没有手柄时可用屏幕中心凝视瞄准。座舱面板可暂停乘坐或返回站台。',
+  controlsHintScenicDesktop: '静谧观光模式没有目标：拖动环顾四周，按 P 暂停即可。',
+  controlsHintScenicXr: '静谧观光模式：转头即可环顾风景，手柄射线可操作座舱面板，也可暂停或返回站台。',
+  onboardingTitle: '第一次乘坐？三步上手',
+  onboardingStepRouteTitle: '第 1 步 · 选择路线',
+  onboardingStepRouteText: '在三张路线卡中选一条：雨线城、魔导城堡或潮汐邮路。',
+  onboardingStepStartTitle: '第 2 步 · 开始乘坐',
+  onboardingStepStartText: '点「开始乘坐」进入窗口骑行；在 PICO 头显浏览器中还可选沉浸 VR 或透视 MR。',
+  onboardingStepAimTitle: '第 3 步 · 瞄准与操作',
+  onboardingStepAimText: '骑行中拖动环顾，点按目标或按空格射击，按 P 暂停。潮汐邮路要瞄准邮戳牌盖章。',
+  onboardingKeyDrag: '拖动',
+  onboardingNext: '下一步',
+  onboardingFinish: '开始骑行',
+  onboardingPrev: '上一步',
+  onboardingSkip: '跳过引导',
+  replayGuide: '重看新手引导',
   toastBoostCyber: '加速',
   toastBoostArcane: '加速',
   toastBreachCyber: '慢动作已开启',
@@ -63,6 +79,35 @@ const ZH_CN = {
   zoneTunnel: '隧道',
   zoneScenic: '观景段',
   statusMrActive: '透视座舱',
+  launchConfirmTitleVr: '准备进入沉浸 VR',
+  launchConfirmTitleMr: '准备进入透视 MR',
+  launchConfirmHint: '确认后将请求头显沉浸会话。若在安卓壳内打开，会转交 PICO 头显浏览器完成这一步。',
+  launchConfirmOkVr: '进入沉浸 VR',
+  launchConfirmOkMr: '进入透视 MR',
+  cockpitSpatialEntry: '空间面板',
+  spatialTabLeaderboard: '排行榜',
+  spatialTabTitles: '称号墙',
+  spatialTabRoutes: '路线地图',
+  spatialEmptyBoard: '还没有成绩，完成一圈后即可上榜。',
+  spatialBestScore: '最佳分',
+  spatialBestLap: '最佳圈速',
+  spatialPostmarks: '邮戳',
+  spatialLapTime: '圈速',
+  exportPostcard: '导出邮戳明信片',
+  postcardExported: '明信片已生成，正在打开分享…',
+  postcardShareCancelled: '已取消分享',
+  postcardBridgeUnavailable: '分享不可用，明信片已改为下载',
+  postcardFailed: '明信片导出失败，请重试',
+  photoMode: '拍照模式',
+  capturePhoto: '拍照',
+  photoExit: '退出拍照',
+  photoToggleHud: '隐藏 HUD',
+  photoShowHud: '显示 HUD',
+  photoHint: '移动视角构图，点快门保存 1920×1080 照片',
+  photoCaptured: '照片已导出',
+  photoNoFrame: '画面尚未就绪，请稍后再拍',
+  photoFailed: '照片导出失败，请重试',
+  frogFound: '呱！发现原创奶蛙',
 };
 
 export type UiDictionary = typeof ZH_CN;
@@ -85,18 +130,19 @@ const EN_US: UiDictionary = {
   launching: 'Opening immersive view…',
   browserLaunch: 'Select Start ride in the headset browser.',
   launchFailed: 'Immersive view could not start. Try again or choose Window.',
-  xrUnsupported: 'This browser supports window mode only.',
+  xrHeadsetGuidance: 'Window mode only in this browser. Open this page in the PICO headset browser to enter immersive VR or passthrough MR.',
   graphicsError: '3D graphics are unavailable. Enable hardware acceleration or open this game in the headset browser.',
-  trackNames: { nightCity2077: 'Rainline City', arcaneCastle: 'Arcane Castle', tidepost: 'Tidepost Run' },
-  trackShort: { nightCity2077: 'Rainline City', arcaneCastle: 'Arcane Castle', tidepost: 'Tidepost Run' },
+  trackNames: { rainlineCity:'Rainline City', arcaneCastle: 'Arcane Castle', tidepost: 'Tidepost Run' },
+  trackShort: { rainlineCity:'Rainline City', arcaneCastle: 'Arcane Castle', tidepost: 'Tidepost Run' },
   tidepostSections: { harbor: 'Harbour Light', strait: 'Sandstone Strait', grotto: 'Blue Grotto' },
-  mailHint: 'Aim at the three postmark boards along the track. Collect the set for 600 bonus points.',
-  mailKeyboardHint: 'Click each postmark board or press Space as it approaches. Collect all three for 600 bonus points.',
+  mailHint: 'Aim at the postmark boards. On your return, aim at the red-and-cream dock hoop to deliver the bag.',
+  mailKeyboardHint: 'Click the postmark boards, then the red-and-cream dock hoop to deliver. Space also works as you approach.',
   stampKey: 'Space',
   mailPostcard: 'Ride through Harbour Light, Sandstone Strait and the Blue Grotto.',
   postmarks: 'Postmarks',
   mailSetComplete: 'All three postmarks · +600',
   mailDelivered: 'Mail delivered',
+  mailNotDelivered: 'Bag not delivered',
   comfortLabels: { full_vr: 'Full view', comfort_vignette: 'Comfort view', mr_passthrough: 'Passthrough' },
   enterVr: 'Immersive VR',
   enterMr: 'Passthrough MR',
@@ -116,7 +162,22 @@ const EN_US: UiDictionary = {
   soundOff: 'Sound off',
   langToggle: '简体中文',
   controlsHintDesktop: 'Drag to look around. Click a target or press Space to shoot. Press P to pause.',
-  controlsHintXr: 'Select a target with a controller or pinch. Use the cockpit panel to pause or return to the station.',
+  controlsHintXr: 'Aim with the controller ray and pull the trigger to select; the grip triggers slow motion. Without a controller, center-gaze aiming works. The cockpit panel pauses the ride or returns to the station.',
+  controlsHintScenicDesktop: 'Scenic mode has no targets: drag to look around and press P to pause.',
+  controlsHintScenicXr: 'Scenic mode: look around with your head; the controller ray operates the cockpit panel to pause or return to the station.',
+  onboardingTitle: 'First ride? Three quick steps',
+  onboardingStepRouteTitle: 'Step 1 · Choose a track',
+  onboardingStepRouteText: 'Pick one of the three route cards: Rainline City, Arcane Castle or Tidepost Run.',
+  onboardingStepStartTitle: 'Step 2 · Start the ride',
+  onboardingStepStartText: 'Press Start ride for a windowed ride; in the PICO headset browser you can also choose immersive VR or passthrough MR.',
+  onboardingStepAimTitle: 'Step 3 · Aim and controls',
+  onboardingStepAimText: 'While riding, drag to look, click a target or press Space to fire, and press P to pause. On Tidepost Run, aim at postmark boards to stamp them.',
+  onboardingKeyDrag: 'Drag',
+  onboardingNext: 'Next',
+  onboardingFinish: 'Start riding',
+  onboardingPrev: 'Back',
+  onboardingSkip: 'Skip tour',
+  replayGuide: 'Replay tutorial',
   toastBoostCyber: 'Boost',
   toastBoostArcane: 'Boost',
   toastBreachCyber: 'Slow motion on',
@@ -131,6 +192,35 @@ const EN_US: UiDictionary = {
   zoneTunnel: 'Tunnel',
   zoneScenic: 'Scenic section',
   statusMrActive: 'Passthrough',
+  launchConfirmTitleVr: 'Ready for Immersive VR',
+  launchConfirmTitleMr: 'Ready for Passthrough MR',
+  launchConfirmHint: 'Confirm to request the headset immersive session. Inside the Android shell this hands off to the PICO headset browser for the final step.',
+  launchConfirmOkVr: 'Enter Immersive VR',
+  launchConfirmOkMr: 'Enter Passthrough MR',
+  cockpitSpatialEntry: 'Spatial panels',
+  spatialTabLeaderboard: 'Leaderboard',
+  spatialTabTitles: 'Title wall',
+  spatialTabRoutes: 'Route map',
+  spatialEmptyBoard: 'No scores yet — finish a lap to reach the board.',
+  spatialBestScore: 'Best score',
+  spatialBestLap: 'Best lap',
+  spatialPostmarks: 'Postmarks',
+  spatialLapTime: 'Lap',
+  exportPostcard: 'Export postcard',
+  postcardExported: 'Postcard ready — opening share…',
+  postcardShareCancelled: 'Share cancelled',
+  postcardBridgeUnavailable: 'Sharing unavailable — postcard downloaded instead',
+  postcardFailed: 'Postcard export failed, please try again',
+  photoMode: 'Photo mode',
+  capturePhoto: 'Capture',
+  photoExit: 'Exit photo',
+  photoToggleHud: 'Hide HUD',
+  photoShowHud: 'Show HUD',
+  photoHint: 'Frame your shot and tap the shutter to save a 1920×1080 photo',
+  photoCaptured: 'Photo exported',
+  photoNoFrame: 'Frame not ready yet — try again in a moment',
+  photoFailed: 'Photo export failed, please try again',
+  frogFound: 'Ribbit! Original Milk Frog found',
 };
 
 export function getDictionary(locale: Locale): UiDictionary {
@@ -140,4 +230,33 @@ export function getDictionary(locale: Locale): UiDictionary {
 export function resolveInitialLocale(search?: string): Locale {
   const param = new URLSearchParams(search).get('lang')?.toLowerCase();
   return param === 'en' || param === 'en-us' ? 'en-US' : 'zh-CN';
+}
+
+export interface DiagnosticNoteInput {
+  /** An explicit launch-flow note (launching / browser handoff / failure). */
+  readonly launchNote?: TextKey;
+  /** Whether XR capability detection has completed. */
+  readonly xrSupportKnown: boolean;
+  /** A URL/display preference asked for immersive mode but it fell back to window. */
+  readonly requestedUnavailable?: boolean;
+  /** Whether the settings panel is currently open. */
+  readonly showingSettings: boolean;
+  readonly vrAvailable: boolean;
+  readonly arAvailable: boolean;
+}
+
+/**
+ * Resolves the launch-status message for the diagnostic area. Explicit
+ * launch notes always win. When XR support is known but no immersive mode is
+ * available, the dead-end "window mode only" line is replaced by scenario
+ * guidance telling the user to open the page in the headset browser.
+ */
+export function resolveDiagnosticNote(input: DiagnosticNoteInput): TextKey | undefined {
+  if (input.launchNote) return input.launchNote;
+  if (!input.xrSupportKnown) return undefined;
+  const noImmersive = !input.vrAvailable && !input.arAvailable;
+  if (input.requestedUnavailable || (input.showingSettings && noImmersive)) {
+    return 'xrHeadsetGuidance';
+  }
+  return undefined;
 }

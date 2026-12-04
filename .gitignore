@@ -14,10 +14,14 @@ Thumbs.db
 *.p12
 *.jks
 *.keystore
+# T03 release signing material (template is android/keystore.properties.example)
+keystore.properties
+android/keystore.properties
 
 # Node / Vite / WebXR Game
 node_modules/
-game/node_modules/
+# No trailing slash: also ignore the node_modules symlink used by isolated worktrees.
+game/node_modules
 game/dist/
 game/.vite/
 game/coverage/
@@ -29,11 +33,18 @@ yarn-error.log*
 pnpm-debug.log*
 
 # Android / Gradle
+.gradle/
+.kotlin/
 android/.gradle/
 android/.kotlin/
 android/build/
 android/app/build/
-android/app/src/main/assets/web/
+# The offline WebXR bundle synced into assets/web is COMMITTED on purpose:
+# the Vibe Lab cloud build checks out the pinned commit and does not run Node,
+# so it must package the pre-built game-dist. Refresh it via the syncWebGameDist
+# task after rebuilding game/ (see android/tools/CLOUD_BUILD.md).
+# android/app/src/main/assets/web/ is therefore intentionally tracked.
+/local.properties
 android/local.properties
 android/captures/
 *.apk

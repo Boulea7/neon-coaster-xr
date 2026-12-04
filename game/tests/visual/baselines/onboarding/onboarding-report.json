@@ -1,0 +1,191 @@
+{
+  "task": "T10",
+  "generatedAt": "2026-12-04T13:44:16.047Z",
+  "updateMode": true,
+  "shots": [
+    {
+      "name": "onboarding-zh-step1",
+      "file": "onboarding-zh-step1.png",
+      "bytes": 224207
+    },
+    {
+      "name": "onboarding-zh-step2",
+      "file": "onboarding-zh-step2.png",
+      "bytes": 225920
+    },
+    {
+      "name": "onboarding-zh-step3",
+      "file": "onboarding-zh-step3.png",
+      "bytes": 230659
+    },
+    {
+      "name": "onboarding-zh-finished",
+      "file": "onboarding-zh-finished.png",
+      "bytes": 378491
+    },
+    {
+      "name": "onboarding-zh-reload-hidden",
+      "file": "onboarding-zh-reload-hidden.png",
+      "bytes": 378491
+    },
+    {
+      "name": "onboarding-replay-from-settings",
+      "file": "onboarding-replay-from-settings.png",
+      "bytes": 224207
+    },
+    {
+      "name": "onboarding-en-step1",
+      "file": "onboarding-en-step1.png",
+      "bytes": 226345
+    },
+    {
+      "name": "onboarding-en-step3",
+      "file": "onboarding-en-step3.png",
+      "bytes": 236724
+    }
+  ],
+  "assertions": [
+    {
+      "name": "zh tour visible on first run",
+      "pass": true,
+      "detail": {
+        "hidden": false,
+        "stepTitle": "第 1 步 · 选择路线",
+        "text": "在三张路线卡中选一条：雨线城、魔导城堡或潮汐邮路。",
+        "nextLabel": "下一步",
+        "prevHidden": true,
+        "keysHidden": true,
+        "activeDot": "0",
+        "storage": null,
+        "replayExists": true
+      }
+    },
+    {
+      "name": "zh step 1 title",
+      "pass": true,
+      "detail": "第 1 步 · 选择路线"
+    },
+    {
+      "name": "zh step1 next label",
+      "pass": true,
+      "detail": "下一步"
+    },
+    {
+      "name": "zh step1 prev hidden",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "zh no completion stored yet",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "zh step 2 title",
+      "pass": true,
+      "detail": "第 2 步 · 开始乘坐"
+    },
+    {
+      "name": "zh step2 prev visible",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "zh active dot 1",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "zh step 3 title",
+      "pass": true,
+      "detail": "第 3 步 · 瞄准与操作"
+    },
+    {
+      "name": "zh step3 key chips visible",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "zh final next label is finish",
+      "pass": true,
+      "detail": "开始骑行"
+    },
+    {
+      "name": "zh tour closed after finish",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "zh completion persisted",
+      "pass": true,
+      "detail": "done"
+    },
+    {
+      "name": "zh tour stays closed after reload",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "replay opens tour",
+      "pass": true,
+      "detail": {
+        "hidden": false,
+        "stepTitle": "第 1 步 · 选择路线",
+        "text": "在三张路线卡中选一条：雨线城、魔导城堡或潮汐邮路。",
+        "nextLabel": "下一步",
+        "prevHidden": true,
+        "keysHidden": true,
+        "activeDot": "0",
+        "storage": "done",
+        "replayExists": true
+      }
+    },
+    {
+      "name": "skip closes replay tour",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "en tour visible",
+      "pass": true,
+      "detail": {
+        "hidden": false,
+        "stepTitle": "Step 1 · Choose a track",
+        "text": "Pick one of the three route cards: Rainline City, Arcane Castle or Tidepost Run.",
+        "nextLabel": "Next",
+        "prevHidden": true,
+        "keysHidden": true,
+        "activeDot": "0",
+        "storage": null,
+        "replayExists": true
+      }
+    },
+    {
+      "name": "en step 1 title",
+      "pass": true,
+      "detail": "Step 1 · Choose a track"
+    },
+    {
+      "name": "en next label",
+      "pass": true,
+      "detail": "Next"
+    },
+    {
+      "name": "en step 3 title",
+      "pass": true,
+      "detail": "Step 3 · Aim and controls"
+    },
+    {
+      "name": "en finish label",
+      "pass": true,
+      "detail": "Start riding"
+    },
+    {
+      "name": "en key chips visible",
+      "pass": true,
+      "detail": false
+    }
+  ],
+  "diffs": [],
+  "failures": 0
+}

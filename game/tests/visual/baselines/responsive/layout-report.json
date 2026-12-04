@@ -1,0 +1,1363 @@
+{
+  "task": "T09",
+  "generatedAt": "2026-12-04T13:42:41.185Z",
+  "shots": [
+    {
+      "name": "responsive-320-zh",
+      "file": "responsive-320-zh.png",
+      "bytes": 220008,
+      "layout": {
+        "viewport": {
+          "w": 320,
+          "h": 568
+        },
+        "settingsRect": {
+          "x": 233,
+          "y": 271.046875,
+          "w": 56,
+          "h": 56,
+          "top": 271.046875,
+          "bottom": 327.046875,
+          "left": 233,
+          "right": 289
+        },
+        "settingsInViewport": true,
+        "settingsHit": "btn-settings",
+        "settingsHitButton": true,
+        "sheetRect": {
+          "x": 14,
+          "y": 261.046875,
+          "w": 292,
+          "h": 292.953125,
+          "top": 261.046875,
+          "bottom": 554,
+          "left": 14,
+          "right": 306
+        },
+        "sheetInViewport": true,
+        "routeNames": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          }
+        ],
+        "routeGridFits": true,
+        "selects": [
+          {
+            "id": "display",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "challenge",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "language",
+            "appearance": "none",
+            "chevron": true
+          }
+        ],
+        "headerPosition": "sticky",
+        "sheetScrollable": false
+      },
+      "scrolled": null
+    },
+    {
+      "name": "responsive-320-en",
+      "file": "responsive-320-en.png",
+      "bytes": 212860,
+      "layout": {
+        "viewport": {
+          "w": 320,
+          "h": 568
+        },
+        "settingsRect": {
+          "x": 233,
+          "y": 254.15625,
+          "w": 56,
+          "h": 56,
+          "top": 254.15625,
+          "bottom": 310.15625,
+          "left": 233,
+          "right": 289
+        },
+        "settingsInViewport": true,
+        "settingsHit": "btn-settings",
+        "settingsHitButton": true,
+        "sheetRect": {
+          "x": 14,
+          "y": 244.15625,
+          "w": 292,
+          "h": 309.84375,
+          "top": 244.15625,
+          "bottom": 554,
+          "left": 14,
+          "right": 306
+        },
+        "sheetInViewport": true,
+        "routeNames": [
+          {
+            "text": "Rainline City",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          },
+          {
+            "text": "Arcane Castle",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          },
+          {
+            "text": "Tidepost Run",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          }
+        ],
+        "routeGridFits": true,
+        "selects": [
+          {
+            "id": "display",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "challenge",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "language",
+            "appearance": "none",
+            "chevron": true
+          }
+        ],
+        "headerPosition": "sticky",
+        "sheetScrollable": false
+      },
+      "scrolled": null
+    },
+    {
+      "name": "responsive-375-zh",
+      "file": "responsive-375-zh.png",
+      "bytes": 302228,
+      "layout": {
+        "viewport": {
+          "w": 375,
+          "h": 667
+        },
+        "settingsRect": {
+          "x": 288,
+          "y": 357.671875,
+          "w": 56,
+          "h": 56,
+          "top": 357.671875,
+          "bottom": 413.671875,
+          "left": 288,
+          "right": 344
+        },
+        "settingsInViewport": true,
+        "settingsHit": "btn-settings",
+        "settingsHitButton": true,
+        "sheetRect": {
+          "x": 14,
+          "y": 347.671875,
+          "w": 347,
+          "h": 305.328125,
+          "top": 347.671875,
+          "bottom": 653,
+          "left": 14,
+          "right": 361
+        },
+        "sheetInViewport": true,
+        "routeNames": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          }
+        ],
+        "routeGridFits": true,
+        "selects": [
+          {
+            "id": "display",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "challenge",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "language",
+            "appearance": "none",
+            "chevron": true
+          }
+        ],
+        "headerPosition": "sticky",
+        "sheetScrollable": false
+      },
+      "scrolled": null
+    },
+    {
+      "name": "responsive-375-en",
+      "file": "responsive-375-en.png",
+      "bytes": 303110,
+      "layout": {
+        "viewport": {
+          "w": 375,
+          "h": 667
+        },
+        "settingsRect": {
+          "x": 288,
+          "y": 357.671875,
+          "w": 56,
+          "h": 56,
+          "top": 357.671875,
+          "bottom": 413.671875,
+          "left": 288,
+          "right": 344
+        },
+        "settingsInViewport": true,
+        "settingsHit": "btn-settings",
+        "settingsHitButton": true,
+        "sheetRect": {
+          "x": 14,
+          "y": 347.671875,
+          "w": 347,
+          "h": 305.328125,
+          "top": 347.671875,
+          "bottom": 653,
+          "left": 14,
+          "right": 361
+        },
+        "sheetInViewport": true,
+        "routeNames": [
+          {
+            "text": "Rainline City",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          },
+          {
+            "text": "Arcane Castle",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          },
+          {
+            "text": "Tidepost Run",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          }
+        ],
+        "routeGridFits": true,
+        "selects": [
+          {
+            "id": "display",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "challenge",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "language",
+            "appearance": "none",
+            "chevron": true
+          }
+        ],
+        "headerPosition": "sticky",
+        "sheetScrollable": false
+      },
+      "scrolled": null
+    },
+    {
+      "name": "responsive-390-zh",
+      "file": "responsive-390-zh.png",
+      "bytes": 378491,
+      "layout": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "settingsRect": {
+          "x": 303,
+          "y": 531.859375,
+          "w": 56,
+          "h": 56,
+          "top": 531.859375,
+          "bottom": 587.859375,
+          "left": 303,
+          "right": 359
+        },
+        "settingsInViewport": true,
+        "settingsHit": "btn-settings",
+        "settingsHitButton": true,
+        "sheetRect": {
+          "x": 14,
+          "y": 521.859375,
+          "w": 362,
+          "h": 308.140625,
+          "top": 521.859375,
+          "bottom": 830,
+          "left": 14,
+          "right": 376
+        },
+        "sheetInViewport": true,
+        "routeNames": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          }
+        ],
+        "routeGridFits": true,
+        "selects": [
+          {
+            "id": "display",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "challenge",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "language",
+            "appearance": "none",
+            "chevron": true
+          }
+        ],
+        "headerPosition": "sticky",
+        "sheetScrollable": false
+      },
+      "scrolled": null
+    },
+    {
+      "name": "responsive-390-en",
+      "file": "responsive-390-en.png",
+      "bytes": 379410,
+      "layout": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "settingsRect": {
+          "x": 303,
+          "y": 531.859375,
+          "w": 56,
+          "h": 56,
+          "top": 531.859375,
+          "bottom": 587.859375,
+          "left": 303,
+          "right": 359
+        },
+        "settingsInViewport": true,
+        "settingsHit": "btn-settings",
+        "settingsHitButton": true,
+        "sheetRect": {
+          "x": 14,
+          "y": 521.859375,
+          "w": 362,
+          "h": 308.140625,
+          "top": 521.859375,
+          "bottom": 830,
+          "left": 14,
+          "right": 376
+        },
+        "sheetInViewport": true,
+        "routeNames": [
+          {
+            "text": "Rainline City",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          },
+          {
+            "text": "Arcane Castle",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          },
+          {
+            "text": "Tidepost Run",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          }
+        ],
+        "routeGridFits": true,
+        "selects": [
+          {
+            "id": "display",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "challenge",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "language",
+            "appearance": "none",
+            "chevron": true
+          }
+        ],
+        "headerPosition": "sticky",
+        "sheetScrollable": false
+      },
+      "scrolled": null
+    },
+    {
+      "name": "responsive-400x300-station",
+      "file": "responsive-400x300-station.png",
+      "bytes": 111617,
+      "layout": {
+        "viewport": {
+          "w": 400,
+          "h": 300
+        },
+        "settingsRect": {
+          "x": 317,
+          "y": 16,
+          "w": 56,
+          "h": 56,
+          "top": 16,
+          "bottom": 72,
+          "left": 317,
+          "right": 373
+        },
+        "settingsInViewport": true,
+        "settingsHit": "btn-settings",
+        "settingsHitButton": true,
+        "sheetRect": {
+          "x": 10,
+          "y": 10,
+          "w": 380,
+          "h": 280,
+          "top": 10,
+          "bottom": 290,
+          "left": 10,
+          "right": 390
+        },
+        "sheetInViewport": true,
+        "routeNames": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 110,
+            "clientWidth": 110,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 110,
+            "clientWidth": 110,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 110,
+            "clientWidth": 110,
+            "overflow": false
+          }
+        ],
+        "routeGridFits": true,
+        "selects": [
+          {
+            "id": "display",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "challenge",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "language",
+            "appearance": "none",
+            "chevron": true
+          }
+        ],
+        "headerPosition": "sticky",
+        "sheetScrollable": false
+      },
+      "scrolled": null
+    },
+    {
+      "name": "responsive-400x300-settings",
+      "file": "responsive-400x300-settings.png",
+      "bytes": 76118,
+      "layout": {
+        "viewport": {
+          "w": 400,
+          "h": 300
+        },
+        "settingsRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "settingsInViewport": true,
+        "settingsHit": "station-backdrop",
+        "settingsHitButton": false,
+        "sheetRect": {
+          "x": 10,
+          "y": 10,
+          "w": 380,
+          "h": 280,
+          "top": 10,
+          "bottom": 290,
+          "left": 10,
+          "right": 390
+        },
+        "sheetInViewport": true,
+        "routeNames": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          }
+        ],
+        "routeGridFits": true,
+        "selects": [
+          {
+            "id": "display",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "challenge",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "language",
+            "appearance": "none",
+            "chevron": true
+          }
+        ],
+        "headerPosition": "sticky",
+        "sheetScrollable": true
+      },
+      "scrolled": null
+    },
+    {
+      "name": "responsive-400x300-settings-scrolled",
+      "file": "responsive-400x300-settings-scrolled.png",
+      "bytes": 86487,
+      "layout": {
+        "viewport": {
+          "w": 400,
+          "h": 300
+        },
+        "settingsRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "settingsInViewport": true,
+        "settingsHit": "station-backdrop",
+        "settingsHitButton": false,
+        "sheetRect": {
+          "x": 10,
+          "y": 10,
+          "w": 380,
+          "h": 280,
+          "top": 10,
+          "bottom": 290,
+          "left": 10,
+          "right": 390
+        },
+        "sheetInViewport": true,
+        "routeNames": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          }
+        ],
+        "routeGridFits": true,
+        "selects": [
+          {
+            "id": "display",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "challenge",
+            "appearance": "none",
+            "chevron": true
+          },
+          {
+            "id": "language",
+            "appearance": "none",
+            "chevron": true
+          }
+        ],
+        "headerPosition": "sticky",
+        "sheetScrollable": true
+      },
+      "scrolled": {
+        "scrollTop": 175,
+        "sheetTop": 10,
+        "headerTop": 10,
+        "headerRect": {
+          "top": 10,
+          "bottom": 72,
+          "left": 10,
+          "right": 390
+        },
+        "backRect": {
+          "top": 16,
+          "bottom": 72,
+          "left": 317,
+          "right": 373
+        },
+        "backInViewport": true,
+        "headerPinsToSheetTop": true,
+        "headerPosition": "sticky"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "shot": "responsive-320-zh",
+      "name": "route-name-no-overflow:雨线城",
+      "pass": true,
+      "detail": {
+        "text": "雨线城",
+        "scrollWidth": 81,
+        "clientWidth": 81,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-320-zh",
+      "name": "route-name-no-overflow:魔导城堡",
+      "pass": true,
+      "detail": {
+        "text": "魔导城堡",
+        "scrollWidth": 81,
+        "clientWidth": 81,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-320-zh",
+      "name": "route-name-no-overflow:潮汐邮路",
+      "pass": true,
+      "detail": {
+        "text": "潮汐邮路",
+        "scrollWidth": 81,
+        "clientWidth": 81,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-320-zh",
+      "name": "route-grid-fits-viewport",
+      "pass": true,
+      "detail": {
+        "right": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "shot": "responsive-320-en",
+      "name": "route-name-no-overflow:Rainline City",
+      "pass": true,
+      "detail": {
+        "text": "Rainline City",
+        "scrollWidth": 81,
+        "clientWidth": 81,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-320-en",
+      "name": "route-name-no-overflow:Arcane Castle",
+      "pass": true,
+      "detail": {
+        "text": "Arcane Castle",
+        "scrollWidth": 81,
+        "clientWidth": 81,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-320-en",
+      "name": "route-name-no-overflow:Tidepost Run",
+      "pass": true,
+      "detail": {
+        "text": "Tidepost Run",
+        "scrollWidth": 81,
+        "clientWidth": 81,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-320-en",
+      "name": "route-grid-fits-viewport",
+      "pass": true,
+      "detail": {
+        "right": [
+          {
+            "text": "Rainline City",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          },
+          {
+            "text": "Arcane Castle",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          },
+          {
+            "text": "Tidepost Run",
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "shot": "responsive-375-zh",
+      "name": "route-name-no-overflow:雨线城",
+      "pass": true,
+      "detail": {
+        "text": "雨线城",
+        "scrollWidth": 99,
+        "clientWidth": 99,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-375-zh",
+      "name": "route-name-no-overflow:魔导城堡",
+      "pass": true,
+      "detail": {
+        "text": "魔导城堡",
+        "scrollWidth": 99,
+        "clientWidth": 99,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-375-zh",
+      "name": "route-name-no-overflow:潮汐邮路",
+      "pass": true,
+      "detail": {
+        "text": "潮汐邮路",
+        "scrollWidth": 99,
+        "clientWidth": 99,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-375-zh",
+      "name": "route-grid-fits-viewport",
+      "pass": true,
+      "detail": {
+        "right": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "shot": "responsive-375-en",
+      "name": "route-name-no-overflow:Rainline City",
+      "pass": true,
+      "detail": {
+        "text": "Rainline City",
+        "scrollWidth": 99,
+        "clientWidth": 99,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-375-en",
+      "name": "route-name-no-overflow:Arcane Castle",
+      "pass": true,
+      "detail": {
+        "text": "Arcane Castle",
+        "scrollWidth": 99,
+        "clientWidth": 99,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-375-en",
+      "name": "route-name-no-overflow:Tidepost Run",
+      "pass": true,
+      "detail": {
+        "text": "Tidepost Run",
+        "scrollWidth": 99,
+        "clientWidth": 99,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-375-en",
+      "name": "route-grid-fits-viewport",
+      "pass": true,
+      "detail": {
+        "right": [
+          {
+            "text": "Rainline City",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          },
+          {
+            "text": "Arcane Castle",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          },
+          {
+            "text": "Tidepost Run",
+            "scrollWidth": 99,
+            "clientWidth": 99,
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "shot": "responsive-390-zh",
+      "name": "route-name-no-overflow:雨线城",
+      "pass": true,
+      "detail": {
+        "text": "雨线城",
+        "scrollWidth": 104,
+        "clientWidth": 104,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-390-zh",
+      "name": "route-name-no-overflow:魔导城堡",
+      "pass": true,
+      "detail": {
+        "text": "魔导城堡",
+        "scrollWidth": 104,
+        "clientWidth": 104,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-390-zh",
+      "name": "route-name-no-overflow:潮汐邮路",
+      "pass": true,
+      "detail": {
+        "text": "潮汐邮路",
+        "scrollWidth": 104,
+        "clientWidth": 104,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-390-zh",
+      "name": "route-grid-fits-viewport",
+      "pass": true,
+      "detail": {
+        "right": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "shot": "responsive-390-en",
+      "name": "route-name-no-overflow:Rainline City",
+      "pass": true,
+      "detail": {
+        "text": "Rainline City",
+        "scrollWidth": 104,
+        "clientWidth": 104,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-390-en",
+      "name": "route-name-no-overflow:Arcane Castle",
+      "pass": true,
+      "detail": {
+        "text": "Arcane Castle",
+        "scrollWidth": 104,
+        "clientWidth": 104,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-390-en",
+      "name": "route-name-no-overflow:Tidepost Run",
+      "pass": true,
+      "detail": {
+        "text": "Tidepost Run",
+        "scrollWidth": 104,
+        "clientWidth": 104,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-390-en",
+      "name": "route-grid-fits-viewport",
+      "pass": true,
+      "detail": {
+        "right": [
+          {
+            "text": "Rainline City",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          },
+          {
+            "text": "Arcane Castle",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          },
+          {
+            "text": "Tidepost Run",
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "shot": "responsive-400x300-station",
+      "name": "route-name-no-overflow:雨线城",
+      "pass": true,
+      "detail": {
+        "text": "雨线城",
+        "scrollWidth": 110,
+        "clientWidth": 110,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-400x300-station",
+      "name": "route-name-no-overflow:魔导城堡",
+      "pass": true,
+      "detail": {
+        "text": "魔导城堡",
+        "scrollWidth": 110,
+        "clientWidth": 110,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-400x300-station",
+      "name": "route-name-no-overflow:潮汐邮路",
+      "pass": true,
+      "detail": {
+        "text": "潮汐邮路",
+        "scrollWidth": 110,
+        "clientWidth": 110,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-400x300-station",
+      "name": "route-grid-fits-viewport",
+      "pass": true,
+      "detail": {
+        "right": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 110,
+            "clientWidth": 110,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 110,
+            "clientWidth": 110,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 110,
+            "clientWidth": 110,
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "shot": "responsive-400x300-station",
+      "name": "settings-entry-in-viewport",
+      "pass": true,
+      "detail": {
+        "x": 317,
+        "y": 16,
+        "w": 56,
+        "h": 56,
+        "top": 16,
+        "bottom": 72,
+        "left": 317,
+        "right": 373
+      }
+    },
+    {
+      "shot": "responsive-400x300-station",
+      "name": "settings-entry-clickable-hit",
+      "pass": true,
+      "detail": {
+        "hit": "btn-settings"
+      }
+    },
+    {
+      "shot": "responsive-400x300-station",
+      "name": "sheet-in-viewport",
+      "pass": true,
+      "detail": {
+        "x": 10,
+        "y": 10,
+        "w": 380,
+        "h": 280,
+        "top": 10,
+        "bottom": 290,
+        "left": 10,
+        "right": 390
+      }
+    },
+    {
+      "shot": "responsive-400x300-station",
+      "name": "header-sticky",
+      "pass": true,
+      "detail": {
+        "position": "sticky"
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings",
+      "name": "route-name-no-overflow:雨线城",
+      "pass": true,
+      "detail": {
+        "text": "雨线城",
+        "scrollWidth": 0,
+        "clientWidth": 0,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings",
+      "name": "route-name-no-overflow:魔导城堡",
+      "pass": true,
+      "detail": {
+        "text": "魔导城堡",
+        "scrollWidth": 0,
+        "clientWidth": 0,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings",
+      "name": "route-name-no-overflow:潮汐邮路",
+      "pass": true,
+      "detail": {
+        "text": "潮汐邮路",
+        "scrollWidth": 0,
+        "clientWidth": 0,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings",
+      "name": "route-grid-fits-viewport",
+      "pass": true,
+      "detail": {
+        "right": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings",
+      "name": "select-chevron:display",
+      "pass": true,
+      "detail": {
+        "id": "display",
+        "appearance": "none",
+        "chevron": true
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings",
+      "name": "select-chevron:challenge",
+      "pass": true,
+      "detail": {
+        "id": "challenge",
+        "appearance": "none",
+        "chevron": true
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings",
+      "name": "select-chevron:language",
+      "pass": true,
+      "detail": {
+        "id": "language",
+        "appearance": "none",
+        "chevron": true
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings-scrolled",
+      "name": "route-name-no-overflow:雨线城",
+      "pass": true,
+      "detail": {
+        "text": "雨线城",
+        "scrollWidth": 0,
+        "clientWidth": 0,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings-scrolled",
+      "name": "route-name-no-overflow:魔导城堡",
+      "pass": true,
+      "detail": {
+        "text": "魔导城堡",
+        "scrollWidth": 0,
+        "clientWidth": 0,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings-scrolled",
+      "name": "route-name-no-overflow:潮汐邮路",
+      "pass": true,
+      "detail": {
+        "text": "潮汐邮路",
+        "scrollWidth": 0,
+        "clientWidth": 0,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings-scrolled",
+      "name": "route-grid-fits-viewport",
+      "pass": true,
+      "detail": {
+        "right": [
+          {
+            "text": "雨线城",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          },
+          {
+            "text": "魔导城堡",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          },
+          {
+            "text": "潮汐邮路",
+            "scrollWidth": 0,
+            "clientWidth": 0,
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings-scrolled",
+      "name": "sticky-back-visible-after-scroll",
+      "pass": true,
+      "detail": {
+        "scrollTop": 175,
+        "sheetTop": 10,
+        "headerTop": 10,
+        "headerRect": {
+          "top": 10,
+          "bottom": 72,
+          "left": 10,
+          "right": 390
+        },
+        "backRect": {
+          "top": 16,
+          "bottom": 72,
+          "left": 317,
+          "right": 373
+        },
+        "backInViewport": true,
+        "headerPinsToSheetTop": true,
+        "headerPosition": "sticky"
+      }
+    },
+    {
+      "shot": "responsive-400x300-settings-scrolled",
+      "name": "sticky-header-pins-to-sheet-top",
+      "pass": true,
+      "detail": {
+        "sheetTop": 10,
+        "headerTop": 10
+      }
+    }
+  ],
+  "diffs": [],
+  "failures": 0
+}

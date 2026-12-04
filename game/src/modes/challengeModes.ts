@@ -4,6 +4,7 @@ import type {
   ChallengeRunInput,
   UnlockedTitle,
 } from '../core/worldTypes.ts';
+import { RAINLINE_CITY_TRACK_ID, resolveTrackId } from '../core/trackIds.ts';
 
 export const CHALLENGE_MODE_ORDER: ReadonlyArray<ChallengeModeId> = [
   'arcade',
@@ -75,10 +76,25 @@ export const CHALLENGE_MODES: Readonly<Record<ChallengeModeId, ChallengeModeDesc
   },
 };
 
+/** Canonical id of the Rainline Ace rider title (formerly the brand-flavoured `cyber_netrunner`). */
+export const RAINLINE_ACE_TITLE_ID = 'rainline_ace' as const;
+
 export const RAINLINE_ACE: UnlockedTitle = {
-  id: 'cyber_netrunner',
+  id: RAINLINE_ACE_TITLE_ID,
   zh: '雨线王牌',
   en: 'Rainline Ace',
+};
+
+/**
+ * Retired title id persisted by v1/v0.1 saves under the old Night City branding.
+ * The display names were already renamed to 雨线王牌 / Rainline Ace; the id is
+ * migrated through {@link LEGACY_TITLE_ID_ALIASES} when the title registry loads.
+ */
+export const LEGACY_RAINLINE_ACE_TITLE_ID = 'cyber_netrunner' as const;
+
+/** Permanent legacy title-id aliases: retired stored id -> canonical title id. Never remove an entry. */
+export const LEGACY_TITLE_ID_ALIASES: Readonly<Record<string, string>> = {
+  [LEGACY_RAINLINE_ACE_TITLE_ID]: RAINLINE_ACE_TITLE_ID,
 };
 
 export interface TitleDefinition extends UnlockedTitle {
@@ -121,7 +137,12 @@ export const TITLE_DEFINITIONS: ReadonlyArray<TitleDefinition> = [
   {
     ...RAINLINE_ACE,
     tier: 4,
-    matches: (run) => run.trackId === 'nightCity2077' && run.score >= 5000,
+    // T04: canonical Rainline City id. resolveTrackId also accepts the permanent
+    // legacy `nightCity2077` literal for runs recorded before the integration
+    // type switch (B-T04.md); once ChallengeRunInput.trackId is canonical the
+    // resolver is a transparent pass-through.
+    matches: (run) =>
+      resolveTrackId(run.trackId) === RAINLINE_CITY_TRACK_ID && run.score >= 5000,
   },
   {
     id: 'arcane_archmage',

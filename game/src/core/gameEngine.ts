@@ -4,6 +4,7 @@ import { CockpitHud3D, type CockpitHudAction } from './cockpitHud3d.ts';
 import { ComfortVignetteOverlay } from './comfortVignette.ts';
 import { getDictionary, resolveInitialLocale } from './i18n.ts';
 import { CoasterSplinePhysics, createEmptyTrackFrame } from './splinePhysics.ts';
+import type { SpatialPanelData } from './spatialPanels.ts';
 import { type AimRay, XrInputController } from './xrInput.ts';
 import type {
   ChallengeModeId,
@@ -22,12 +23,18 @@ import type {
   WorldTheme,
 } from './worldTypes.ts';
 import { getWorldById } from '../worlds/index.ts';
-import { isTrackId, nextTrack } from './worldTypes.ts';
+import { nextTrack } from './worldTypes.ts';
+import {
+  RAINLINE_CITY_TRACK_ID,
+  parseTrackParam,
+} from './trackIds.ts';
 import { tidepostSection, type TidepostSection } from '../worlds/tidepostRoute.ts';
 
 export interface EngineUiSnapshot {
   readonly trackId: TrackId;
   readonly theme: WorldTheme;
+  /** World plugin accent as a 0xRRGGBB number (T24 photo caption rule). */
+  readonly accentColor: number;
   readonly locale: Locale;
   readonly comfortMode: ComfortMode;
   readonly challengeModeId: ChallengeModeId;
@@ -36,8 +43,14 @@ export interface EngineUiSnapshot {
   readonly zone: TrackZone;
   readonly section: TidepostSection | null;
   readonly postmarks: number;
+  /**
+   * T23 E-T23: stamp ids (`harbor`/`strait`/`grotto`) stamped this lap,
+   * deduped. main.ts feeds new ids into the lifetime CollectionStore so the
+   * postcard export and spatial route panel can distinguish the three stamps.
+   */
+  readonly postmarkStampIds: readonly string[];
   readonly keyboardStampReady: boolean;
-  readonly lastDelivery: { readonly postmarks: number; readonly seconds: number } | null;
+  readonly lastDelivery: { readonly postmarks: number; readonly seconds: number; readonly handedOff: boolean } | null;
   readonly telemetry: RideTelemetry;
   readonly breachCharge: number;
   readonly muted: boolean;
@@ -60,6 +73,8 @@ const SEAT_Z_OFFSET = 0.15;
 const COMBO_WINDOW_SEC = 4.6;
 const BREACH_DURATION_SEC = 4.5;
 const BREACH_TIME_SCALE = 0.38;
+/** Minimum spacing between dive-entry haptic pulses across repeated drop zones. */
+const DIVE_HAPTIC_COOLDOWN_SEC = 2.5;
 
 /**
  * Main 90fps WebXR VR/MR roller coaster orchestrator managing physics, world plugins,
@@ -82,7 +97,7 @@ export class NeonCoasterEngine {
   private activeWorld: WorldInstance | null = null;
   private physics!: CoasterSplinePhysics;
 
-  private trackId: TrackId = 'nightCity2077';
+  private trackId: TrackId = RAINLINE_CITY_TRACK_ID;
   private locale: Locale = resolveInitialLocale(
     typeof window !== 'undefined' ? window.location.search : undefined,
   );
@@ -96,6 +111,7 @@ export class NeonCoasterEngine {
   // Gameplay state
   private score = 0;
   private postmarks = 0;
+  private readonly postmarkStampIds = new Set<string>();
   private deliveryStartScore = 0;
   private lastDelivery: EngineUiSnapshot['lastDelivery'] = null;
   private combo = 0;
@@ -106,6 +122,8 @@ export class NeonCoasterEngine {
   private breachRemaining = 0;
   private muzzleToggle = 0;
   private lastShotHitAt = -10;
+  private lastHapticZone: TrackZone | undefined;
+  private lastDiveHapticAt = -10;
   private toastMessage: string | null = null;
   private toastRemaining = 0;
   private readonly tmpTargetPos = new THREE.Vector3();
@@ -187,12 +205,15 @@ export class NeonCoasterEngine {
     });
     this.scene.add(this.input.lockReticle);
 
-    // Parse optional deep-link launch query params (?track=arcaneCastle&mode=mr_passthrough)
+    // Parse optional deep-link launch query params (?track=rainlineCity or the
+    // permanent legacy nightCity2077 alias; mode/muted are read below).
     const params = new URLSearchParams(window.location.search);
     this.audio.setMuted(params.get('muted') === '1');
-    const paramTrack = params.get('track');
-    if (isTrackId(paramTrack)) {
-      this.trackId = paramTrack;
+    const resolvedParamTrack = parseTrackParam(window.location.search);
+    if (resolvedParamTrack) {
+      // T04 integration closure: the engine runtime id domain is the canonical
+      // contract union; resolveTrackId already maps every legacy/variant value.
+      this.trackId = resolvedParamTrack;
     }
     const paramMode = params.get('mode');
     if (
@@ -228,6 +249,7 @@ export class NeonCoasterEngine {
       }
       this.tick(rawDt);
       this.renderer.render(this.scene, this.camera);
+      if (this.frameCaptureEnabled) this.copyFrameToBuffer();
     });
     this.emitUiSnapshot(true);
   }
@@ -258,6 +280,7 @@ export class NeonCoasterEngine {
     return {
       trackId: this.trackId,
       theme: this.activePlugin.theme,
+      accentColor: this.activePlugin.accentColor,
       locale: this.locale,
       comfortMode: this.rideComfortMode,
       challengeModeId: this.challengeModeId,
@@ -266,6 +289,7 @@ export class NeonCoasterEngine {
       zone: this.tmpFrame.zone,
       section: this.trackId === 'tidepost' ? tidepostSection(this.physics.u) : null,
       postmarks: this.postmarks,
+      postmarkStampIds: [...this.postmarkStampIds],
       keyboardStampReady: Boolean(this.keyboardPostmark()),
       lastDelivery: this.lastDelivery,
       telemetry: this.buildTelemetry(),
@@ -288,6 +312,57 @@ export class NeonCoasterEngine {
 
   attachMusicComposerFactory(factory: MusicComposerFactory): void {
     this.audio.setMusicComposerFactory(factory);
+  }
+
+  /**
+   * T22 C-T22 / E-T22: feed the read-only E panel snapshot
+   * (`buildSpatialPanelData`) into the three XR spatial panels. The deck renders
+   * its own empty-state fixture until data arrives; main.ts owns the stores and
+   * refresh cadence.
+   */
+  setSpatialPanelData(data: SpatialPanelData | null): void {
+    this.hud3d.spatialDeck.setData(data);
+  }
+
+  // T24 E-T24: persistent 2D copy of the WebGL frame so the photo feature can
+  // read a non-blank CanvasImageSource outside the render call (the renderer
+  // keeps preserveDrawingBuffer:false). The per-frame blit runs only while
+  // photo mode is active to avoid a steady-state cost.
+  private readonly frameCopyCanvas: HTMLCanvasElement = document.createElement('canvas');
+  private frameCopyCtx: CanvasRenderingContext2D | null = null;
+  private frameCaptureEnabled = false;
+
+  /** Enable/disable the per-frame frame copy used by the photo mode. */
+  setFrameCaptureEnabled(enabled: boolean): void {
+    this.frameCaptureEnabled = enabled;
+    if (enabled && !this.frameCopyCtx) {
+      this.frameCopyCtx = this.frameCopyCanvas.getContext('2d');
+    }
+  }
+
+  /**
+   * Returns the latest copied ride frame (a canvas with width/height), or
+   * null when capture is disabled or no frame has been copied yet. The E photo
+   * state machine maps null to its `no-frame` result.
+   */
+  captureFrame(): CanvasImageSource | null {
+    if (!this.frameCaptureEnabled || !this.frameCopyCtx) return null;
+    if (this.frameCopyCanvas.width === 0 || this.frameCopyCanvas.height === 0) {
+      return null;
+    }
+    return this.frameCopyCanvas;
+  }
+
+  private copyFrameToBuffer(): void {
+    const ctx = this.frameCopyCtx;
+    if (!ctx) return;
+    const source = this.renderer.domElement;
+    const width = source.width;
+    const height = source.height;
+    if (!width || !height) return;
+    if (this.frameCopyCanvas.width !== width) this.frameCopyCanvas.width = width;
+    if (this.frameCopyCanvas.height !== height) this.frameCopyCanvas.height = height;
+    ctx.drawImage(source, 0, 0, width, height);
   }
 
   setChallengeMode(modeId: ChallengeModeId): void {
@@ -491,6 +566,7 @@ export class NeonCoasterEngine {
     this.audio.resetRide();
     this.score = 0;
     this.postmarks = 0;
+    this.postmarkStampIds.clear();
     this.deliveryStartScore = 0;
     this.lastDelivery = null;
     this.combo = 0;
@@ -527,6 +603,7 @@ export class NeonCoasterEngine {
     this.breachCharge = Math.max(0, this.breachCharge - 0.5);
     this.breachRemaining = BREACH_DURATION_SEC;
     this.audio.playBreachActivate();
+    this.input.pulseHaptic('breach_activate');
     const dict = getDictionary(this.locale);
     this.showToast(
       this.activePlugin.theme === 'cyberpunk' ? dict.toastBreachCyber : dict.toastBreachArcane,
@@ -556,6 +633,7 @@ export class NeonCoasterEngine {
 
   private handleHudAction(action: CockpitHudAction): void {
     if (this.xrInputObscured) return;
+    this.input.pulseHaptic('hud_confirm');
     switch (action) {
       case 'toggle_track':
         this.switchTrack(nextTrack(this.trackId));
@@ -625,6 +703,7 @@ export class NeonCoasterEngine {
 
     this.score = 0;
     this.postmarks = 0;
+    this.postmarkStampIds.clear();
     this.deliveryStartScore = 0;
     this.lastDelivery = null;
     this.combo = 0;
@@ -660,10 +739,33 @@ export class NeonCoasterEngine {
     this.audio.unlock();
     if (!this.activeWorld) return;
 
+    // T22 C-T22: while a spatial panel deck is open its tabs/close own the
+    // ray. A pick on panel blank space returns null and falls through to the
+    // cockpit HUD and target shooting paths.
+    if (this.hud3d.root.visible && this.hud3d.spatialDeck.activeId) {
+      const deckPick = this.hud3d.spatialDeck.pick(ray);
+      if (deckPick) {
+        this.hud3d.spatialDeck.notePress(deckPick.control);
+        this.hud3d.spatialDeck.activate(deckPick.control);
+        this.input.pulseHaptic('hud_confirm');
+        this.audio.playUiClick();
+        return;
+      }
+    }
+
     // 1. Prioritize interactive 3D Cockpit HUD buttons so cockpit taps never waste a shot.
     const hudAction = this.input.testCockpitHudHit(ray, this.hud3d);
     if (hudAction) {
-      this.handleHudAction(hudAction);
+      // T14 C-T14: the two-level cockpit panel consumes its own page
+      // navigation actions (settings level, spatial deck entry) and records
+      // press feedback for every hit. Gameplay actions still go through the
+      // engine switch, which owns haptics and state changes.
+      if (this.hud3d.handleSelection(hudAction)) {
+        this.input.pulseHaptic('hud_confirm');
+        this.audio.playUiClick();
+      } else {
+        this.handleHudAction(hudAction);
+      }
       return;
     }
 
@@ -679,9 +781,9 @@ export class NeonCoasterEngine {
       : ray.origin.clone().addScaledVector(ray.direction, 95);
 
     const pan = this.computeStereoPan(endPoint);
-    this.audio.playShot(this.activePlugin.theme, pan);
+    this.audio.playShot(this.activePlugin.theme, pan, hit ? hit.hitPoint : null);
     this.activeWorld.spawnShotEffect(muzzleOrigin, endPoint);
-    this.spawnCoreBeam(muzzleOrigin, endPoint);
+    if (hit?.target.kind !== 'mail_catcher') this.spawnCoreBeam(muzzleOrigin, endPoint);
 
     if (hit) {
       this.resolveTargetOutcome(hit.target.id, hit.hitPoint, pan);
@@ -693,9 +795,19 @@ export class NeonCoasterEngine {
     const outcome = this.activeWorld.onTargetHit(targetId, hitPoint);
     if (!outcome) return;
 
+    const dict = getDictionary(this.locale);
+    this.lastShotHitAt = this.elapsed;
+    if (outcome.kind === 'mail_catcher') {
+      this.score += outcome.points;
+      this.audio.playUiClick();
+      this.input.pulseHaptic('mail_delivered');
+      this.showToast(dict.mailDelivered + ' · +' + outcome.points, 2);
+      this.emitUiSnapshot(true);
+      return;
+    }
+
     const modeDesc = this.challengeManager?.getMode(this.challengeModeId);
     const comboWindow = modeDesc?.comboWindowSec ?? COMBO_WINDOW_SEC;
-    this.lastShotHitAt = this.elapsed;
     this.combo += 1;
     if (this.combo > this.maxCombo) {
       this.maxCombo = this.combo;
@@ -705,19 +817,34 @@ export class NeonCoasterEngine {
     this.score += outcome.points * multiplier;
     this.breachCharge = Math.min(1, this.breachCharge + (outcome.breachCharge || 0.14));
 
-    const dict = getDictionary(this.locale);
     if (outcome.kind === 'postmark') {
       this.postmarks += 1;
-      this.audio.playPostmark(this.postmarks);
+      // Tidepost targets are named `postmark-<stampId>` (tidepostMail.ts);
+      // keep the bare stable stamp id for the E collection store.
+      const stampId = targetId.startsWith('postmark-')
+        ? targetId.slice('postmark-'.length)
+        : targetId;
+      this.postmarkStampIds.add(stampId);
+      this.audio.playPostmark(this.postmarks, hitPoint, pan);
+      this.input.pulseHaptic('postmark_stamp');
       if (this.postmarks === 3) this.score += 600;
       this.showToast(this.postmarks === 3 ? dict.mailSetComplete : dict.postmarks + ' ' + this.postmarks + '/3', 2);
+    } else if (outcome.kind === 'frog') {
+      // D-T18 optional contract: dedicated Milk Frog discovery feedback on top
+      // of the standard score/combo/breach pipeline.
+      this.audio.playHit('frog', this.combo, pan, hitPoint);
+      this.input.pulseHaptic('shot_hit');
+      this.showToast(dict.frogFound + ' · +' + outcome.points, 2.6);
     } else {
-      this.audio.playHit(outcome.kind, this.combo, pan);
+      this.audio.playHit(outcome.kind, this.combo, pan, hitPoint);
+      // Boost gates own their stronger rumble in the block below.
+      if (outcome.kind !== 'boost_gate') this.input.pulseHaptic('shot_hit');
     }
     if (outcome.isBoostGate || outcome.boostImpulse > 0) {
       const impulse = outcome.boostImpulse > 0 ? outcome.boostImpulse : 14;
       this.physics.applyBoost(impulse, 3.0);
       this.audio.playBoost();
+      this.input.pulseHaptic('boost_gate');
       this.showToast(
         this.activePlugin.theme === 'cyberpunk'
           ? dict.toastBoostCyber
@@ -740,6 +867,23 @@ export class NeonCoasterEngine {
         this.resolveTargetOutcome(t.id, this.tmpTargetPos.clone(), 0);
       }
     }
+  }
+
+  /**
+   * T19 tactile zone cues: a pulse when the car enters a plunge (drop) zone.
+   * Edge-triggered on zone transitions with a cooldown so a long drop or a
+   * paused frame cannot spam actuators.
+   */
+  private updateRideHaptics(zone: TrackZone): void {
+    if (
+      zone === 'drop' &&
+      this.lastHapticZone !== 'drop' &&
+      this.elapsed - this.lastDiveHapticAt >= DIVE_HAPTIC_COOLDOWN_SEC
+    ) {
+      this.lastDiveHapticAt = this.elapsed;
+      this.input.pulseHaptic('dive');
+    }
+    this.lastHapticZone = zone;
   }
 
   private resolveMuzzleOrigin(ray: AimRay): THREE.Vector3 {
@@ -800,9 +944,11 @@ export class NeonCoasterEngine {
     }
   }
 
-  private showToast(msg: string, durationSec: number): void {
+  /** Show a transient HUD toast through the existing snapshot/toast pipeline. */
+  showToast(msg: string, durationSec: number): void {
     this.toastMessage = msg;
     this.toastRemaining = durationSec;
+    this.emitUiSnapshot(true);
   }
 
   private syncRigToSpline(): void {
@@ -867,6 +1013,7 @@ export class NeonCoasterEngine {
       this.syncRigToSpline();
       if (modeDesc?.targetsEnabled !== false) this.checkBoostGateProximity();
       if (completedLap && this.activeWorld) {
+        const handedOff = this.trackId === 'tidepost' && this.activeWorld.getTargets().some(target => target.kind === 'mail_catcher' && !target.alive);
         this.activeWorld.resetForLap();
         this.score += 500;
         const dict = getDictionary(this.locale);
@@ -887,20 +1034,23 @@ export class NeonCoasterEngine {
             : `${dict.toastLapComplete} · ${titleText}`;
         }
         if (this.trackId === 'tidepost' && modeDesc?.targetsEnabled !== false) {
-          this.lastDelivery = { postmarks: this.postmarks, seconds: this.lapElapsed };
-          lapBanner = dict.mailDelivered + ' · ' + dict.postmarks + ' ' + this.postmarks + '/3 · ' + this.lapElapsed.toFixed(1) + ' s';
+          this.lastDelivery = { postmarks: this.postmarks, seconds: this.lapElapsed, handedOff };
+          lapBanner = (handedOff ? dict.mailDelivered : dict.mailNotDelivered) + ' · ' + dict.postmarks + ' ' + this.postmarks + '/3 · ' + this.lapElapsed.toFixed(1) + ' s';
         }
         if (this.trackId === 'tidepost') {
           this.deliveryStartScore = this.score;
           this.maxCombo = 0;
         }
         this.postmarks = 0;
+        this.postmarkStampIds.clear();
         this.lapElapsed = 0;
         this.showToast(lapBanner, this.trackId === 'tidepost' ? 4 : 2.5);
       }
     }
 
     const telemetry = this.buildTelemetry();
+
+    this.updateRideHaptics(this.tmpFrame.zone);
 
     // Dynamic FOV punch on 2D screen only (WebXR uses calibrated HMD stereo projection matrices).
     if (!this.renderer.xr.isPresenting) {
@@ -920,6 +1070,15 @@ export class NeonCoasterEngine {
       this.hud3d.root.visible = immersive;
       const targets = this.paused || modeDesc?.targetsEnabled === false ? [] : this.activeWorld.getTargets();
       this.input.update(rawDt, this.hud3d, targets);
+
+      // T22 C-T22: drive spatial panel hover from the active aim ray; clear the
+      // hover highlight whenever the deck is closed or the HUD is hidden.
+      if (this.hud3d.root.visible && this.hud3d.spatialDeck.activeId) {
+        const deckPick = this.hud3d.spatialDeck.pick(this.input.getActiveAimRay());
+        this.hud3d.spatialDeck.setHover(deckPick?.control ?? null);
+      } else {
+        this.hud3d.spatialDeck.setHover(null);
+      }
     }
 
     this.vignette.update(
@@ -930,6 +1089,10 @@ export class NeonCoasterEngine {
       this.tmpFrame.curvature,
       telemetry.boostActive,
     );
+
+    // T20: keep the Web Audio listener aligned with the rider camera before
+    // scheduling this frame's spatial cues.
+    this.audio.updateListener(this.camera);
 
     this.audio.update(
       rawDt,

@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Loopback-only offline HTTP server (127.0.0.1) serving bundled WebXR game dist -->
+    <!-- Loopback-only offline HTTP server (127.0.0.1) serving the bundled WebXR game.
+         INTERNET is required for any Android socket, including loopback; the server
+         binds 127.0.0.1 only and the WebView is confined to loopback origins. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- PICO OS 6 / Space Pro spatial head, eye-gaze, and hand-tracking capabilities -->
-    <uses-permission android:name="com.picovr.permission.SPATIAL_DATA" />
-    <uses-permission android:name="com.picovr.permission.EYE_TRACKING" />
-    <uses-permission android:name="com.picovr.permission.HAND_TRACKING" />
+
+    <!-- Permission minimization (T30/T21): this thin WebView shell declares no
+         ACCESS_NETWORK_STATE (no connectivity checks; the game is fully offline) and
+         no com.picovr.permission.SPATIAL_DATA / EYE_TRACKING / HAND_TRACKING. The shell
+         has zero PICO Spatial SDK calls and never consumes spatial mesh/anchor, eye or
+         hand data. The immersive VR/MR WebXR sessions run inside the PICO Browser app
+         (com.picoxr.browser), which owns the WebXR runtime and those permissions.
+         Capability claims in android/vibelab.yaml (controller_support, mixed_reality)
+         match this surface; see android/tools/PERMISSIONS.md. -->
 
     <uses-feature
         android:name="android.hardware.vr.headtracking"
@@ -57,6 +63,11 @@
                     android:scheme="neoncoaster" />
             </intent-filter>
 
+            <!-- Single planar PICO OS 6 spatial window container (style=1 Planar,
+                 1360x820 dp). The in-game leaderboard/title/map panels planned in T22
+                 are WebXR Canvas panels inside the browser session, not native second
+                 windows; a native second container would be a separate A seam. The id
+                 matches spatial.containers[0].id in android/vibelab.yaml (T30). -->
             <meta-data
                 android:name="pico.spatial.windowcontainer.id"
                 android:value="NeonCoasterStage" />
@@ -84,5 +95,17 @@
         <meta-data
             android:name="icon.sdf.list"
             android:resource="@array/icon_sdf_list" />
+
+        <!-- T23/T24: share exported postcard/photo PNGs from the WebView bridge
+             through the Android system share sheet (cache/shared only). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="dev.neoncoaster.xr.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

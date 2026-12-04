@@ -1,0 +1,1013 @@
+{
+  "task": "T16",
+  "generatedAt": "2026-12-04T18:26:36.850Z",
+  "anomalyDescription": "320x568 English forced-colors tier: pure-black card, white stroke, cyan Highlight ring, missing settings icon (recon ux20)",
+  "shots": [
+    {
+      "name": "anomaly-320x568-en",
+      "file": "anomaly-320x568-en.png",
+      "evidence": {
+        "viewport": {
+          "w": 320,
+          "h": 568,
+          "dpr": 1
+        },
+        "sheetRect": {
+          "x": 14,
+          "y": 244.15625,
+          "w": 292,
+          "h": 309.84375,
+          "top": 244.15625,
+          "bottom": 554,
+          "left": 14,
+          "right": 306
+        },
+        "routeImageRects": [
+          {
+            "x": 31,
+            "y": 346.453125,
+            "w": 80.65625,
+            "h": 45.359375,
+            "top": 346.453125,
+            "bottom": 391.8125,
+            "left": 31,
+            "right": 111.65625
+          },
+          {
+            "x": 119.65625,
+            "y": 346.453125,
+            "w": 80.671875,
+            "h": 45.375,
+            "top": 346.453125,
+            "bottom": 391.828125,
+            "left": 119.65625,
+            "right": 200.328125
+          },
+          {
+            "x": 208.328125,
+            "y": 346.453125,
+            "w": 80.65625,
+            "h": 45.359375,
+            "top": 346.453125,
+            "bottom": 391.8125,
+            "left": 208.328125,
+            "right": 288.984375
+          }
+        ],
+        "sheetBackgroundImage": "linear-gradient(168deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 251, 253, 0.86) 42%, rgba(241, 247, 251, 0.8) 100%)",
+        "sheetBackgroundColor": "rgba(0, 0, 0, 0)",
+        "headerTool": {
+          "id": "btn-settings",
+          "rect": {
+            "x": 233,
+            "y": 254.15625,
+            "w": 56,
+            "h": 56,
+            "top": 254.15625,
+            "bottom": 310.15625,
+            "left": 233,
+            "right": 289
+          },
+          "icon": {
+            "kind": "inline-svg",
+            "viewBox": "0 0 24 24",
+            "ariaHidden": "true"
+          }
+        },
+        "images": [
+          {
+            "src": "./routes/rainline-city.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          },
+          {
+            "src": "./routes/arcane-castle.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          },
+          {
+            "src": "./routes/tidepost.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          }
+        ],
+        "colorScheme": "light",
+        "forcedColors": false
+      },
+      "signature": {
+        "size": {
+          "width": 320,
+          "height": 568
+        },
+        "wholeImage": {
+          "meanLuma": 114.28,
+          "darkRatio": 0.0475,
+          "cyanPixels": 779,
+          "cyanRatio": 0.00429,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
+        },
+        "sheetRegion": {
+          "pixels": 90520,
+          "meanLuma": 174.66,
+          "darkRatio": 0.2499,
+          "brightRatio": 0.696
+        },
+        "sheetChromeRegion": {
+          "pixels": 79296,
+          "meanLuma": 188,
+          "darkRatio": 0.1995,
+          "brightRatio": 0.7773
+        },
+        "sheetCyanPixels": 0,
+        "sheetChromeCyanPixels": 0,
+        "headerToolRegion": {
+          "pixels": 3192,
+          "meanLuma": 242.54,
+          "darkRatio": 0.0147,
+          "brightRatio": 0.9718
+        },
+        "iconContrastRatio": 0.0144,
+        "signatureReproduced": false
+      }
+    },
+    {
+      "name": "anomaly-320x568-en-settings",
+      "file": "anomaly-320x568-en-settings.png",
+      "evidence": {
+        "viewport": {
+          "w": 320,
+          "h": 568,
+          "dpr": 1
+        },
+        "sheetRect": {
+          "x": 14,
+          "y": 27.21875,
+          "w": 292,
+          "h": 526.78125,
+          "top": 27.21875,
+          "bottom": 554,
+          "left": 14,
+          "right": 306
+        },
+        "routeImageRects": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          }
+        ],
+        "sheetBackgroundImage": "linear-gradient(168deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 251, 253, 0.86) 42%, rgba(241, 247, 251, 0.8) 100%)",
+        "sheetBackgroundColor": "rgba(0, 0, 0, 0)",
+        "headerTool": {
+          "id": "btn-back",
+          "rect": {
+            "x": 233,
+            "y": 37.21875,
+            "w": 56,
+            "h": 56,
+            "top": 37.21875,
+            "bottom": 93.21875,
+            "left": 233,
+            "right": 289
+          },
+          "icon": {
+            "kind": "inline-svg",
+            "viewBox": "0 0 24 24",
+            "ariaHidden": "true"
+          }
+        },
+        "images": [
+          {
+            "src": "./routes/rainline-city.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          },
+          {
+            "src": "./routes/arcane-castle.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          },
+          {
+            "src": "./routes/tidepost.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          }
+        ],
+        "colorScheme": "light",
+        "forcedColors": false
+      },
+      "signature": {
+        "size": {
+          "width": 320,
+          "height": 568
+        },
+        "wholeImage": {
+          "meanLuma": 190.64,
+          "darkRatio": 0.0342,
+          "cyanPixels": 175,
+          "cyanRatio": 0.00096,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
+        },
+        "sheetRegion": {
+          "pixels": 153884,
+          "meanLuma": 217.35,
+          "darkRatio": 0.0394,
+          "brightRatio": 0.9228
+        },
+        "sheetChromeRegion": {
+          "pixels": 153884,
+          "meanLuma": 217.35,
+          "darkRatio": 0.0394,
+          "brightRatio": 0.9228
+        },
+        "sheetCyanPixels": 2,
+        "sheetChromeCyanPixels": 2,
+        "headerToolRegion": {
+          "pixels": 3192,
+          "meanLuma": 245.86,
+          "darkRatio": 0.0053,
+          "brightRatio": 0.9931
+        },
+        "iconContrastRatio": 0.006,
+        "signatureReproduced": false
+      }
+    },
+    {
+      "name": "anomaly-320x568-en-forced-colors",
+      "file": "anomaly-320x568-en-forced-colors.png",
+      "evidence": {
+        "viewport": {
+          "w": 320,
+          "h": 568,
+          "dpr": 1
+        },
+        "sheetRect": {
+          "x": 14,
+          "y": 242.53125,
+          "w": 292,
+          "h": 311.46875,
+          "top": 242.53125,
+          "bottom": 554,
+          "left": 14,
+          "right": 306
+        },
+        "routeImageRects": [
+          {
+            "x": 32,
+            "y": 345.828125,
+            "w": 80,
+            "h": 45,
+            "top": 345.828125,
+            "bottom": 390.828125,
+            "left": 32,
+            "right": 112
+          },
+          {
+            "x": 120,
+            "y": 345.828125,
+            "w": 80,
+            "h": 45,
+            "top": 345.828125,
+            "bottom": 390.828125,
+            "left": 120,
+            "right": 200
+          },
+          {
+            "x": 208,
+            "y": 345.828125,
+            "w": 80,
+            "h": 45,
+            "top": 345.828125,
+            "bottom": 390.828125,
+            "left": 208,
+            "right": 288
+          }
+        ],
+        "sheetBackgroundImage": "none",
+        "sheetBackgroundColor": "rgb(0, 0, 0)",
+        "headerTool": {
+          "id": "btn-settings",
+          "rect": {
+            "x": 232,
+            "y": 253.53125,
+            "w": 56,
+            "h": 56,
+            "top": 253.53125,
+            "bottom": 309.53125,
+            "left": 232,
+            "right": 288
+          },
+          "icon": {
+            "kind": "inline-svg",
+            "viewBox": "0 0 24 24",
+            "ariaHidden": "true"
+          }
+        },
+        "images": [
+          {
+            "src": "./routes/rainline-city.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          },
+          {
+            "src": "./routes/arcane-castle.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          },
+          {
+            "src": "./routes/tidepost.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          }
+        ],
+        "colorScheme": "light dark",
+        "forcedColors": true
+      },
+      "signature": {
+        "size": {
+          "width": 320,
+          "height": 568
+        },
+        "wholeImage": {
+          "meanLuma": 39.34,
+          "darkRatio": 0.4574,
+          "cyanPixels": 1217,
+          "cyanRatio": 0.0067,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 370
+          }
+        },
+        "sheetRegion": {
+          "pixels": 91104,
+          "meanLuma": 24.19,
+          "darkRatio": 0.8916,
+          "brightRatio": 0.0612
+        },
+        "sheetChromeRegion": {
+          "pixels": 80064,
+          "meanLuma": 18.75,
+          "darkRatio": 0.919,
+          "brightRatio": 0.0614
+        },
+        "sheetCyanPixels": 412,
+        "sheetChromeCyanPixels": 372,
+        "headerToolRegion": {
+          "pixels": 3192,
+          "meanLuma": 6.59,
+          "darkRatio": 0.9759,
+          "brightRatio": 0.015
+        },
+        "iconContrastRatio": 0.0197,
+        "signatureReproduced": true
+      }
+    },
+    {
+      "name": "anomaly-320x568-zh",
+      "file": "anomaly-320x568-zh.png",
+      "evidence": {
+        "viewport": {
+          "w": 320,
+          "h": 568,
+          "dpr": 1
+        },
+        "sheetRect": {
+          "x": 14,
+          "y": 261.046875,
+          "w": 292,
+          "h": 292.953125,
+          "top": 261.046875,
+          "bottom": 554,
+          "left": 14,
+          "right": 306
+        },
+        "routeImageRects": [
+          {
+            "x": 31,
+            "y": 363.34375,
+            "w": 80.65625,
+            "h": 45.359375,
+            "top": 363.34375,
+            "bottom": 408.703125,
+            "left": 31,
+            "right": 111.65625
+          },
+          {
+            "x": 119.65625,
+            "y": 363.34375,
+            "w": 80.671875,
+            "h": 45.375,
+            "top": 363.34375,
+            "bottom": 408.71875,
+            "left": 119.65625,
+            "right": 200.328125
+          },
+          {
+            "x": 208.328125,
+            "y": 363.34375,
+            "w": 80.65625,
+            "h": 45.359375,
+            "top": 363.34375,
+            "bottom": 408.703125,
+            "left": 208.328125,
+            "right": 288.984375
+          }
+        ],
+        "sheetBackgroundImage": "linear-gradient(168deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 251, 253, 0.86) 42%, rgba(241, 247, 251, 0.8) 100%)",
+        "sheetBackgroundColor": "rgba(0, 0, 0, 0)",
+        "headerTool": {
+          "id": "btn-settings",
+          "rect": {
+            "x": 233,
+            "y": 271.046875,
+            "w": 56,
+            "h": 56,
+            "top": 271.046875,
+            "bottom": 327.046875,
+            "left": 233,
+            "right": 289
+          },
+          "icon": {
+            "kind": "inline-svg",
+            "viewBox": "0 0 24 24",
+            "ariaHidden": "true"
+          }
+        },
+        "images": [
+          {
+            "src": "./routes/rainline-city.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          },
+          {
+            "src": "./routes/arcane-castle.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          },
+          {
+            "src": "./routes/tidepost.webp",
+            "complete": true,
+            "naturalWidth": 1280,
+            "naturalHeight": 720
+          }
+        ],
+        "colorScheme": "light",
+        "forcedColors": false
+      },
+      "signature": {
+        "size": {
+          "width": 320,
+          "height": 568
+        },
+        "wholeImage": {
+          "meanLuma": 110.07,
+          "darkRatio": 0.0497,
+          "cyanPixels": 807,
+          "cyanRatio": 0.00444,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
+        },
+        "sheetRegion": {
+          "pixels": 85556,
+          "meanLuma": 172.08,
+          "darkRatio": 0.2632,
+          "brightRatio": 0.6773
+        },
+        "sheetChromeRegion": {
+          "pixels": 74332,
+          "meanLuma": 185.93,
+          "darkRatio": 0.2115,
+          "brightRatio": 0.7612
+        },
+        "sheetCyanPixels": 0,
+        "sheetChromeCyanPixels": 0,
+        "headerToolRegion": {
+          "pixels": 3192,
+          "meanLuma": 242.52,
+          "darkRatio": 0.0147,
+          "brightRatio": 0.9718
+        },
+        "iconContrastRatio": 0.0144,
+        "signatureReproduced": false
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "shot": "anomaly-320x568-en",
+      "name": "no-broken-overlay-images",
+      "pass": true,
+      "detail": {
+        "broken": []
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en",
+      "name": "header-tool-icon-present",
+      "pass": true,
+      "detail": {
+        "id": "btn-settings",
+        "rect": {
+          "x": 233,
+          "y": 254.15625,
+          "w": 56,
+          "h": 56,
+          "top": 254.15625,
+          "bottom": 310.15625,
+          "left": 233,
+          "right": 289
+        },
+        "icon": {
+          "kind": "inline-svg",
+          "viewBox": "0 0 24 24",
+          "ariaHidden": "true"
+        }
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en",
+      "name": "header-tool-icon-contrasts",
+      "pass": true,
+      "detail": {
+        "iconContrastRatio": 0.0144
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en",
+      "name": "sheet-remains-light-glass",
+      "pass": true,
+      "detail": {
+        "pixels": 79296,
+        "meanLuma": 188,
+        "darkRatio": 0.1995,
+        "brightRatio": 0.7773
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en",
+      "name": "no-pure-black-card",
+      "pass": true,
+      "detail": {
+        "pixels": 79296,
+        "meanLuma": 188,
+        "darkRatio": 0.1995,
+        "brightRatio": 0.7773
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en",
+      "name": "no-cyan-ring-signature",
+      "pass": true,
+      "detail": {
+        "sheetChromeCyanPixels": 0,
+        "sheetCyanPixels": 0,
+        "wholeImageCyanPixels": 779
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en",
+      "name": "anomaly-signature-not-reproduced",
+      "pass": true,
+      "detail": {
+        "size": {
+          "width": 320,
+          "height": 568
+        },
+        "wholeImage": {
+          "meanLuma": 114.28,
+          "darkRatio": 0.0475,
+          "cyanPixels": 779,
+          "cyanRatio": 0.00429,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
+        },
+        "sheetRegion": {
+          "pixels": 90520,
+          "meanLuma": 174.66,
+          "darkRatio": 0.2499,
+          "brightRatio": 0.696
+        },
+        "sheetChromeRegion": {
+          "pixels": 79296,
+          "meanLuma": 188,
+          "darkRatio": 0.1995,
+          "brightRatio": 0.7773
+        },
+        "sheetCyanPixels": 0,
+        "sheetChromeCyanPixels": 0,
+        "headerToolRegion": {
+          "pixels": 3192,
+          "meanLuma": 242.54,
+          "darkRatio": 0.0147,
+          "brightRatio": 0.9718
+        },
+        "iconContrastRatio": 0.0144,
+        "signatureReproduced": false
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-settings",
+      "name": "no-broken-overlay-images",
+      "pass": true,
+      "detail": {
+        "broken": []
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-settings",
+      "name": "header-tool-icon-present",
+      "pass": true,
+      "detail": {
+        "id": "btn-back",
+        "rect": {
+          "x": 233,
+          "y": 37.21875,
+          "w": 56,
+          "h": 56,
+          "top": 37.21875,
+          "bottom": 93.21875,
+          "left": 233,
+          "right": 289
+        },
+        "icon": {
+          "kind": "inline-svg",
+          "viewBox": "0 0 24 24",
+          "ariaHidden": "true"
+        }
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-settings",
+      "name": "header-tool-icon-contrasts",
+      "pass": true,
+      "detail": {
+        "iconContrastRatio": 0.006
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-settings",
+      "name": "sheet-remains-light-glass",
+      "pass": true,
+      "detail": {
+        "pixels": 153884,
+        "meanLuma": 217.35,
+        "darkRatio": 0.0394,
+        "brightRatio": 0.9228
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-settings",
+      "name": "no-pure-black-card",
+      "pass": true,
+      "detail": {
+        "pixels": 153884,
+        "meanLuma": 217.35,
+        "darkRatio": 0.0394,
+        "brightRatio": 0.9228
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-settings",
+      "name": "no-cyan-ring-signature",
+      "pass": true,
+      "detail": {
+        "sheetChromeCyanPixels": 2,
+        "sheetCyanPixels": 2,
+        "wholeImageCyanPixels": 175
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-settings",
+      "name": "anomaly-signature-not-reproduced",
+      "pass": true,
+      "detail": {
+        "size": {
+          "width": 320,
+          "height": 568
+        },
+        "wholeImage": {
+          "meanLuma": 190.64,
+          "darkRatio": 0.0342,
+          "cyanPixels": 175,
+          "cyanRatio": 0.00096,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
+        },
+        "sheetRegion": {
+          "pixels": 153884,
+          "meanLuma": 217.35,
+          "darkRatio": 0.0394,
+          "brightRatio": 0.9228
+        },
+        "sheetChromeRegion": {
+          "pixels": 153884,
+          "meanLuma": 217.35,
+          "darkRatio": 0.0394,
+          "brightRatio": 0.9228
+        },
+        "sheetCyanPixels": 2,
+        "sheetChromeCyanPixels": 2,
+        "headerToolRegion": {
+          "pixels": 3192,
+          "meanLuma": 245.86,
+          "darkRatio": 0.0053,
+          "brightRatio": 0.9931
+        },
+        "iconContrastRatio": 0.006,
+        "signatureReproduced": false
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-forced-colors",
+      "name": "no-broken-overlay-images",
+      "pass": true,
+      "detail": {
+        "broken": []
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-forced-colors",
+      "name": "header-tool-icon-present",
+      "pass": true,
+      "detail": {
+        "id": "btn-settings",
+        "rect": {
+          "x": 232,
+          "y": 253.53125,
+          "w": 56,
+          "h": 56,
+          "top": 253.53125,
+          "bottom": 309.53125,
+          "left": 232,
+          "right": 288
+        },
+        "icon": {
+          "kind": "inline-svg",
+          "viewBox": "0 0 24 24",
+          "ariaHidden": "true"
+        }
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-forced-colors",
+      "name": "header-tool-icon-contrasts",
+      "pass": true,
+      "detail": {
+        "iconContrastRatio": 0.0197
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-forced-colors",
+      "name": "forced-colors-emulation-active",
+      "pass": true,
+      "detail": {
+        "forcedColors": true
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-forced-colors",
+      "name": "anomaly-signature-reproduced-under-forced-colors",
+      "pass": true,
+      "detail": {
+        "size": {
+          "width": 320,
+          "height": 568
+        },
+        "wholeImage": {
+          "meanLuma": 39.34,
+          "darkRatio": 0.4574,
+          "cyanPixels": 1217,
+          "cyanRatio": 0.0067,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 370
+          }
+        },
+        "sheetRegion": {
+          "pixels": 91104,
+          "meanLuma": 24.19,
+          "darkRatio": 0.8916,
+          "brightRatio": 0.0612
+        },
+        "sheetChromeRegion": {
+          "pixels": 80064,
+          "meanLuma": 18.75,
+          "darkRatio": 0.919,
+          "brightRatio": 0.0614
+        },
+        "sheetCyanPixels": 412,
+        "sheetChromeCyanPixels": 372,
+        "headerToolRegion": {
+          "pixels": 3192,
+          "meanLuma": 6.59,
+          "darkRatio": 0.9759,
+          "brightRatio": 0.015
+        },
+        "iconContrastRatio": 0.0197,
+        "signatureReproduced": true
+      }
+    },
+    {
+      "shot": "anomaly-320x568-en-forced-colors",
+      "name": "forced-highlight-cyan-ring-present",
+      "pass": true,
+      "detail": {
+        "meanLuma": 39.34,
+        "darkRatio": 0.4574,
+        "cyanPixels": 1217,
+        "cyanRatio": 0.0067,
+        "cyanBBox": {
+          "x": 0,
+          "y": 24,
+          "w": 320,
+          "h": 370
+        }
+      }
+    },
+    {
+      "shot": "anomaly-320x568-zh",
+      "name": "no-broken-overlay-images",
+      "pass": true,
+      "detail": {
+        "broken": []
+      }
+    },
+    {
+      "shot": "anomaly-320x568-zh",
+      "name": "header-tool-icon-present",
+      "pass": true,
+      "detail": {
+        "id": "btn-settings",
+        "rect": {
+          "x": 233,
+          "y": 271.046875,
+          "w": 56,
+          "h": 56,
+          "top": 271.046875,
+          "bottom": 327.046875,
+          "left": 233,
+          "right": 289
+        },
+        "icon": {
+          "kind": "inline-svg",
+          "viewBox": "0 0 24 24",
+          "ariaHidden": "true"
+        }
+      }
+    },
+    {
+      "shot": "anomaly-320x568-zh",
+      "name": "header-tool-icon-contrasts",
+      "pass": true,
+      "detail": {
+        "iconContrastRatio": 0.0144
+      }
+    },
+    {
+      "shot": "anomaly-320x568-zh",
+      "name": "sheet-remains-light-glass",
+      "pass": true,
+      "detail": {
+        "pixels": 74332,
+        "meanLuma": 185.93,
+        "darkRatio": 0.2115,
+        "brightRatio": 0.7612
+      }
+    },
+    {
+      "shot": "anomaly-320x568-zh",
+      "name": "no-pure-black-card",
+      "pass": true,
+      "detail": {
+        "pixels": 74332,
+        "meanLuma": 185.93,
+        "darkRatio": 0.2115,
+        "brightRatio": 0.7612
+      }
+    },
+    {
+      "shot": "anomaly-320x568-zh",
+      "name": "no-cyan-ring-signature",
+      "pass": true,
+      "detail": {
+        "sheetChromeCyanPixels": 0,
+        "sheetCyanPixels": 0,
+        "wholeImageCyanPixels": 807
+      }
+    },
+    {
+      "shot": "anomaly-320x568-zh",
+      "name": "anomaly-signature-not-reproduced",
+      "pass": true,
+      "detail": {
+        "size": {
+          "width": 320,
+          "height": 568
+        },
+        "wholeImage": {
+          "meanLuma": 110.07,
+          "darkRatio": 0.0497,
+          "cyanPixels": 807,
+          "cyanRatio": 0.00444,
+          "cyanBBox": {
+            "x": 0,
+            "y": 24,
+            "w": 320,
+            "h": 365
+          }
+        },
+        "sheetRegion": {
+          "pixels": 85556,
+          "meanLuma": 172.08,
+          "darkRatio": 0.2632,
+          "brightRatio": 0.6773
+        },
+        "sheetChromeRegion": {
+          "pixels": 74332,
+          "meanLuma": 185.93,
+          "darkRatio": 0.2115,
+          "brightRatio": 0.7612
+        },
+        "sheetCyanPixels": 0,
+        "sheetChromeCyanPixels": 0,
+        "headerToolRegion": {
+          "pixels": 3192,
+          "meanLuma": 242.52,
+          "darkRatio": 0.0147,
+          "brightRatio": 0.9718
+        },
+        "iconContrastRatio": 0.0144,
+        "signatureReproduced": false
+      }
+    }
+  ],
+  "diffs": [],
+  "attribution": {
+    "reproduced": true,
+    "trigger": "forced-colors (high-contrast dark) tier at 320x568 English",
+    "conclusion": "The anomaly is reproducible on current HEAD only under forced-colors emulation: the T08 glass sheet correctly maps .glass to system Canvas (black in the dark high-contrast palette) with a ButtonText white hairline, and the checked route card shows the cyan Highlight outline (the reported cyan ring). The missing settings icon was a real defect: Lucide icons loaded via <img src=\"/lucide/*.svg\"> use stroke=\"currentColor\" inside an isolated SVG document, so they stayed black and vanished on the black card. T16 inlined the icons as <svg class=\"icon\"> so currentColor inherits ButtonText/CanvasText; the header-icon-contrasts assertion guards the fix. The same signature is visible in the committed T08 glass-390-light-forced-colors baseline, so the screenshot was a forced-colors capture rather than a stale build."
+  },
+  "failures": 0
+}

@@ -1,40 +1,102 @@
+# =============================================================================
+# Neon Coaster XR — PICO Vibe Lab submission manifest (contract draft)
+# -----------------------------------------------------------------------------
+# Contract baseline: official @picoxr/pico-release-cli-cn@0.1.16 zod schema and
+# the 2026-12-04 Vibe Lab publishing requirements/guide (enumerated in the
+# team vibelab-starter rules and the pico-space-pro-kit spatial-lint rules).
+# Local precheck:  node android/tools/check-vibelab.mjs
+# The official CLI strips the team-extension keys (build.working_dir/command/
+# apk_path/abi/sdk versions/page_size_kb and the whole `spatial` section);
+# they are consumed by this repository's CI precheck and release engineering.
+#
+# Still owned by the creator before submission (NEONCOASTER_BACKLOG section 4,
+# U1/U2/U7): app.id after the cloud draft is created, the exact AI model label
+# shown in the submission form, contact email, and the final web-form tag set
+# plus JPG store artwork produced by the docs/store workstream (T25/T26).
+# =============================================================================
+
 app:
+  # `pico-release-cli add` writes the numeric App ID here after the cloud draft
+  # is created. Leave null for the first submission (U1/U7).
+  id: null
   name: "霓虹过山车 XR (Neon Coaster XR)"
-  slogan: "Three offline coaster routes for PICO Space Pro"
-  description: >
-    Climb above Rainline City and dive 143 metres through its elevated rail network.
-    Cast at targets on the moonlit Arcane Castle Express or collect three postmarks
-    along Tidepost Run's harbour, sandstone arch and tidal cave. Switch between
-    arcade and sightseeing at the station. Window play works offline; compatible
-    headsets also offer VR and seated MR with optional comfort controls.
+  slogan: "Three offline coaster routes with VR, MR and postcard collecting"
+  description: |
+    【PICO Space Program 参赛作品】
+    Neon Coaster XR 是一款可完全离线运行的空间霓虹过山车游戏，包含三条风格各异的路线：雨线城 Rainline City 的高架霓虹轨道与 142 米俯冲、魔导城堡 Arcane Castle Express 的月夜魔法骑行、潮汐邮路 Tidepost Run 的海拱、蓝潮洞与三枚邮戳明信片。
+    - 真实 Catmull-Rom 样条物理：重力能量守恒、弯道侧倾与 360 度螺旋
+    - 四种玩法模式、本地排行榜与 9 个解锁称号，简体中文与 English 双语
+    - 手柄射线、头部中心凝视兜底、触摸与键盘多输入，命中、盖章与慢动作反馈
+    - PICO 浏览器 WebXR 双目 VR 与透视 MR，舒适暗角与减弱动效选项
+    - Android 壳内置回环静态服务器并打包全部 Three.js 产物，断网也可游玩
+  # CLI yaml 契约（0.1.16）：数组去重后必须恰好 1 个官方预设键。
+  # 网页表单路线可改选最多 10 个标签：字典大类（动作射击/影音娱乐/竞技娱乐等）
+  # 加每个不超过 10 字符的自定义词（如 WebXR、过山车、MR、集邮），以当期表单为准。
   tags:
-    - WebXR
-    - Roller Coaster
-    - VR Game
-    - MR Passthrough
-    - PICO Space Pro
-    - Cyberpunk
-    - Arcane
-  category: Games
+    - vibelab_server_vibe_app_tag_action_shooter
+  category: game
   icon: app/src/main/res/mipmap-xxxhdpi/ic_spatial_launcher.png
+  # 宽海报：精确 2560x1440，CLI 接受 PNG 且不超过 5 MiB；网页表单需 JPG，
+  # 由商店物料工作流（T25）导出同名 JPG 后在表单上传。
+  landscape: assets/banner-wide-2560x1440.png
+  # 详情图：1-7 张、每张精确 2560x1440 且不超过 5 MiB。当前先入库已验收的
+  # 潮汐线实机帧；成套商店详情图（docs/store/detail-*.png）由 T25 扩充替换。
+  detail_images:
+    - assets/banner-wide-2560x1440.png
   videos: []
+  # videos 项契约（T25 成片就绪后填写，最多 3 个）：
+  # - file: assets/video/neon-coaster-showcase.mp4
+  #   cover: assets/video/neon-coaster-cover.jpg
 
 version:
-  name: "V0.1.0"
-  notes: >
-    Three playable routes with Simplified Chinese and English menus, dynamic
-    spatial audio and offline assets. Rainline City keeps existing scores and
-    unlocks. Tidepost Run includes a collectible three-stamp postcard.
+  name: "0.1.0"
+  notes: |
+    首个参赛版本：雨线城、魔导城堡、潮汐邮路三条完整路线与四种玩法模式；
+    中英双语菜单、本地排行榜与称号存档兼容旧版；潮汐邮路三戳明信片与港口
+    包裹投递；XR 遮挡自动暂停静音、舒适暗角、回环离线打包，以及 PICO OS 6
+    三层 1024 图标、arm64-v8a 与 16KB 页对齐。
+  # contact_email: "creator@example.com"
+  # review_notes: "Launch -> station -> pick Tidepost Run -> start; VR/MR handoff via the PICO browser."
 
 build:
   repo_url: "https://github.com/Boulea7/neon-coaster-xr"
   repo_visibility: public
-  tech_stack: webxr_android_hybrid
-  ai_tool: antigravity
-  ai_model: gemini-4-neon-xhigh
+  # 网页表单需手填完整 40 位 commit；CLI 省略时使用本地 git HEAD：
+  # commit_sha: "0000000000000000000000000000000000000000"
+  # 实际形态为 TypeScript/Vite + Three.js WebXR 游戏加薄 Android WebView 壳；
+  # CLI 自定义技术栈不超过 20 字符。赛道归属（WebXR 对应哪条赛道、多窗口
+  # 口径）已通过 T06/U5 向主办方问询，结论前不虚构为 Unity 或原生 Spatial SDK。
+  tech_stack: webxr_android
+  # 必填且面向用户展示，必须与真实生产工具一致。本轮发布工程由 Claude Code
+  # 与 Codex 多代理协作完成；U7 提交前按后台当期选项确认具体模型标签。
+  ai_tool: "Claude Code"
+  ai_model: "Claude Sonnet"
+  # 仅声明代码中真实实现、且具备降级路径的能力（9 选 1 枚举）：
+  # controller_support 覆盖手柄/键盘/触摸/头部凝视；mixed_reality 对应
+  # WebXR immersive-ar 透视模式。眼动与裸手追踪尚为实验项（T31），不虚标。
   features:
-    - "Real Catmull-Rom spline physics with gravity energy conservation, banking roll & 360° corkscrew"
-    - "Full VR, dynamic peripheral Comfort Vignette shader, and MR Passthrough Cockpit"
-    - "Controller ray, gaze+pinch & touch rail shooting / spellcasting with combos & Breach Slow-Mo"
-    - "100% offline loopback HTTP server bundling Three.js WebXR build for instant PICO Browser stereo launch"
-    - "PICO OS 6 3-layer 1024x1024 spatial icon & 16 KB ELF page alignment"
+    - controller_support
+    - mixed_reality
+  teammates: []
+
+  # ---- 团队 CI/校验器扩展（官方 CLI 按 zod 剥离，不影响提交）----
+  # T02 起仓库根提供 Gradle 入口（根 settings.gradle.kts + wrapper）；
+  # 云端按官方 R4/R7 在仓库根执行 ./gradlew assembleRelease 产出唯一 APK。
+  # 以下路径相对 android/ 这个既有 Gradle 根（CI 与本机验证入口）。
+  working_dir: "android"
+  command: "./gradlew :app:assembleRelease"
+  apk_path: "app/build/outputs/apk/release/app-release-unsigned.apk"
+  abi:
+    - "arm64-v8a"
+  min_sdk: 32
+  compile_sdk: 35
+  target_sdk: 35
+  page_size_kb: 16
+
+spatial:
+  icon_spec: "PXRC-Package-R1001"
+  experimental_api: true
+  containers:
+    - id: "NeonCoasterStage"
+      form: "planar"
+      style: "1"

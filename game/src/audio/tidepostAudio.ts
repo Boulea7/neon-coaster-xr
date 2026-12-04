@@ -1,9 +1,17 @@
 import { stereoPosition } from './rideSoundscape.ts';
+import { createWorldPanner } from '../core/spatialAudio.ts';
 
 const RATE = 22050;
 const TAU = Math.PI * 2;
 const REFERENCE_MIDI = 62;
 const REFERENCE_HZ = 293.664768;
+
+/** World-space cue position shared with the Three.js scene (T20). */
+export interface TidepostSpatialPosition {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
 
 type Voice = 'buoy' | 'string' | 'water' | 'stamp';
 
@@ -145,7 +153,14 @@ export function createTidepostAudio(ctx: BaseAudioContext, destination: AudioNod
   let elapsed = 0;
   let step = 0;
 
-  function play(buffer: AudioBuffer, rate: number, time: number, level: number, destination: AudioNode): void {
+  function play(
+    buffer: AudioBuffer,
+    rate: number,
+    time: number,
+    level: number,
+    destination: AudioNode,
+    onEnded?: () => void,
+  ): void {
     const source = ctx.createBufferSource();
     const gain = ctx.createGain();
     source.buffer = buffer;
@@ -157,12 +172,55 @@ export function createTidepostAudio(ctx: BaseAudioContext, destination: AudioNod
       playing.delete(source);
       source.disconnect();
       gain.disconnect();
+      onEnded?.();
     };
     source.start(time);
   }
 
-  function note(voice: Voice, midi: number, time: number, level: number, position: number): void {
-    play(bank.voices[voice], 2 ** ((midi - REFERENCE_MIDI) / 12), time, level, positions[position]);
+  function note(
+    voice: Voice,
+    midi: number,
+    time: number,
+    level: number,
+    position: number,
+    destination?: AudioNode,
+    onEnded?: () => void,
+  ): void {
+    play(
+      bank.voices[voice],
+      2 ** ((midi - REFERENCE_MIDI) / 12),
+      time,
+      level,
+      destination ?? positions[position],
+      onEnded,
+    );
+  }
+
+  /**
+   * Play a one-shot through a world-space HRTF point panner (T20). The panner
+   * is disconnected when the source finishes so repeated stamps/presses do
+   * not leave nodes in the graph. Falls back to the dry output when the
+   * context has no panning node.
+   */
+  function playSpatial(
+    buffer: AudioBuffer,
+    rate: number,
+    time: number,
+    level: number,
+    world: TidepostSpatialPosition,
+  ): void {
+    const handle = createWorldPanner(ctx, output, world);
+    if (!handle) {
+      play(buffer, rate, time, level, output);
+      return;
+    }
+    play(buffer, rate, time, level, handle.node, () => {
+      try {
+        handle.node.disconnect();
+      } catch {
+        // Node already disconnected by context teardown.
+      }
+    });
   }
 
   function quiet(time: number): void {
@@ -205,15 +263,54 @@ export function createTidepostAudio(ctx: BaseAudioContext, destination: AudioNod
       elapsed = 0;
       step = 0;
     },
-    press(pan: number, time = ctx.currentTime): void {
+    press(pan: number, time = ctx.currentTime, world?: TidepostSpatialPosition | null): void {
       if (disposed || paused) return;
+      if (world) {
+        playSpatial(bank.press, 1, time, 0.86, world);
+        return;
+      }
       const position = pan < -0.16 ? 0 : pan > 0.16 ? 2 : 1;
       play(bank.press, 1, time, 0.86, pressPositions[position]);
     },
-    stamp(count: number, time = ctx.currentTime): void {
+    stamp(
+      count: number,
+      time = ctx.currentTime,
+      world?: TidepostSpatialPosition | null,
+      _pan = 0,
+    ): void {
       if (disposed || paused || count < 1 || count > 3) return;
       const pitches = count === 1 ? [74] : count === 2 ? [74, 78] : [74, 78, 81, 86];
-      pitches.forEach((pitch, i) => note('stamp', pitch, time + i * 0.098, 0.51, 1));
+      if (!world) {
+        pitches.forEach((pitch, i) => note('stamp', pitch, time + i * 0.098, 0.51, 1));
+        return;
+      }
+      // All stamp notes of one collection share a single point panner at the
+      // postmark board's world position; disconnect after the final note tail.
+      const handle = createWorldPanner(ctx, output, world);
+      if (!handle) {
+        pitches.forEach((pitch, i) => note('stamp', pitch, time + i * 0.098, 0.51, 1));
+        return;
+      }
+      pitches.forEach((pitch, i) => {
+        const isLast = i === pitches.length - 1;
+        note(
+          'stamp',
+          pitch,
+          time + i * 0.098,
+          0.51,
+          1,
+          handle.node,
+          isLast
+            ? () => {
+                try {
+                  handle.node.disconnect();
+                } catch {
+                  // Context teardown may already have disconnected the node.
+                }
+              }
+            : undefined,
+        );
+      });
     },
     dispose(): void {
       if (disposed) return;

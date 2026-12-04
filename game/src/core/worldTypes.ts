@@ -1,9 +1,20 @@
 import type * as THREE from 'three';
+import {
+  CANONICAL_TRACK_IDS,
+  isCanonicalTrackId,
+  type CanonicalTrackId,
+} from './trackIds.ts';
 
-export const TRACK_IDS = ['nightCity2077', 'arcaneCastle', 'tidepost'] as const;
-export type TrackId = typeof TRACK_IDS[number];
+// T04 integration closure (docs/iterate/contracts/B-T04.md): after the D-zone
+// world rename, C-zone dictionary/DOM seams and E-zone save migration merged,
+// the runtime id domain is the canonical contract union. The retired
+// `nightCity2077` literal survives only in trackIds.ts alias tables and in
+// boundary migration / compatibility tests; callers resolve raw ids through
+// resolveTrackId / parseTrackParam.
+export const TRACK_IDS = CANONICAL_TRACK_IDS;
+export type TrackId = CanonicalTrackId;
 export function isTrackId(value: unknown): value is TrackId {
-  return TRACK_IDS.some((id) => id === value);
+  return isCanonicalTrackId(value);
 }
 export function nextTrack(id: TrackId): TrackId {
   return TRACK_IDS[(TRACK_IDS.indexOf(id) + 1) % TRACK_IDS.length];
@@ -88,7 +99,14 @@ export type TrackZone =
   | 'tunnel'
   | 'scenic';
 
-export type TargetKind = 'drone' | 'wraith' | 'boost_gate' | 'barrier' | 'postmark';
+export type TargetKind =
+  | 'drone'
+  | 'wraith'
+  | 'boost_gate'
+  | 'barrier'
+  | 'postmark'
+  | 'mail_catcher'
+  | 'frog';
 
 export interface TrackWaypoint {
   readonly pos: readonly [number, number, number];

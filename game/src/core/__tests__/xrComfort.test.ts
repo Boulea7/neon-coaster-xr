@@ -30,6 +30,7 @@ function createSessionHarness() {
     uiListeners: new Set(),
     atStation: true,
     xrSessionMode: 'none',
+    postmarkStampIds: new Set<string>(),
   });
   function visibility(state: XRVisibilityState, session = sessions.at(-1)!) {
     session.visibilityState = state;

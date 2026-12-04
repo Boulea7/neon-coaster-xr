@@ -57,7 +57,7 @@ The city frame was captured in desktop WebGL. The castle frame comes from the ga
 ### 核心亮点
 
 1. **三条可切换的轨道**
-   - **潮汐邮路**全长 598 米。邮车从归帆港灯塔爬升至 53 米，俯冲穿过砂岩海拱，在蓝潮洞的两处天窗下贴近海面。用鼠标、触屏或可用的 XR 选择输入为三块邮戳牌盖章；使用键盘时，在邮戳牌靠近时按空格。车头的明信片会印上图案，集齐奖励 600 分。归港前，左侧栈桥上的奶泡邮差会向车厢挥手。回港会结算这一圈的邮戳数和时间，下一圈可以补齐遗漏。观景模式保留风景和三段声音，舒适视野保持窗口相机视角稳定。
+   - **潮汐邮路**全长 598 米。邮车从归帆港灯塔爬升至 53 米，俯冲穿过砂岩海拱，在蓝潮洞的两处天窗下贴近海面。用鼠标、触屏或可用的 XR 选择输入为三块邮戳牌盖章；使用键盘时，在邮戳牌靠近时按空格。车头的明信片会印上图案，集齐奖励 600 分。返港时，奶泡邮差在左侧挥手。点按码头的红白接收环，或在靠近时按空格，车头的邮袋会落进网兜，码头翻起回执牌。每枚已盖邮戳再得 100 分，漏投仍保留沿途的盖章分。观景模式保留风景和三段声音，舒适视野保持窗口相机视角稳定。
    - **轨道 1 · 《雨线城：云端过山车》 (`Rainline City`)**
      - 约 **1,163 米** 闭合 3D 样条轨道：陡峭赛博尖塔链条爬升 → **143 米霓虹垂直俯冲** → 巨型建筑峡谷大倾角穿梭 → 轨道高架螺旋爬升 → **360° 霓虹发光螺旋隧道** → 悬浮赛博大桥冲刺。
      - 全部由 `InstancedMesh`（11 批合批）与自定义 GLSL Shader 程序化生成：数百栋带发光窗格的赛博摩天楼、原创中/日/赛博文字动态全息巨幕、高空飞车流光、霓虹雨粒子与双管能量发光轨道。
@@ -166,9 +166,10 @@ adb -s 127.0.0.1:15555 shell am start -n dev.neoncoaster.xr/.MainActivity
 adb -s 127.0.0.1:15555 shell am start -n dev.neoncoaster.xr/.MainActivity \
   --es track arcaneCastle --es mode mr_passthrough --es lang zh-CN
 
-# 或通过自定义 URI 深链启动
+# 或通过自定义 URI 深链启动（规范轨道 id 为 rainlineCity；
+# 旧链接中的 nightCity2077 仍作为永久别名解析到雨线城）
 adb -s 127.0.0.1:15555 shell am start -a android.intent.action.VIEW \
-  -d "neoncoaster://ride?track=nightCity2077&mode=comfort_vignette&lang=zh-CN"
+  -d "neoncoaster://ride?track=rainlineCity&mode=comfort_vignette&lang=zh-CN"
 ```
 
 #### 方式 B：桌面浏览器 / PICO 浏览器 WebXR 开发预览
@@ -212,7 +213,7 @@ npm run dev
 ### Highlights
 
 1. **Three playable routes**
-   - **Tidepost Run** follows a 598 m sea-mail railway from a working harbour to sandstone cliffs and a blue tidal cave. A 53 m crest leads to a near-water descent beneath a sea arch. Click the lighthouse, wave and shell postmarks or press Space as each comes into reach. Each impression appears on the carriage postcard, and the complete set earns a 600-point bonus. Look to the left on the way home for the little bottle-shaped postman. The returning train tallies your stamps and lap time. Scenic mode keeps the scenery and three-part score, and the comfort setting holds the window camera’s field of view steady.
+   - **Tidepost Run** follows a 598 m sea-mail railway from a working harbour to sandstone cliffs and a blue tidal cave. A 53 m crest leads to a near-water descent beneath a sea arch. Click the lighthouse, wave and shell postmarks or press Space as each comes into reach. Each impression appears on the carriage postcard, and the complete set earns a 600-point bonus. On the way home, look left for the bottle-shaped postman. Click the red-and-cream dock hoop or press Space as it approaches. The bag leaves the carriage and lands in the net, the dock raises a receipt, and you earn 100 points per stamp. Missing the handoff keeps the points you earned en route. Scenic mode keeps the scenery and three-part score, and the comfort setting holds the window camera’s field of view steady.
    - **Track 1 — *Rainline City: Cloudline Coaster*** (~1,163m closed loop): steep cyber-spire chain lift → **143m vertical neon plunge** → banked megastructure canyon weave → orbital highway spiral climb → **360° glowing neon corkscrew tunnel** → hovering cyber-bridge finish. Built with 11 `InstancedMesh` batches, custom window-grid GLSL shaders, procedural holographic cyber/kanji/Chinese billboards, volumetric neon rain, patrolling rogue **Security Drones**, and **Signal Boost Speed-Boost Gates** (+ Breach Slow-Mo).
    - **Track 2 — *Arcane Castle Express*** (~1,066m closed loop): moonlit stone station → soaring gothic viaduct archways → dive through a **grand floating-candle hall** (hundreds of gently bobbing warm-flame candles via `InstancedMesh` + custom flame shader) → astronomy spire spiral → twilight forest treetop skim → crystal-cavern dragon-fire tunnel → starlit lake reflection swoop. Cast glowing **Solaris / Aether** spell bolts to disperse **Shadow Wraiths** and ignite **Enchanted Starlight Boost Rings**.
 

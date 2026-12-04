@@ -5,6 +5,7 @@ import { mountTidepostCoast } from './tidepostCoast.ts';
 import { mountCoasterGeology } from './coasterGeology.ts';
 import { mountTidepostHarbor } from './tidepostHarbor.ts';
 import { mountTidepostMail } from './tidepostMail.ts';
+import { mountTidepostDispatch } from './tidepostDispatch.ts';
 import { tidepostPhysics, tidepostWaypoints } from './tidepostRoute.ts';
 
 export const tidepostWorld: WorldTrackPlugin = {
@@ -26,6 +27,8 @@ export const tidepostWorld: WorldTrackPlugin = {
     const geology = mountCoasterGeology(worldRoot, ctx);
     const harbor = mountTidepostHarbor(worldRoot, ctx);
     const mail = mountTidepostMail(worldRoot, harbor.cockpitRoot, ctx);
+    const dispatch = mountTidepostDispatch(worldRoot, harbor.cockpitRoot, ctx, harbor.materials, mail.stampFaces);
+    const targets = [...mail.targets, dispatch.target];
     const steel = new THREE.MeshStandardMaterial({ color: 0xd0c5ad, metalness: .42, roughness: .4 });
     const girder = new THREE.MeshStandardMaterial({ color: 0x28646b, roughness: .56, metalness: .25 });
     const wood = new THREE.MeshStandardMaterial({ color: 0x76503b, roughness: .83 });
@@ -48,24 +51,34 @@ export const tidepostWorld: WorldTrackPlugin = {
     return {
       worldRoot, cockpitRoot: harbor.cockpitRoot, hudAnchor: harbor.hudAnchor, muzzleAnchors: harbor.muzzleAnchors,
       environment: { backgroundColor: 0xd0dce0, fogColor: 0xbfcbcb, fogDensity: .0036 },
-      getTargets: () => mail.targets,
+      getTargets: () => targets,
       update(dt, _elapsed, ride) {
         const reduced = motion?.matches ?? false;
         coast.update(dt, ride.u, reduced);
         geology.update(dt, ride.u, reduced);
         harbor.update(dt, ride.u, reduced);
         mail.update(dt, ride.u, reduced, ride.targetsEnabled !== false);
+        dispatch.update(dt, ride.u, reduced, ride.targetsEnabled !== false);
         const inside = THREE.MathUtils.smoothstep(ride.u, .66, .70) * (1 - THREE.MathUtils.smoothstep(ride.u, .855, .885));
         skylight.intensity = 1.45 - .60 * inside;
         sun.intensity = 2.15 - 1.76 * inside;
         waterBounce.intensity = .4 + .38 * inside;
       },
-      onTargetHit(id) { return mail.hit(id); },
+      onTargetHit(id) {
+        if (id === dispatch.target.id) {
+          const handoff = dispatch.handOff();
+          if (handoff) mail.printReceipt();
+          return handoff;
+        }
+        const outcome = mail.hit(id);
+        if (outcome) dispatch.setStamps(mail.targets);
+        return outcome;
+      },
       spawnShotEffect() { /* The engine draws the mail scanner beam from the carriage. */ },
       setMrMode,
-      resetForLap() { mail.reset(); },
+      resetForLap() { mail.reset(); dispatch.reset(); },
       dispose() {
-        coast.dispose(); geology.dispose(); harbor.dispose(); mail.dispose();
+        dispatch.dispose(); mail.dispose(); coast.dispose(); geology.dispose(); harbor.dispose();
         rails.trackGroup.traverse((obj) => { if (obj instanceof THREE.InstancedMesh) obj.dispose(); });
         rails.supportsGroup.traverse((obj) => { if (obj instanceof THREE.InstancedMesh) obj.dispose(); });
         for (const resource of [...rails.disposables, steel, girder, wood, pier, sun, waterBounce, skylight]) resource.dispose();

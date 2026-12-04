@@ -22,3 +22,12 @@ uv run --with pillow python scripts/build-coaster-world.py --cache /tmp/tidepost
 The builder fetches the manifest and source files directly from Poly Haven, checks their digests and converts the two meshes with Blender. It welds UV-split vertices while retaining per-loop texture coordinates, reduces the 20,174 and 66,122 triangle inputs and embeds the converted colour photographs in the GLBs.
 
 The traversable arch at 47% of the lap, wind-cut headlands, waterline, 200 m and 360 m distance boards and waving milk-bottle postmasters are original project geometry. Their editable dimensions, colours and placement are in `game/src/worlds/coasterGeology.ts`. The rock and surf geometry hide when the rider chooses passthrough. The postmasters and track distance markers stay visible.
+
+## Route selection cards (T17)
+
+`game/public/routes/rainline-city.webp`, `arcane-castle.webp` and `tidepost.webp` (1280×720, lossy WebP via `cwebp -q 84`) are **renders of the repository's own live worlds** captured with the same Three.js renderer settings as the game (ACES Filmic tone mapping, sRGB output) through a headless Chromium/SwiftShader frame harness. They contain no downloaded or AI-generated imagery:
+
+- Rainline City and Arcane Castle frames are 100% original procedural geometry and shaders (`game/src/worlds/**`, including the T18 Milk Frog mascot and the T17 instanced trackside light layers).
+- The Tidepost frame includes the CC0 Poly Haven sandstone grain/normal maps and CC0 rock scans listed above, which remain dedicated to the public domain by their authors.
+
+The previous two card images were external high-fidelity illustrations; they were replaced so all three route cards match the actual in-game rendered look with one grading pipeline. The replacement frames and before/after evidence are recorded in the D partition's iterate contracts/evidence for the T17 task.

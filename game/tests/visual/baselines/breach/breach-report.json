@@ -1,0 +1,507 @@
+{
+  "task": "T11",
+  "generatedAt": "2026-12-04T13:44:50.239Z",
+  "updateMode": true,
+  "port": 51570,
+  "shots": [
+    {
+      "name": "breach-live-zh-390",
+      "bytes": 230536,
+      "gated": false
+    },
+    {
+      "name": "breach-zh-charging-clip-390",
+      "bytes": 7723,
+      "gated": false
+    },
+    {
+      "name": "breach-live-en-390",
+      "bytes": 244162,
+      "gated": false
+    },
+    {
+      "name": "breach-en-charging-clip-390",
+      "bytes": 9260,
+      "gated": false
+    },
+    {
+      "name": "breach-live-zh-320",
+      "bytes": 175822,
+      "gated": false
+    },
+    {
+      "name": "breach-zh-charging-clip-320",
+      "bytes": 7725,
+      "gated": false
+    },
+    {
+      "name": "breach-states-fixture",
+      "bytes": 101342,
+      "gated": true
+    },
+    {
+      "name": "breach-zh-charging",
+      "bytes": 9144,
+      "gated": true
+    },
+    {
+      "name": "breach-zh-ready",
+      "bytes": 9033,
+      "gated": true
+    },
+    {
+      "name": "breach-zh-active",
+      "bytes": 9560,
+      "gated": true
+    },
+    {
+      "name": "breach-en-ready",
+      "bytes": 11661,
+      "gated": true
+    },
+    {
+      "name": "breach-en-active",
+      "bytes": 10506,
+      "gated": true
+    }
+  ],
+  "assertions": [
+    {
+      "name": "zh@390 hud visible in ride",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "zh@390 breach visible",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "zh@390 live state matches model (charging)",
+      "pass": true,
+      "detail": {
+        "live": {
+          "hidden": false,
+          "disabled": true,
+          "classes": "breach-btn is-charging",
+          "label": "慢动作 45%",
+          "fillWidth": "45%",
+          "charge": 0.45,
+          "active": false,
+          "hudHidden": false,
+          "rect": {
+            "x": 112.640625,
+            "y": 770,
+            "w": 142.921875,
+            "h": 56,
+            "right": 255.5625
+          },
+          "controlsRect": {
+            "left": 14,
+            "right": 317.5625
+          },
+          "viewport": {
+            "w": 390,
+            "h": 844
+          }
+        },
+        "expected": "charging"
+      }
+    },
+    {
+      "name": "zh@390 live label matches model",
+      "pass": true,
+      "detail": {
+        "live": "慢动作 45%",
+        "expected": "慢动作 45%"
+      }
+    },
+    {
+      "name": "zh@390 live fill matches model",
+      "pass": true,
+      "detail": {
+        "live": "45%",
+        "expected": 45
+      }
+    },
+    {
+      "name": "en@390 hud visible in ride",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "en@390 breach visible",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "en@390 live state matches model (charging)",
+      "pass": true,
+      "detail": {
+        "live": {
+          "hidden": false,
+          "disabled": true,
+          "classes": "breach-btn is-charging",
+          "label": "Slow motion 45%",
+          "fillWidth": "45%",
+          "charge": 0.45,
+          "active": false,
+          "hudHidden": false,
+          "rect": {
+            "x": 125.40625,
+            "y": 770,
+            "w": 185.375,
+            "h": 56,
+            "right": 310.78125
+          },
+          "controlsRect": {
+            "left": 14,
+            "right": 372.78125
+          },
+          "viewport": {
+            "w": 390,
+            "h": 844
+          }
+        },
+        "expected": "charging"
+      }
+    },
+    {
+      "name": "en@390 live label matches model",
+      "pass": true,
+      "detail": {
+        "live": "Slow motion 45%",
+        "expected": "Slow motion 45%"
+      }
+    },
+    {
+      "name": "en@390 live fill matches model",
+      "pass": true,
+      "detail": {
+        "live": "45%",
+        "expected": 45
+      }
+    },
+    {
+      "name": "zh@320 hud visible in ride",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "zh@320 breach visible",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "zh@320 live state matches model (charging)",
+      "pass": true,
+      "detail": {
+        "live": {
+          "hidden": false,
+          "disabled": true,
+          "classes": "breach-btn is-charging",
+          "label": "慢动作 45%",
+          "fillWidth": "45%",
+          "charge": 0.45,
+          "active": false,
+          "hudHidden": false,
+          "rect": {
+            "x": 106,
+            "y": 490.8125,
+            "w": 138,
+            "h": 56,
+            "right": 244
+          },
+          "controlsRect": {
+            "left": 14,
+            "right": 306
+          },
+          "viewport": {
+            "w": 320,
+            "h": 568
+          }
+        },
+        "expected": "charging"
+      }
+    },
+    {
+      "name": "zh@320 live label matches model",
+      "pass": true,
+      "detail": {
+        "live": "慢动作 45%",
+        "expected": "慢动作 45%"
+      }
+    },
+    {
+      "name": "zh@320 live fill matches model",
+      "pass": true,
+      "detail": {
+        "live": "45%",
+        "expected": 45
+      }
+    },
+    {
+      "name": "zh@320 breach fits width",
+      "pass": true,
+      "detail": {
+        "x": 106,
+        "y": 490.8125,
+        "w": 138,
+        "h": 56,
+        "right": 244
+      }
+    },
+    {
+      "name": "zh@320 controls pill fits viewport",
+      "pass": true,
+      "detail": {
+        "left": 14,
+        "right": 306
+      }
+    },
+    {
+      "name": "fixture renders 5 state buttons",
+      "pass": true,
+      "detail": 5
+    },
+    {
+      "name": "zh charging disabled + class",
+      "pass": true,
+      "detail": {
+        "id": "fx-zh-charging",
+        "state": "charging",
+        "locale": "zh",
+        "disabled": true,
+        "classes": "breach-btn is-charging",
+        "label": "慢动作 35%",
+        "fillWidth": "35%",
+        "rect": {
+          "x": 28.65625,
+          "y": 207,
+          "w": 142.671875,
+          "h": 56
+        }
+      }
+    },
+    {
+      "name": "zh ready enabled + class",
+      "pass": true,
+      "detail": {
+        "id": "fx-zh-ready",
+        "state": "ready",
+        "locale": "zh",
+        "disabled": false,
+        "classes": "breach-btn is-ready",
+        "label": "开启慢动作",
+        "fillWidth": "75%",
+        "rect": {
+          "x": 173.328125,
+          "y": 207,
+          "w": 138,
+          "h": 56
+        }
+      }
+    },
+    {
+      "name": "zh active disabled + class",
+      "pass": true,
+      "detail": {
+        "id": "fx-zh-active",
+        "state": "active",
+        "locale": "zh",
+        "disabled": true,
+        "classes": "breach-btn is-active",
+        "label": "慢动作中",
+        "fillWidth": "100%",
+        "rect": {
+          "x": 313.328125,
+          "y": 207,
+          "w": 138,
+          "h": 56
+        }
+      }
+    },
+    {
+      "name": "zh ready label",
+      "pass": true,
+      "detail": "开启慢动作"
+    },
+    {
+      "name": "zh active label",
+      "pass": true,
+      "detail": "慢动作中"
+    },
+    {
+      "name": "en ready label",
+      "pass": true,
+      "detail": "Start slow motion"
+    },
+    {
+      "name": "en active label",
+      "pass": true,
+      "detail": "In slow motion"
+    }
+  ],
+  "diffs": [],
+  "live": [
+    {
+      "locale": "zh-CN",
+      "width": 390,
+      "hidden": false,
+      "disabled": true,
+      "classes": "breach-btn is-charging",
+      "label": "慢动作 45%",
+      "fillWidth": "45%",
+      "charge": 0.45,
+      "active": false,
+      "hudHidden": false,
+      "rect": {
+        "x": 112.640625,
+        "y": 770,
+        "w": 142.921875,
+        "h": 56,
+        "right": 255.5625
+      },
+      "controlsRect": {
+        "left": 14,
+        "right": 317.5625
+      },
+      "viewport": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "locale": "en-US",
+      "width": 390,
+      "hidden": false,
+      "disabled": true,
+      "classes": "breach-btn is-charging",
+      "label": "Slow motion 45%",
+      "fillWidth": "45%",
+      "charge": 0.45,
+      "active": false,
+      "hudHidden": false,
+      "rect": {
+        "x": 125.40625,
+        "y": 770,
+        "w": 185.375,
+        "h": 56,
+        "right": 310.78125
+      },
+      "controlsRect": {
+        "left": 14,
+        "right": 372.78125
+      },
+      "viewport": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "width": 320,
+      "hidden": false,
+      "disabled": true,
+      "classes": "breach-btn is-charging",
+      "label": "慢动作 45%",
+      "fillWidth": "45%",
+      "charge": 0.45,
+      "active": false,
+      "hudHidden": false,
+      "rect": {
+        "x": 106,
+        "y": 490.8125,
+        "w": 138,
+        "h": 56,
+        "right": 244
+      },
+      "controlsRect": {
+        "left": 14,
+        "right": 306
+      },
+      "viewport": {
+        "w": 320,
+        "h": 568
+      }
+    }
+  ],
+  "failures": 0,
+  "fixture": [
+    {
+      "id": "fx-zh-charging",
+      "state": "charging",
+      "locale": "zh",
+      "disabled": true,
+      "classes": "breach-btn is-charging",
+      "label": "慢动作 35%",
+      "fillWidth": "35%",
+      "rect": {
+        "x": 28.65625,
+        "y": 207,
+        "w": 142.671875,
+        "h": 56
+      }
+    },
+    {
+      "id": "fx-zh-ready",
+      "state": "ready",
+      "locale": "zh",
+      "disabled": false,
+      "classes": "breach-btn is-ready",
+      "label": "开启慢动作",
+      "fillWidth": "75%",
+      "rect": {
+        "x": 173.328125,
+        "y": 207,
+        "w": 138,
+        "h": 56
+      }
+    },
+    {
+      "id": "fx-zh-active",
+      "state": "active",
+      "locale": "zh",
+      "disabled": true,
+      "classes": "breach-btn is-active",
+      "label": "慢动作中",
+      "fillWidth": "100%",
+      "rect": {
+        "x": 313.328125,
+        "y": 207,
+        "w": 138,
+        "h": 56
+      }
+    },
+    {
+      "id": "fx-en-ready",
+      "state": "ready",
+      "locale": "en",
+      "disabled": false,
+      "classes": "breach-btn is-ready",
+      "label": "Start slow motion",
+      "fillWidth": "75%",
+      "rect": {
+        "x": 64.921875,
+        "y": 363.1875,
+        "w": 185.390625,
+        "h": 56
+      }
+    },
+    {
+      "id": "fx-en-active",
+      "state": "active",
+      "locale": "en",
+      "disabled": true,
+      "classes": "breach-btn is-active",
+      "label": "In slow motion",
+      "fillWidth": "100%",
+      "rect": {
+        "x": 252.3125,
+        "y": 363.1875,
+        "w": 162.765625,
+        "h": 56
+      }
+    }
+  ]
+}

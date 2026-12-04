@@ -1,0 +1,452 @@
+{
+  "task": "T22",
+  "generatedAt": "2026-12-04T13:52:19.832Z",
+  "shots": [
+    {
+      "name": "spatial-leaderboard-zh",
+      "scenario": "leaderboard-zh",
+      "state": {
+        "activeId": "leaderboard",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "leaderboard"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "spatial-titles-zh",
+      "scenario": "titles-zh",
+      "state": {
+        "activeId": "titles",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "titles"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "spatial-routes-zh",
+      "scenario": "routes-zh",
+      "state": {
+        "activeId": "routes",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "routes"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "spatial-leaderboard-en",
+      "scenario": "leaderboard-en",
+      "state": {
+        "activeId": "leaderboard",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "leaderboard"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "spatial-empty-zh",
+      "scenario": "empty-zh",
+      "state": {
+        "activeId": "leaderboard",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "leaderboard"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "spatial-routes-hover-tab",
+      "scenario": "routes-zh-hover-tab",
+      "state": {
+        "activeId": "routes",
+        "slot": "center",
+        "hoverControl": "tab-titles",
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "routes"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "scenario-active-spatial-leaderboard-zh",
+      "pass": true,
+      "detail": {
+        "activeId": "leaderboard",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "leaderboard"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "deck-mesh-count-spatial-leaderboard-zh",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "leaderboard-pixel-content",
+      "pass": true,
+      "detail": {
+        "width": 900,
+        "height": 1200,
+        "lightRatio": 0.6989,
+        "darkRatio": 0.2695
+      }
+    },
+    {
+      "name": "ray-pick-close",
+      "pass": true,
+      "detail": {
+        "panelId": "leaderboard",
+        "control": "close"
+      }
+    },
+    {
+      "name": "ray-pick-tab-leaderboard",
+      "pass": true,
+      "detail": {
+        "panelId": "leaderboard",
+        "control": "tab-leaderboard"
+      }
+    },
+    {
+      "name": "ray-pick-tab-titles",
+      "pass": true,
+      "detail": {
+        "panelId": "leaderboard",
+        "control": "tab-titles"
+      }
+    },
+    {
+      "name": "ray-pick-tab-routes",
+      "pass": true,
+      "detail": {
+        "panelId": "leaderboard",
+        "control": "tab-routes"
+      }
+    },
+    {
+      "name": "ray-pick-miss-null",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "hover-tab-routes",
+      "pass": true,
+      "detail": {
+        "hovered": "tab-routes",
+        "hoverControl": "tab-routes"
+      }
+    },
+    {
+      "name": "click-tab-routes-switches",
+      "pass": true,
+      "detail": {
+        "clickRoutes": {
+          "pick": {
+            "panelId": "leaderboard",
+            "control": "tab-routes"
+          },
+          "activation": {
+            "type": "tab",
+            "panel": "routes"
+          }
+        },
+        "activeId": "routes"
+      }
+    },
+    {
+      "name": "click-tab-titles-switches",
+      "pass": true,
+      "detail": {
+        "clickTitles": {
+          "pick": {
+            "panelId": "routes",
+            "control": "tab-titles"
+          },
+          "activation": {
+            "type": "tab",
+            "panel": "titles"
+          }
+        },
+        "activeId": "titles"
+      }
+    },
+    {
+      "name": "click-close-dismisses",
+      "pass": true,
+      "detail": {
+        "clickClose": {
+          "pick": {
+            "panelId": "titles",
+            "control": "close"
+          },
+          "activation": {
+            "type": "close"
+          }
+        },
+        "state": {
+          "activeId": null,
+          "slot": "center",
+          "hoverControl": null,
+          "pressedControl": null,
+          "meshCount": 3,
+          "visiblePanels": [],
+          "activePosition": null
+        }
+      }
+    },
+    {
+      "name": "slot-placement-offsets",
+      "pass": true,
+      "detail": {
+        "left": -0.62,
+        "right": 0.62,
+        "center": 0
+      }
+    },
+    {
+      "name": "ride-resume-dismisses-deck",
+      "pass": true,
+      "detail": {
+        "closedByResume": null,
+        "staysWhenPaused": "leaderboard"
+      }
+    },
+    {
+      "name": "deck-draw-calls-bounded",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "scenario-active-spatial-titles-zh",
+      "pass": true,
+      "detail": {
+        "activeId": "titles",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "titles"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "deck-mesh-count-spatial-titles-zh",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "scenario-active-spatial-routes-zh",
+      "pass": true,
+      "detail": {
+        "activeId": "routes",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "routes"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "deck-mesh-count-spatial-routes-zh",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "scenario-active-spatial-leaderboard-en",
+      "pass": true,
+      "detail": {
+        "activeId": "leaderboard",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "leaderboard"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "deck-mesh-count-spatial-leaderboard-en",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "scenario-active-spatial-empty-zh",
+      "pass": true,
+      "detail": {
+        "activeId": "leaderboard",
+        "slot": "center",
+        "hoverControl": null,
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "leaderboard"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "deck-mesh-count-spatial-empty-zh",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "scenario-active-spatial-routes-hover-tab",
+      "pass": true,
+      "detail": {
+        "activeId": "routes",
+        "slot": "center",
+        "hoverControl": "tab-titles",
+        "pressedControl": null,
+        "meshCount": 3,
+        "visiblePanels": [
+          "routes"
+        ],
+        "activePosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "scenario-hover-spatial-routes-hover-tab",
+      "pass": true,
+      "detail": "tab-titles"
+    },
+    {
+      "name": "deck-mesh-count-spatial-routes-hover-tab",
+      "pass": true,
+      "detail": 3
+    }
+  ],
+  "diffs": [],
+  "signatures": [
+    {
+      "shot": "spatial-leaderboard-zh",
+      "width": 900,
+      "height": 1200,
+      "lightRatio": 0.6989,
+      "darkRatio": 0.2695
+    },
+    {
+      "shot": "spatial-titles-zh",
+      "width": 900,
+      "height": 1200,
+      "lightRatio": 0.7171,
+      "darkRatio": 0.2574
+    },
+    {
+      "shot": "spatial-routes-zh",
+      "width": 900,
+      "height": 1200,
+      "lightRatio": 0.7047,
+      "darkRatio": 0.2658
+    },
+    {
+      "shot": "spatial-leaderboard-en",
+      "width": 900,
+      "height": 1200,
+      "lightRatio": 0.7007,
+      "darkRatio": 0.2705
+    },
+    {
+      "shot": "spatial-empty-zh",
+      "width": 900,
+      "height": 1200,
+      "lightRatio": 0.7342,
+      "darkRatio": 0.2561
+    },
+    {
+      "shot": "spatial-routes-hover-tab",
+      "width": 900,
+      "height": 1200,
+      "lightRatio": 0.7024,
+      "darkRatio": 0.2658
+    }
+  ],
+  "failures": 0
+}

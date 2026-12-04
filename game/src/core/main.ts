@@ -1,8 +1,23 @@
 import './style.css';
 import { createMusicComposer } from '../audio/musicComposer.ts';
-import { CHALLENGE_MODE_ORDER, createChallengeModeManager, isChallengeModeId } from '../modes/index.ts';
+import {
+  CHALLENGE_MODE_ORDER,
+  CollectionStore,
+  buildSpatialPanelData,
+  createChallengeModeManager,
+} from '../modes/index.ts';
 import { NeonCoasterEngine, type EngineUiSnapshot } from './gameEngine.ts';
-import { getDictionary, resolveInitialLocale, type TextKey } from './i18n.ts';
+import { getDictionary, resolveDiagnosticNote, resolveInitialLocale, type TextKey } from './i18n.ts';
+import { OnboardingState, pickControlsHintKey } from './onboarding.ts';
+import { breachButtonLabel, describeBreachButton } from './breachButton.ts';
+import { parseLaunchParams, type LaunchDisplayMode } from './launchParams.ts';
+import { RAINLINE_CITY_TRACK_ID } from './trackIds.ts';
+import { buildTidepostPostcardData, exportPostcard } from '../features/collect/postcardExport.ts';
+import {
+  captureAndExportPhoto,
+  initialPhotoModeState,
+  reducePhotoMode,
+} from '../features/collect/photoMode.ts';
 import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes.ts';
 
 type DisplayMode = 'screen' | 'immersive-vr' | 'immersive-ar';
@@ -47,7 +62,7 @@ function bootstrap(): void {
   const backdrop = element('station-backdrop');
   const backdropArt = element<HTMLImageElement>('backdrop-art');
   const routeArt: Record<TrackId, string> = {
-    nightCity2077: element<HTMLImageElement>('art-city').src,
+    rainlineCity: element<HTMLImageElement>('art-city').src,
     arcaneCastle: element<HTMLImageElement>('art-castle').src,
     tidepost: element<HTMLImageElement>('art-tidepost').src,
   };
@@ -62,6 +77,8 @@ function bootstrap(): void {
   const pause = element<HTMLButtonElement>('btn-pause');
   const returnToStation = element<HTMLButtonElement>('btn-station');
   const breach = element<HTMLButtonElement>('btn-breach');
+  const breachLabel = element('breach-label');
+  const breachFill = element<HTMLElement>('breach-charge-fill');
   const trackChoices = overlay.querySelectorAll<HTMLInputElement>('input[name="track"]');
   const trackNames = overlay.querySelectorAll<HTMLElement>('[data-track-name]');
   const display = element<HTMLSelectElement>('display');
@@ -85,6 +102,33 @@ function bootstrap(): void {
   const crosshair = element('crosshair');
   const toast = element('ui-toast');
   const labels = overlay.querySelectorAll<HTMLElement>('[data-copy]');
+  const onboardingRoot = element('onboarding');
+  const onboardingStepTitle = element('onboarding-step-title');
+  const onboardingText = element('onboarding-text');
+  const onboardingDots = element('onboarding-dots');
+  const onboardingKeys = element('onboarding-keys');
+  const onboardingKeyDrag = element('onboarding-key-drag');
+  const onboardingKeySpace = element('onboarding-key-space');
+  const onboardingNext = element<HTMLButtonElement>('onboarding-next');
+  const onboardingNextLabel = element('onboarding-next-label');
+  const onboardingPrev = element<HTMLButtonElement>('onboarding-prev');
+  const onboardingSkip = element<HTMLButtonElement>('onboarding-skip');
+  const replayGuide = element<HTMLButtonElement>('btn-replay-guide');
+  const launchConfirm = element('launch-confirm');
+  const launchConfirmTitle = element('launch-confirm-title');
+  const launchConfirmSummary = element('launch-confirm-summary');
+  const launchConfirmOk = element<HTMLButtonElement>('launch-confirm-ok');
+  const launchConfirmOkLabel = element('launch-confirm-ok-label');
+  const launchConfirmCancel = element<HTMLButtonElement>('launch-confirm-cancel');
+  const exportPostcardButton = element<HTMLButtonElement>('btn-export-postcard');
+  const photoButton = element<HTMLButtonElement>('btn-photo');
+  const photoPauseButton = element<HTMLButtonElement>('btn-photo-pause');
+  const photoBar = element('photo-bar');
+  const photoShutter = element<HTMLButtonElement>('btn-photo-shutter');
+  const photoToggleHud = element<HTMLButtonElement>('btn-photo-toggle-hud');
+  const photoToggleHudLabel = element('photo-toggle-hud-label');
+  const photoExit = element<HTMLButtonElement>('btn-photo-exit');
+  const onboarding = new OnboardingState();
 
   let engine: NeonCoasterEngine;
   try {
@@ -100,27 +144,64 @@ function bootstrap(): void {
     return;
   }
 
-  const params = new URLSearchParams(window.location.search);
-  const requestedMode = params.get('challenge') ?? '';
-  const modes = createChallengeModeManager({ initialMode: isChallengeModeId(requestedMode) ? requestedMode : undefined });
+  // T15: single parser for the Android handoff / deep-link parameters. The
+  // engine constructor also applies track/mode/muted from the raw search; the
+  // parsed snapshot here drives challenge selection, the display preference
+  // and the one-tap confirmation card.
+  const launch = parseLaunchParams(window.location.search);
+  const modes = createChallengeModeManager({ initialMode: launch.challenge ?? undefined });
   engine.attachChallengeModeManager(modes);
   engine.attachMusicComposerFactory(createMusicComposer);
   for (const id of CHALLENGE_MODE_ORDER) challenge.add(new Option('', id));
+  // T04/C-T15 closure: launch.track is already the canonical id (legacy
+  // aliases and tolerant variants resolve inside launchParams/trackIds), and
+  // the engine constructor applies the same parser to the raw search.
+  if (launch.track && engine.getUiSnapshot().trackId !== launch.track) {
+    engine.switchTrack(launch.track);
+  }
+
+  // E-T22/E-T23/E-T24: one lifetime CollectionStore shared by the spatial
+  // panel snapshot, the postcard export and the photo export wiring.
+  const collection = new CollectionStore();
+
+  // T22 C-T22 / E-T22: feed the read-only snapshot into the XR spatial deck.
+  // The UI snapshot loop emits at ~12.5 Hz; throttle rebuilds to 4 Hz and
+  // force an immediate rebuild on locale switches and collection/export events.
+  let lastSpatialFeedAt = 0;
+  function refreshSpatialPanels(force = false): void {
+    const now = performance.now();
+    if (!force && now - lastSpatialFeedAt < 250) return;
+    lastSpatialFeedAt = now;
+    engine.setSpatialPanelData(
+      buildSpatialPanelData(
+        engine.getUiSnapshot().locale,
+        { leaderboard: modes, collection },
+        Date.now(),
+      ),
+    );
+  }
+  refreshSpatialPanels(true);
 
   const mrChallenge = [...challenge.options].find((option) => option.value === 'mr_cockpit')!;
   const host = window.NeonCoasterHost;
   const canOpenBrowser = typeof host?.openPicoBrowser === 'function';
   const keyboardHint = window.matchMedia('(any-pointer: fine)');
-  let preferredDisplay = params.get('display') ?? (params.get('mode') === 'mr_passthrough' ? 'immersive-ar' : 'screen');
+  let preferredDisplay: DisplayMode = launch.display;
   let showingSettings = false;
   let pendingLaunch = false;
   let launchNote: TextKey | undefined;
+  let launchCardMode: LaunchDisplayMode | null = null;
   let lastLocale: Locale | undefined;
   let lastView = '';
   let backTarget: HTMLButtonElement | undefined;
 
   function render(snap: EngineUiSnapshot): void {
     const dict = getDictionary(snap.locale);
+    // T23: mirror this lap's stamped ids into the lifetime collection store.
+    // recordPostmark is idempotent and only persists when a new stamp appears.
+    for (const stampId of snap.postmarkStampIds) {
+      collection.recordPostmark('tidepost', stampId);
+    }
     const inXr = snap.xrSessionMode !== 'none';
     const atRest = snap.telemetry.paused;
     const view = inXr ? 'immersive' : !atRest ? 'ride' : showingSettings ? 'settings' : snap.atStation ? 'station' : 'paused';
@@ -142,6 +223,10 @@ function bootstrap(): void {
         const { name } = modes.getMode(option.value as ChallengeModeId);
         writeText(option, snap.locale === 'zh-CN' ? name.zh : name.en);
       }
+      // Panel row copy is bilingual inside the snapshot, so a locale switch
+      // must rebuild the data with the new locale immediately.
+      refreshSpatialPanels(true);
+      if (photoState.active) syncPhotoBar(dict);
     }
 
     overlay.hidden = inXr;
@@ -154,6 +239,8 @@ function bootstrap(): void {
     station.hidden = view !== 'station';
     paused.hidden = view !== 'paused';
     settings.hidden = view !== 'settings';
+    // T23: the postcard export belongs to the Tidepost Run collection loop.
+    exportPostcardButton.hidden = snap.trackId !== 'tidepost';
     mailHint.hidden = !snap.section;
     writeText(mailHint, snap.challengeModeId === 'scenic' ? dict.mailPostcard
       : !host && keyboardHint.matches && preferredDisplay === 'screen' ? dict.mailKeyboardHint : dict.mailHint);
@@ -179,17 +266,27 @@ function bootstrap(): void {
     comfort.disabled = snap.xrSessionMode === 'immersive-ar' || (snap.atStation && display.value === 'immersive-ar');
     comfort.checked = !comfort.disabled && snap.comfortMode === 'comfort_vignette';
     start.disabled = pendingLaunch;
-    writeText(hint, display.value === 'screen' ? dict.controlsHintDesktop : dict.controlsHintXr);
+    writeText(hint, dict[pickControlsHintKey({
+      displayMode: display.value as DisplayMode,
+      challengeModeId: snap.challengeModeId,
+    })]);
 
     const requestedUnavailable = preferredDisplay !== 'screen' && display.value === 'screen';
-    const note = launchNote ?? (snap.xrSupportKnown && (requestedUnavailable || (showingSettings && !vr && !ar)) ? 'xrUnsupported' : undefined);
+    const note = resolveDiagnosticNote({
+      launchNote,
+      xrSupportKnown: snap.xrSupportKnown,
+      requestedUnavailable,
+      showingSettings,
+      vrAvailable: vr,
+      arAvailable: ar,
+    });
     status.hidden = !note;
     writeText(status, note ? dict[note] : '');
     if (view === 'paused') {
       const details = [dict.trackNames[snap.trackId], dict.scoreLabel + ' ' + snap.telemetry.score, dict.lapLabel + ' ' + snap.telemetry.lap];
       if (snap.section && snap.challengeModeId !== 'scenic') {
         details.push(dict.postmarks + ' ' + snap.postmarks + '/3');
-        if (snap.lastDelivery) details.push(dict.mailDelivered + ' ' + snap.lastDelivery.postmarks + '/3 · ' + snap.lastDelivery.seconds.toFixed(1) + ' s');
+        if (snap.lastDelivery) details.push((snap.lastDelivery.handedOff ? dict.mailDelivered : dict.mailNotDelivered) + ' ' + snap.lastDelivery.postmarks + '/3 · ' + snap.lastDelivery.seconds.toFixed(1) + ' s');
       }
       writeText(summary, details.join(' · '));
     }
@@ -202,11 +299,20 @@ function bootstrap(): void {
       stampKey.hidden = !snap.keyboardStampReady || !keyboardHint.matches || Boolean(host);
       writeText(speed, Math.round(snap.telemetry.speedKmh) + ' km/h');
       writeText(score, snap.telemetry.score.toLocaleString(snap.locale));
-      const charged = snap.breachCharge >= 0.5;
       const scenic = snap.challengeModeId === 'scenic';
-      breach.hidden = crosshair.hidden = scenic;
-      breach.disabled = snap.telemetry.breachActive || !charged;
-      writeText(breach, snap.telemetry.breachActive ? dict.breachActive : charged ? dict.breachReady : dict.breachLabel + ' ' + Math.round(snap.breachCharge * 100) + '%');
+      const breachView = describeBreachButton({
+        breachActive: snap.telemetry.breachActive,
+        breachCharge: snap.breachCharge,
+        scenic,
+      });
+      breach.hidden = breachView.hidden;
+      crosshair.hidden = scenic;
+      breach.disabled = breachView.disabled;
+      breach.classList.toggle('is-charging', breachView.state === 'charging');
+      breach.classList.toggle('is-ready', breachView.state === 'ready');
+      breach.classList.toggle('is-active', breachView.state === 'active');
+      writeText(breachLabel, breachButtonLabel(dict, breachView));
+      breachFill.style.width = breachView.fillPercent + '%';
       crosshair.classList.toggle('hit', engine.wasRecentHit());
     }
     const message = view === 'ride' ? snap.toastMessage : null;
@@ -219,6 +325,78 @@ function bootstrap(): void {
       target.focus({ preventScroll: true });
     }
     lastView = view;
+    renderOnboarding(dict);
+    renderLaunchConfirm(dict);
+    refreshSpatialPanels();
+  }
+
+  function launchCardSummary(dict: ReturnType<typeof getDictionary>, mode: LaunchDisplayMode): string {
+    const snap = engine.getUiSnapshot();
+    const modeDescriptor = modes.getMode(snap.challengeModeId);
+    const challengeName = snap.locale === 'zh-CN' ? modeDescriptor.name.zh : modeDescriptor.name.en;
+    const displayName = mode === 'immersive-vr' ? dict.enterVr : dict.enterMr;
+    return [
+      dict.trackNames[snap.trackId],
+      dict.playMode + ' ' + challengeName,
+      dict.display + ' ' + displayName,
+    ].join(' · ');
+  }
+
+  function renderLaunchConfirm(dict: ReturnType<typeof getDictionary>): void {
+    if (launchConfirm.hidden) return;
+    const mode: LaunchDisplayMode = launchCardMode ?? (preferredDisplay !== 'screen' ? preferredDisplay : 'immersive-vr');
+    writeText(launchConfirmTitle, mode === 'immersive-vr' ? dict.launchConfirmTitleVr : dict.launchConfirmTitleMr);
+    writeText(launchConfirmSummary, launchCardSummary(dict, mode));
+    writeText(launchConfirmOkLabel, pendingLaunch
+      ? dict.launching
+      : mode === 'immersive-vr' ? dict.launchConfirmOkVr : dict.launchConfirmOkMr);
+    launchConfirmOk.disabled = pendingLaunch;
+  }
+
+  function openLaunchConfirm(mode: LaunchDisplayMode): void {
+    launchCardMode = mode;
+    launchConfirm.hidden = false;
+    renderLaunchConfirm(getDictionary(engine.getUiSnapshot().locale));
+    launchConfirmOk.focus({ preventScroll: true });
+  }
+
+  function closeLaunchConfirm(): void {
+    launchConfirm.hidden = true;
+    launchCardMode = null;
+  }
+
+  function renderOnboarding(dict: ReturnType<typeof getDictionary>): void {
+    onboardingRoot.hidden = !onboarding.active;
+    if (!onboarding.active) return;
+    const stepKey = onboarding.step;
+    const titleKey: TextKey = stepKey === 'route' ? 'onboardingStepRouteTitle'
+      : stepKey === 'start' ? 'onboardingStepStartTitle' : 'onboardingStepAimTitle';
+    const textKey: TextKey = stepKey === 'route' ? 'onboardingStepRouteText'
+      : stepKey === 'start' ? 'onboardingStepStartText' : 'onboardingStepAimText';
+    writeText(onboardingStepTitle, dict[titleKey]);
+    writeText(onboardingText, dict[textKey]);
+    writeText(onboardingNextLabel, onboarding.isLastStep ? dict.onboardingFinish : dict.onboardingNext);
+    onboardingPrev.hidden = onboarding.stepIndex === 0;
+    onboardingKeys.hidden = stepKey !== 'aim';
+    writeText(onboardingKeyDrag, dict.onboardingKeyDrag);
+    writeText(onboardingKeySpace, dict.stampKey);
+    for (const dot of onboardingDots.querySelectorAll<HTMLElement>('.dot')) {
+      const index = Number(dot.dataset.step ?? '0');
+      dot.classList.toggle('active', index === onboarding.stepIndex);
+      dot.setAttribute('aria-current', index === onboarding.stepIndex ? 'step' : 'false');
+    }
+  }
+
+  function openOnboarding(): void {
+    onboarding.start();
+    renderOnboarding(getDictionary(engine.getUiSnapshot().locale));
+    onboardingNext.focus({ preventScroll: true });
+  }
+
+  function closeOnboarding(): void {
+    onboarding.finish();
+    renderOnboarding(getDictionary(engine.getUiSnapshot().locale));
+    start.focus({ preventScroll: true });
   }
 
   function refresh(): void { render(engine.getUiSnapshot()); }
@@ -236,7 +414,7 @@ function bootstrap(): void {
       if (choice.checked) engine.switchTrack(choice.value as TrackId);
     };
   }
-  display.onchange = () => { preferredDisplay = display.value; launchNote = undefined; refresh(); };
+  display.onchange = () => { preferredDisplay = display.value as DisplayMode; launchNote = undefined; refresh(); };
   language.onchange = () => engine.setLocale(language.value as Locale);
   audio.onchange = () => engine.toggleMute();
   comfort.onchange = () => engine.setComfortMode(comfort.checked ? 'comfort_vignette' : 'full_vr');
@@ -245,14 +423,9 @@ function bootstrap(): void {
     engine.setChallengeMode(challenge.value as ChallengeModeId);
   };
 
-  start.onclick = async () => {
+  async function performImmersiveLaunch(mode: LaunchDisplayMode): Promise<void> {
     if (pendingLaunch) return;
     launchNote = undefined;
-    const mode = display.value as DisplayMode;
-    if (mode === 'screen') {
-      engine.setPaused(false);
-      return;
-    }
     const snap = engine.getUiSnapshot();
     pendingLaunch = true;
     launchNote = 'launching';
@@ -264,10 +437,10 @@ function bootstrap(): void {
       } else if (canOpenBrowser) {
         const comfortMode = mode === 'immersive-ar' ? 'mr_passthrough'
           : snap.comfortMode === 'full_vr' ? 'full_vr' : 'comfort_vignette';
-        if (host.openPicoBrowserWithSettings) {
+        if (host?.openPicoBrowserWithSettings) {
           host.openPicoBrowserWithSettings(snap.trackId, comfortMode, snap.locale, snap.challengeModeId, snap.muted);
         } else {
-          host.openPicoBrowser?.(snap.trackId, comfortMode, snap.locale);
+          host?.openPicoBrowser?.(snap.trackId, comfortMode, snap.locale);
         }
         launchNote = 'browserLaunch';
       } else {
@@ -279,6 +452,31 @@ function bootstrap(): void {
       pendingLaunch = false;
       refresh();
     }
+  }
+
+  start.onclick = () => {
+    if (pendingLaunch) return;
+    launchNote = undefined;
+    const mode = display.value as DisplayMode;
+    if (mode === 'screen') {
+      engine.setPaused(false);
+      return;
+    }
+    // T15: VR/MR passes through the Web confirmation card first. For the
+    // URL handoff the card is already open on load; for the manual flow it
+    // summarizes the selected route/mode/display before the session request.
+    openLaunchConfirm(mode);
+  };
+
+  launchConfirmOk.onclick = () => {
+    const mode = launchCardMode;
+    if (!mode || pendingLaunch) return;
+    closeLaunchConfirm();
+    void performImmersiveLaunch(mode);
+  };
+  launchConfirmCancel.onclick = () => {
+    closeLaunchConfirm();
+    start.focus({ preventScroll: true });
   };
 
   pause.onclick = () => engine.setPaused(true);
@@ -287,10 +485,159 @@ function bootstrap(): void {
   returnToStation.onclick = () => { launchNote = undefined; engine.returnToStation(); };
   breach.onclick = () => engine.triggerBreachSlowMo();
 
+  // T23/E-T23: compose the 1600x1000 Tidepost postcard from the lifetime
+  // stamp collection and deliver via the A shareImagePng bridge, Web Share or
+  // download (the E pipeline picks the channel and reports the outcome).
+  let exportingPostcard = false;
+  exportPostcardButton.onclick = () => {
+    if (exportingPostcard) return;
+    const snap = engine.getUiSnapshot();
+    const dict = getDictionary(snap.locale);
+    exportingPostcard = true;
+    exportPostcardButton.disabled = true;
+    void (async () => {
+      try {
+        const progress = collection.getTidepostProgress();
+        const data = buildTidepostPostcardData({
+          locale: snap.locale,
+          collectedIds: progress.collectedIds,
+          routeNameZh: getDictionary('zh-CN').trackNames.tidepost,
+          routeNameEn: getDictionary('en-US').trackNames.tidepost,
+        });
+        const result = await exportPostcard({ data });
+        collection.recordPostcardExport();
+        refreshSpatialPanels(true);
+        const message =
+          result.via === 'share-cancelled'
+            ? dict.postcardShareCancelled
+            : result.via === 'download'
+              ? dict.postcardBridgeUnavailable
+              : dict.postcardExported;
+        engine.showToast(message, 2.8);
+      } catch {
+        engine.showToast(dict.postcardFailed, 2.8);
+      } finally {
+        exportingPostcard = false;
+        exportPostcardButton.disabled = false;
+      }
+    })();
+  };
+
+  // T24/E-T24: carriage photo mode. The pure state machine owns HUD hiding;
+  // the engine supplies the post-render frame copy and the shared export
+  // pipeline delivers the 1920x1080 PNG through the same bridge/share/download
+  // chain as postcards.
+  let photoState = initialPhotoModeState;
+  let capturingPhoto = false;
+
+  function syncPhotoBar(dict: ReturnType<typeof getDictionary>): void {
+    photoBar.hidden = !photoState.active;
+    overlay.classList.toggle('photo-mode', photoState.active);
+    overlay.classList.toggle('photo-hud-hidden', photoState.active && photoState.hudHidden);
+    writeText(photoToggleHudLabel, photoState.hudHidden ? dict.photoShowHud : dict.photoToggleHud);
+    engine.setFrameCaptureEnabled(photoState.active);
+  }
+
+  function enterPhotoMode(): void {
+    photoState = reducePhotoMode(photoState, { type: 'enter' });
+    syncPhotoBar(getDictionary(engine.getUiSnapshot().locale));
+    photoShutter.focus({ preventScroll: true });
+  }
+
+  function exitPhotoMode(): void {
+    photoState = reducePhotoMode(photoState, { type: 'exit' });
+    syncPhotoBar(getDictionary(engine.getUiSnapshot().locale));
+    const snap = engine.getUiSnapshot();
+    (snap.telemetry.paused ? photoPauseButton : photoButton).focus({ preventScroll: true });
+  }
+
+  async function capturePhoto(): Promise<void> {
+    if (capturingPhoto) return;
+    const snap = engine.getUiSnapshot();
+    const dict = getDictionary(snap.locale);
+    capturingPhoto = true;
+    photoShutter.disabled = true;
+    try {
+      const accent = '#' + snap.accentColor.toString(16).padStart(6, '0');
+      const result = await captureAndExportPhoto({
+        frameSource: { captureFrame: () => engine.captureFrame() },
+        meta: {
+          locale: snap.locale,
+          routeId: snap.trackId,
+          routeNameZh: dict.trackNames[snap.trackId],
+          routeNameEn: getDictionary('en-US').trackNames[snap.trackId],
+          routeAccent: accent,
+          capturedAt: new Date(),
+          caption: snap.challengeModeLabel,
+        },
+        onExported: () => collection.recordPhotoExport(),
+      });
+      engine.showToast(result.ok ? dict.photoCaptured : dict.photoNoFrame, 2.8);
+      if (result.ok) refreshSpatialPanels(true);
+    } catch {
+      engine.showToast(dict.photoFailed, 2.8);
+    } finally {
+      capturingPhoto = false;
+      photoShutter.disabled = false;
+    }
+  }
+
+  photoButton.onclick = enterPhotoMode;
+  photoPauseButton.onclick = enterPhotoMode;
+  photoExit.onclick = exitPhotoMode;
+  photoToggleHud.onclick = () => {
+    photoState = reducePhotoMode(photoState, { type: 'toggle-hud' });
+    syncPhotoBar(getDictionary(engine.getUiSnapshot().locale));
+  };
+  photoShutter.onclick = () => {
+    void capturePhoto();
+  };
+
+  onboardingNext.onclick = () => {
+    const wasLast = onboarding.isLastStep;
+    onboarding.next();
+    if (wasLast) {
+      closeOnboarding();
+    } else {
+      renderOnboarding(getDictionary(engine.getUiSnapshot().locale));
+      onboardingNext.focus({ preventScroll: true });
+    }
+  };
+  onboardingPrev.onclick = () => {
+    onboarding.prev();
+    renderOnboarding(getDictionary(engine.getUiSnapshot().locale));
+    onboardingNext.focus({ preventScroll: true });
+  };
+  onboardingSkip.onclick = closeOnboarding;
+  onboardingRoot.addEventListener('click', (event) => {
+    if (event.target === onboardingRoot) closeOnboarding();
+  });
+  replayGuide.onclick = () => {
+    showingSettings = false;
+    refresh();
+    openOnboarding();
+  };
+
   window.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.metaKey || event.ctrlKey) return;
     const key = event.key.toLowerCase();
     if (key === 'escape') {
+      if (onboarding.active) {
+        event.preventDefault();
+        closeOnboarding();
+        return;
+      }
+      if (!launchConfirm.hidden) {
+        event.preventDefault();
+        closeLaunchConfirm();
+        start.focus({ preventScroll: true });
+        return;
+      }
+      if (photoState.active) {
+        event.preventDefault();
+        exitPhotoMode();
+        return;
+      }
       // Let the browser close an expanded picker before leaving its settings panel.
       if (event.target instanceof HTMLSelectElement && CSS.supports('selector(select:open)') && event.target.matches(':open')) return;
       if (handleBack()) event.preventDefault();
@@ -309,7 +656,7 @@ function bootstrap(): void {
       engine.fireCenterShot();
     }
     if (key === 'b') engine.triggerBreachSlowMo();
-    if (key === '1') engine.switchTrack('nightCity2077');
+    if (key === '1') engine.switchTrack(RAINLINE_CITY_TRACK_ID);
     if (key === '2') engine.switchTrack('arcaneCastle');
     if (key === '3') engine.switchTrack('tidepost');
     if (key === 'm') engine.cycleComfortMode();
@@ -338,6 +685,13 @@ function bootstrap(): void {
   };
   engine.onUiChange(render);
   engine.start();
+  if (launch.immersiveIntent) {
+    // T15 handoff: the URL already selected route/mode/lang/display; present
+    // the single confirmation card whose OK gesture requests the XR session.
+    openLaunchConfirm(launch.immersiveIntent);
+  } else if (onboarding.shouldShowOnFirstRun) {
+    openOnboarding();
+  }
 }
 
 bootstrap();

@@ -1,0 +1,4 @@
+# Generated screenshot output and local reports
+out/
+**/out/
+*.tmp

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider share roots for T23 postcard export and T24 photo mode.
+     ImageShare writes PNGs into cacheDir/shared/; only that subtree is exposed. -->
+<paths>
+    <cache-path
+        name="shared_images"
+        path="shared/" />
+</paths>
