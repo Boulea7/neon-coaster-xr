@@ -196,6 +196,56 @@ export class GamepadHapticBus {
 }
 
 /**
+ * The exact XR input surface this build consumes (T21 honesty contract).
+ * Code, the Android Manifest permissions and store/README claims must stay
+ * aligned with this table: hand pinch and eye tracking are requested as an
+ * optional WebXR feature / declared as PICO permissions but are NOT read by
+ * the game yet (experimental T31, device-gated).
+ */
+export const IMPLEMENTED_XR_INPUT_CAPABILITIES = {
+  /** Up to two PICO 6DoF motion controllers with target rays. */
+  motionControllerRay: true,
+  /** `selectstart` fires the aim ray (trigger). */
+  controllerSelect: true,
+  /** `squeezestart` triggers Breach Slow-Mo (grip). */
+  controllerSqueeze: true,
+  /** Gamepad hapticActuators / vibrationActuator feedback (T19, runtime-detected). */
+  controllerHaptics: true,
+  /** HMD center-gaze ray fallback when no controller is active. */
+  centerGazeFallback: true,
+  /** Desktop pointer drag-look and tap-to-shoot. */
+  desktopPointerAim: true,
+  /** Hand-tracking pinch rays are not consumed in this build (T31). */
+  handTrackingPinch: false,
+  /** Eye-gaze aiming/dwell is not consumed in this build (T31). */
+  eyeTrackingAim: false,
+} as const;
+
+/** Live, testable snapshot of the input controller state (T21). */
+export interface XrInputState {
+  /** Whether a WebXR session is currently presenting. */
+  readonly presenting: boolean;
+  /** Number of XR target-ray controller slots created (always 2). */
+  readonly controllerSlots: number;
+  /** Number of controller slots that have fired a `connected` event. */
+  readonly connectedControllers: number;
+  /** The aim source used by the latest `getActiveAimRay()` call. */
+  readonly activeAimSource: AimRay['source'];
+  /** True when the active aim is the HMD center-gaze fallback. */
+  readonly gazeFallback: boolean;
+  /** Whether a pulse-capable gamepad actuator is reachable right now. */
+  readonly hapticsAvailable: boolean;
+  /** A live XR input source exposes a hand skeleton (API availability only). */
+  readonly xrHandApiAvailable: boolean;
+  /** A live XR input source exposes eye-gaze pose (API availability only). */
+  readonly xrEyeApiAvailable: boolean;
+  /** This build actually consumes hand pinch input (always false until T31). */
+  readonly handPinchConsumed: boolean;
+  /** This build actually consumes eye-gaze input (always false until T31). */
+  readonly eyeGazeConsumed: boolean;
+}
+
+/**
  * Unified input controller handling:
  * 1. PICO Space Pro WebXR motion controllers: target-ray `selectstart` fires
  *    the aim ray, `squeezestart` triggers Breach Slow-Mo, and gamepad
@@ -242,6 +292,8 @@ export class XrInputController {
   private readonly tmpPointerNdc = new THREE.Vector2();
 
   private activeControllerIndex = -1;
+  /** Explicitly tracked current aim source so the gaze fallback is observable (T21). */
+  private activeAimSource: AimRay['source'] = 'gaze';
   private hoveredHudAction: CockpitHudAction | null = null;
   private readonly boundHandlers: Array<() => void> = [];
 
@@ -466,9 +518,50 @@ export class XrInputController {
   /** Gets the current active aim ray (preferred active XR controller, else HMD/camera gaze). */
   getActiveAimRay(): AimRay {
     if (this.renderer.xr.isPresenting && this.activeControllerIndex >= 0) {
+      this.activeAimSource = this.activeControllerIndex === 0 ? 'controller-0' : 'controller-1';
       return this.getControllerRay(this.activeControllerIndex);
     }
+    this.activeAimSource = 'gaze';
     return this.getCenterGazeRay();
+  }
+
+  /** Current aim source without recomputing the ray. */
+  getActiveAimSource(): AimRay['source'] {
+    return this.activeAimSource;
+  }
+
+  /**
+   * Snapshot of live input capabilities and fallback state (T21). The
+   * `*Consumed` flags deliberately mirror IMPLEMENTED_XR_INPUT_CAPABILITIES
+   * so callers/tests can prove the game never claims hand/eye input it does
+   * not read.
+   */
+  getInputState(): XrInputState {
+    let xrHandApiAvailable = false;
+    let xrEyeApiAvailable = false;
+    const session = this.renderer.xr.getSession?.() ?? null;
+    if (session) {
+      for (const source of session.inputSources) {
+        const xrSource = source as XRInputSource & {
+          hand?: unknown;
+          eyeGaze?: unknown;
+        };
+        if (xrSource.hand) xrHandApiAvailable = true;
+        if (xrSource.eyeGaze) xrEyeApiAvailable = true;
+      }
+    }
+    return {
+      presenting: Boolean(this.renderer.xr.isPresenting),
+      controllerSlots: this.controllers.length,
+      connectedControllers: this.controllerConnected.filter(Boolean).length,
+      activeAimSource: this.activeAimSource,
+      gazeFallback: this.activeAimSource === 'gaze',
+      hapticsAvailable: this.haptics.isSupported(),
+      xrHandApiAvailable,
+      xrEyeApiAvailable,
+      handPinchConsumed: IMPLEMENTED_XR_INPUT_CAPABILITIES.handTrackingPinch,
+      eyeGazeConsumed: IMPLEMENTED_XR_INPUT_CAPABILITIES.eyeTrackingAim,
+    };
   }
 
   /** Tests whether an aim ray intersects the 3D cockpit HUD panel and returns its action if so. */
