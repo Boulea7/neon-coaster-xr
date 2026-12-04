@@ -154,8 +154,11 @@ export class CdpSession {
       returnByValue: true,
       awaitPromise: true,
     });
-    if (result.result?.exceptionDetails) {
-      throw new Error('Page evaluation failed: ' + JSON.stringify(result.result.exceptionDetails));
+    // CDP wraps the thrown expression as result.exceptionDetails while the
+    // RemoteObject sits at result.result; check both shapes.
+    const exceptionDetails = result.exceptionDetails ?? result.result?.exceptionDetails;
+    if (exceptionDetails) {
+      throw new Error('Page evaluation failed: ' + JSON.stringify(exceptionDetails));
     }
     return result.result?.value;
   }

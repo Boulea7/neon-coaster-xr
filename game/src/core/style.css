@@ -168,7 +168,9 @@ button:focus-visible, select:focus-visible, input[type="checkbox"]:focus-visible
 .wide { width: 100%; margin-top: 16px; border-radius: 17px; }
 .icon { width: 19px; height: 19px; display: block; flex: none; pointer-events: none; }
 .icon-label, .glass-tool { display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
-.primary .icon { width: 17px; height: 17px; filter: invert(1); }
+/* Inline SVG icons use stroke="currentColor" and inherit the button ink;
+   the primary button's white text therefore paints the play icon white. */
+.primary .icon { width: 17px; height: 17px; }
 .glass-tool {
   position: relative; isolation: isolate; background: transparent; padding: 0; border-radius: 50%;
 }
