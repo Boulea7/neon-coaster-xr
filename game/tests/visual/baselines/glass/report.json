@@ -1,0 +1,409 @@
+{
+  "task": "T08",
+  "generatedAt": "2026-12-04T12:48:42.530Z",
+  "shots": [
+    {
+      "name": "glass-320-light",
+      "file": "glass-320-light.png",
+      "bytes": 212020
+    },
+    {
+      "name": "glass-320-dark",
+      "file": "glass-320-dark.png",
+      "bytes": 95585
+    },
+    {
+      "name": "glass-390-light",
+      "file": "glass-390-light.png",
+      "bytes": 354188
+    },
+    {
+      "name": "glass-390-dark",
+      "file": "glass-390-dark.png",
+      "bytes": 135980
+    },
+    {
+      "name": "glass-1280-light",
+      "file": "glass-1280-light.png",
+      "bytes": 1240525
+    },
+    {
+      "name": "glass-1280-dark",
+      "file": "glass-1280-dark.png",
+      "bytes": 333519
+    },
+    {
+      "name": "glass-390-light-reduced-motion",
+      "file": "glass-390-light-reduced-motion.png",
+      "bytes": 354188
+    },
+    {
+      "name": "glass-390-light-forced-colors",
+      "file": "glass-390-light-forced-colors.png",
+      "bytes": 301329
+    }
+  ],
+  "contrast": [
+    {
+      "shot": "glass-320-light",
+      "sel": "#sheet-title",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 24,
+      "fontWeight": 650,
+      "minRatio": 9.53,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-light",
+      "sel": "#track-choices legend",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 14,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-light",
+      "sel": ".route-name",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 14,
+      "fontWeight": 610,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-light",
+      "sel": ".route-length",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 13,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-light",
+      "sel": "#btn-board",
+      "color": "rgb(255, 255, 255)",
+      "fontSizePx": 16,
+      "fontWeight": 540,
+      "minRatio": 10.92,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-light",
+      "sel": "#btn-settings",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 15,
+      "fontWeight": 540,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-dark",
+      "sel": "#sheet-title",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 24,
+      "fontWeight": 650,
+      "minRatio": 9.53,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-dark",
+      "sel": "#track-choices legend",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 14,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-dark",
+      "sel": ".route-name",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 14,
+      "fontWeight": 610,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-dark",
+      "sel": ".route-length",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 13,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-dark",
+      "sel": "#btn-board",
+      "color": "rgb(255, 255, 255)",
+      "fontSizePx": 16,
+      "fontWeight": 540,
+      "minRatio": 10.92,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-320-dark",
+      "sel": "#btn-settings",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 15,
+      "fontWeight": 540,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-light",
+      "sel": "#sheet-title",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 24,
+      "fontWeight": 650,
+      "minRatio": 9.53,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-light",
+      "sel": "#track-choices legend",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 14,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-light",
+      "sel": ".route-name",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 14,
+      "fontWeight": 610,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-light",
+      "sel": ".route-length",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 13,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-light",
+      "sel": "#btn-board",
+      "color": "rgb(255, 255, 255)",
+      "fontSizePx": 16,
+      "fontWeight": 540,
+      "minRatio": 10.92,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-light",
+      "sel": "#btn-settings",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 15,
+      "fontWeight": 540,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-dark",
+      "sel": "#sheet-title",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 24,
+      "fontWeight": 650,
+      "minRatio": 9.53,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-dark",
+      "sel": "#track-choices legend",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 14,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-dark",
+      "sel": ".route-name",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 14,
+      "fontWeight": 610,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-dark",
+      "sel": ".route-length",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 13,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-dark",
+      "sel": "#btn-board",
+      "color": "rgb(255, 255, 255)",
+      "fontSizePx": 16,
+      "fontWeight": 540,
+      "minRatio": 10.92,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-390-dark",
+      "sel": "#btn-settings",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 15,
+      "fontWeight": 540,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-light",
+      "sel": "#sheet-title",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 32,
+      "fontWeight": 650,
+      "minRatio": 9.53,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-light",
+      "sel": "#track-choices legend",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 14,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-light",
+      "sel": ".route-name",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 16,
+      "fontWeight": 610,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-light",
+      "sel": ".route-length",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 13,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-light",
+      "sel": "#btn-board",
+      "color": "rgb(255, 255, 255)",
+      "fontSizePx": 16,
+      "fontWeight": 540,
+      "minRatio": 10.92,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-light",
+      "sel": "#btn-settings",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 15,
+      "fontWeight": 540,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-dark",
+      "sel": "#sheet-title",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 32,
+      "fontWeight": 650,
+      "minRatio": 9.53,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-dark",
+      "sel": "#track-choices legend",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 14,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-dark",
+      "sel": ".route-name",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 16,
+      "fontWeight": 610,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-dark",
+      "sel": ".route-length",
+      "color": "rgb(64, 70, 79)",
+      "fontSizePx": 13,
+      "fontWeight": 400,
+      "minRatio": 5.69,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-dark",
+      "sel": "#btn-board",
+      "color": "rgb(255, 255, 255)",
+      "fontSizePx": 16,
+      "fontWeight": 540,
+      "minRatio": 10.92,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "shot": "glass-1280-dark",
+      "sel": "#btn-settings",
+      "color": "rgb(32, 34, 38)",
+      "fontSizePx": 15,
+      "fontWeight": 540,
+      "minRatio": 9.53,
+      "required": 4.5,
+      "pass": true
+    }
+  ],
+  "diffs": []
+}

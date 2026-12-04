@@ -2,6 +2,35 @@
   color-scheme: light;
   font: 16px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", Roboto, sans-serif;
   color: #202226;
+
+  /* T08 liquid-glass material tokens: constant white fog base, top specular,
+     inner hairline stroke and layered shadows. All glass surfaces share these
+     so blur strength and tone stay consistent across sheet/HUD/toast. */
+  --ink-strong: #1b1e24;
+  --ink: #23262c;
+  --ink-muted: #40464f;
+  --ink-faint: #555c67;
+  --glass-blur: 20px;
+  --glass-blur-hud: 9px;
+  --glass-base: linear-gradient(168deg,
+    rgba(255, 255, 255, .94) 0%,
+    rgba(248, 251, 253, .86) 42%,
+    rgba(241, 247, 251, .80) 100%);
+  --glass-base-opaque: linear-gradient(168deg, #fdfefe 0%, #eef2f6 55%, #f4f8fb 100%);
+  --glass-specular: linear-gradient(180deg,
+    rgba(255, 255, 255, .72) 0%,
+    rgba(255, 255, 255, .24) 26%,
+    rgba(255, 255, 255, 0) 54%);
+  --glass-hairline: linear-gradient(180deg,
+    rgba(255, 255, 255, .98) 0%,
+    rgba(255, 255, 255, .55) 38%,
+    rgba(205, 226, 244, .55) 100%);
+  --glass-shadow-outer: 0 26px 64px -20px rgba(7, 17, 31, .42),
+    0 8px 22px -8px rgba(13, 25, 40, .20);
+  --glass-shadow-inner: inset 0 1px 0 rgba(255, 255, 255, .92);
+  /* Soft white wash behind dense setting rows so text keeps AA contrast
+     over bright or dark backdrop imagery. */
+  --text-scrim: linear-gradient(180deg, rgba(255, 255, 255, .46), rgba(255, 255, 255, .10));
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -29,8 +58,9 @@ html, body, #app { width: 100%; height: 100%; overflow: hidden; }
 }
 .glass {
   isolation: isolate;
-  background: linear-gradient(136deg, #fdfdfe, #eef1f4 72%, #f5f7f9);
-  box-shadow: 0 10px 34px rgba(13, 25, 40, .11);
+  /* Opaque fallback for browsers without backdrop-filter support. */
+  background: var(--glass-base-opaque);
+  box-shadow: var(--glass-shadow-outer), var(--glass-shadow-inner);
 }
 .ride-sheet, .telemetry, .ride-controls { position: relative; }
 .glass::before, .route-image::after {
@@ -40,20 +70,38 @@ html, body, #app { width: 100%; height: 100%; overflow: hidden; }
   padding: 1px;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(137deg, white 1%, rgba(255, 255, 255, .73) 21%, transparent 43%, transparent 65%, rgba(225, 241, 255, .58) 84%, transparent 98%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
+/* Inner hairline stroke: bright at the top edge, fading down the sides. */
+.glass::before { background: var(--glass-hairline); }
+.route-image::after {
+  background: linear-gradient(137deg, white 1%, rgba(255, 255, 255, .73) 21%, transparent 43%, transparent 65%, rgba(225, 241, 255, .58) 84%, transparent 98%);
+}
+/* Top specular sheen. z-index:-1 keeps it above the glass base but below
+   all panel content (the .glass isolation context confines it). */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--glass-specular);
+}
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
-    --glass-blur: 15px;
-    background: linear-gradient(137deg, rgba(255, 255, 255, .91), rgba(249, 251, 252, .76) 42%, rgba(244, 248, 251, .68) 74%, rgba(249, 252, 255, .8));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
-    backdrop-filter: blur(var(--glass-blur));
+    /* Constant white fog floor keeps panels light and readable over any
+       backdrop; the gradient is near-vertical so no diagonal band crosses
+       rows or controls. */
+    background: var(--glass-base);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.18);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.18);
   }
-  .ride-hud .glass { --glass-blur: 7px; }
+  .ride-hud .glass { --glass-blur: var(--glass-blur-hud); box-shadow: 0 10px 28px -10px rgba(7, 17, 31, .38), 0 2px 8px -2px rgba(13, 25, 40, .18), var(--glass-shadow-inner); }
+  .toast.glass { --glass-blur: var(--glass-blur-hud); }
 }
 .ride-sheet {
   pointer-events: auto;
@@ -101,7 +149,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 #track-choices { min-inline-size: 0; padding: 0; margin: 0 0 13px; border: 0; }
-#track-choices legend { padding: 0; margin-bottom: 9px; color: #52565b; font-size: 14px; }
+#track-choices legend { padding: 0; margin-bottom: 9px; color: var(--ink-muted); font-size: 14px; }
 .ride-sheet:has(#station-controls:not([hidden])) { width: min(620px, 100%); }
 .route-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(7px, 1.5vw, 14px); }
 .route-choice { position: relative; display: block; min-width: 0; }
@@ -125,7 +173,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 }
 .route-check .icon { width: 15px; height: 15px; }
 .route-name { margin-top: 8px; line-height: 1.25; font-weight: 610; }
-.route-length { margin-top: 2px; font-size: 13px; color: #52565b; font-variant-numeric: tabular-nums; }
+.route-length { margin-top: 2px; font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .route-choice input:checked + .route-option .route-image { box-shadow: 0 3px 9px rgba(30, 47, 62, .17); }
 .route-choice input:checked + .route-option .route-image::after { padding: 1.5px; opacity: 1; }
 .route-choice input:checked + .route-option .route-check { visibility: visible; }
@@ -141,7 +189,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   justify-content: space-between;
   gap: 10px;
   min-height: 56px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, .65), rgba(120, 139, 157, .29) 53%, transparent) top / 100% 1px no-repeat;
+  /* Text-area scrim: constant soft white wash plus the top hairline. */
+  background:
+    var(--text-scrim),
+    linear-gradient(90deg, rgba(255, 255, 255, .65), rgba(120, 139, 157, .29) 53%, transparent);
+  background-repeat: no-repeat;
+  background-position: 0 0, top;
+  background-size: 100% 100%, 100% 1px;
+  border-radius: 12px;
 }
 .field label { flex: 1; padding-block: 12px; }
 select { max-width: 65%; border-radius: 8px; text-align: end; padding-inline: 5px; background: transparent; }
@@ -157,7 +212,7 @@ input[type="checkbox"]:checked::before { background: #272b31; }
 input[type="checkbox"]:checked::after { left: 27px; }
 input[type="checkbox"]:disabled { opacity: .6; }
 .field:has(input) label { cursor: pointer; }
-.hint, .summary { margin: 14px 0 0; color: #4a4e55; font-size: 14px; }
+.hint, .summary { margin: 14px 0 0; color: var(--ink-muted); font-size: 14px; }
 .summary { margin-top: 0; font-variant-numeric: tabular-nums; }
 .secondary-actions { margin-top: 9px; gap: 7px; }
 .secondary-actions button { flex: 1; }
@@ -175,7 +230,7 @@ input[type="checkbox"]:disabled { opacity: .6; }
 .telemetry { padding: 10px 16px; gap: 15px; min-height: 54px; }
 .telemetry span { display: grid; min-width: 0; }
 .telemetry > span:first-child { max-width: 9em; font-weight: 600; }
-.telemetry small { font-size: 12px; color: #50545a; }
+.telemetry small { font-size: 12px; color: var(--ink-muted); }
 .telemetry strong { font-variant-numeric: tabular-nums; font-size: 15px; }
 #postmark-hud { position: relative; }
 #postmark-count { display: inline; }
@@ -210,8 +265,8 @@ input[type="checkbox"]:disabled { opacity: .6; }
   h1 { font-size: 24px; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass { background: #fafafa; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .glass::before { display: none; }
+  .glass { background: #fafafa; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 10px 30px rgba(13, 25, 40, .14); }
+  .glass::before, .glass::after { display: none; }
   .field { box-shadow: inset 0 1px #b4b7bb; }
 }
 
@@ -229,7 +284,7 @@ input[type="checkbox"]:disabled { opacity: .6; }
   .glass, .primary, .route-check { border: 1px solid ButtonText; }
   button, select, .route-check { color: ButtonText; background: ButtonFace; }
   .primary .icon { filter: none; }
-  .glass::before, .route-image::after, .route-check .icon { display: none; }
+  .glass::before, .glass::after, .route-image::after, .route-check .icon { display: none; }
   .route-check::after { content: "✓"; color: ButtonText; font-weight: 700; }
   .route-choice input:checked + .route-option .route-image { outline: 2px solid Highlight; outline-offset: 1px; }
   .route-choice input:focus-visible + .route-option { outline-color: Highlight; }
