@@ -42,12 +42,13 @@ adb -s 127.0.0.1:15555 shell am start -n dev.neoncoaster.xr/.MainActivity \
   --es track arcaneCastle --es mode mr_passthrough --es lang zh-CN
 
 # Launch directly into PICO Browser OpenXR stereo WebXR (offline via 127.0.0.1:18477)
+# Canonical track id is rainlineCity; the legacy nightCity2077 id stays a permanent alias.
 adb -s 127.0.0.1:15555 shell am start -n dev.neoncoaster.xr/.MainActivity \
-  --es track nightCity2077 --es mode comfort_vignette --ez launch_pico_browser true
+  --es track rainlineCity --es mode comfort_vignette --ez launch_pico_browser true
 
-# Or use the registered deep link
+# Or use the registered deep link (old track=nightCity2077 links still resolve)
 adb -s 127.0.0.1:15555 shell am start -a android.intent.action.VIEW \
-  -d "neoncoaster://ride?track=nightCity2077&mode=comfort_vignette&lang=zh-CN"
+  -d "neoncoaster://ride?track=rainlineCity&mode=comfort_vignette&lang=zh-CN"
 ```
 
 ## Quickstart 2: Live WebXR Dev Server (Desktop or PICO Browser)

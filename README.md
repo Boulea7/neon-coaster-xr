@@ -166,9 +166,10 @@ adb -s 127.0.0.1:15555 shell am start -n dev.neoncoaster.xr/.MainActivity
 adb -s 127.0.0.1:15555 shell am start -n dev.neoncoaster.xr/.MainActivity \
   --es track arcaneCastle --es mode mr_passthrough --es lang zh-CN
 
-# 或通过自定义 URI 深链启动
+# 或通过自定义 URI 深链启动（规范轨道 id 为 rainlineCity；
+# 旧链接中的 nightCity2077 仍作为永久别名解析到雨线城）
 adb -s 127.0.0.1:15555 shell am start -a android.intent.action.VIEW \
-  -d "neoncoaster://ride?track=nightCity2077&mode=comfort_vignette&lang=zh-CN"
+  -d "neoncoaster://ride?track=rainlineCity&mode=comfort_vignette&lang=zh-CN"
 ```
 
 #### 方式 B：桌面浏览器 / PICO 浏览器 WebXR 开发预览

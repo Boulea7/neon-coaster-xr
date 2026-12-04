@@ -189,8 +189,8 @@ describe('postcardExport — composition', () => {
     expect(buildExportFilename('postcard', 'tidepost', fixedDate)).toBe(
       'neon-coaster-postcard-tidepost-20261204-2039.png',
     );
-    expect(buildExportFilename('photo', 'Night City 2077!', fixedDate)).toBe(
-      'neon-coaster-photo-night-city-2077-20261204-2039.png',
+    expect(buildExportFilename('photo', 'Rainline City!', fixedDate)).toBe(
+      'neon-coaster-photo-rainline-city-20261204-2039.png',
     );
     expect(buildExportFilename('postcard', '???', fixedDate)).toBe(
       'neon-coaster-postcard-ride-20261204-2039.png',

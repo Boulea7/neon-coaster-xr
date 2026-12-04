@@ -59,7 +59,7 @@ function fixtureData(locale: 'zh-CN' | 'en-US' = 'zh-CN'): SpatialPanelData {
       { id: 'scenic_dreamer', zh: '观景梦想家', en: 'Scenic Dreamer', tier: 2, unlocked: false },
     ],
     tracks: [
-      { id: 'nightCity2077', nameZh: '雨线城', nameEn: 'Rainline City', bestScore: 30000, bestLapTimeSec: 59.9, postmarksCollected: 0, postmarksTotal: 0 },
+      { id: 'rainlineCity', nameZh: '雨线城', nameEn: 'Rainline City', bestScore: 30000, bestLapTimeSec: 59.9, postmarksCollected: 0, postmarksTotal: 0 },
       { id: 'arcaneCastle', nameZh: '魔导城堡', nameEn: 'Arcane Castle', bestScore: 21000, bestLapTimeSec: 58.7, postmarksCollected: 0, postmarksTotal: 0 },
       { id: 'tidepost', nameZh: '潮汐邮路', nameEn: 'Tidepost Run', bestScore: 18000, bestLapTimeSec: 55.2, postmarksCollected: 3, postmarksTotal: 3 },
     ],
