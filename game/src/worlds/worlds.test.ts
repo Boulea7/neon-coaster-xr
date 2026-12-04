@@ -229,7 +229,7 @@ describe('Coaster routes', () => {
 
   it('T17 ships three valid WebP route cards rendered from the live worlds', async () => {
     const { readFileSync } = await vi.importActual<{ readFileSync(path: URL): Uint8Array }>('node:fs');
-    for (const file of ['night-city.webp', 'arcane-castle.webp', 'tidepost.webp']) {
+    for (const file of ['rainline-city.webp', 'arcane-castle.webp', 'tidepost.webp']) {
       const bytes = readFileSync(new URL(`../../public/routes/${file}`, import.meta.url));
       expect(String.fromCharCode(...bytes.slice(0, 4))).toBe('RIFF');
       expect(String.fromCharCode(...bytes.slice(8, 12))).toBe('WEBP');

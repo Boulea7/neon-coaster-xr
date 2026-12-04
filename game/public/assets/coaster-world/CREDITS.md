@@ -25,7 +25,7 @@ The traversable arch at 47% of the lap, wind-cut headlands, waterline, 200 m and
 
 ## Route selection cards (T17)
 
-`game/public/routes/night-city.webp`, `arcane-castle.webp` and `tidepost.webp` (1280×720, lossy WebP via `cwebp -q 84`) are **renders of the repository's own live worlds** captured with the same Three.js renderer settings as the game (ACES Filmic tone mapping, sRGB output) through a headless Chromium/SwiftShader frame harness. They contain no downloaded or AI-generated imagery:
+`game/public/routes/rainline-city.webp`, `arcane-castle.webp` and `tidepost.webp` (1280×720, lossy WebP via `cwebp -q 84`) are **renders of the repository's own live worlds** captured with the same Three.js renderer settings as the game (ACES Filmic tone mapping, sRGB output) through a headless Chromium/SwiftShader frame harness. They contain no downloaded or AI-generated imagery:
 
 - Rainline City and Arcane Castle frames are 100% original procedural geometry and shaders (`game/src/worlds/**`, including the T18 Milk Frog mascot and the T17 instanced trackside light layers).
 - The Tidepost frame includes the CC0 Poly Haven sandstone grain/normal maps and CC0 rock scans listed above, which remain dedicated to the public domain by their authors.

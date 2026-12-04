@@ -1,6 +1,6 @@
 {
   "task": "T16",
-  "generatedAt": "2026-12-04T13:46:40.354Z",
+  "generatedAt": "2026-12-04T18:26:36.850Z",
   "anomalyDescription": "320x568 English forced-colors tier: pure-black card, white stroke, cyan Highlight ring, missing settings icon (recon ux20)",
   "shots": [
     {
@@ -76,7 +76,7 @@
         },
         "images": [
           {
-            "src": "./routes/night-city.webp",
+            "src": "./routes/rainline-city.webp",
             "complete": true,
             "naturalWidth": 1280,
             "naturalHeight": 720
@@ -211,7 +211,7 @@
         },
         "images": [
           {
-            "src": "./routes/night-city.webp",
+            "src": "./routes/rainline-city.webp",
             "complete": true,
             "naturalWidth": 1280,
             "naturalHeight": 720
@@ -346,7 +346,7 @@
         },
         "images": [
           {
-            "src": "./routes/night-city.webp",
+            "src": "./routes/rainline-city.webp",
             "complete": true,
             "naturalWidth": 1280,
             "naturalHeight": 720
@@ -481,7 +481,7 @@
         },
         "images": [
           {
-            "src": "./routes/night-city.webp",
+            "src": "./routes/rainline-city.webp",
             "complete": true,
             "naturalWidth": 1280,
             "naturalHeight": 720
