@@ -66,7 +66,7 @@ jobs:
         run: node android/tools/check-vibelab.mjs
 
       - name: Run checker contract tests
-        run: node --test android/tools/
+        run: node --test android/tools/*.test.mjs
 
   android:
     name: PICO OS 6 Standalone Android APK (test, lint, assembleDebug, 16KB ELF, R1001)
