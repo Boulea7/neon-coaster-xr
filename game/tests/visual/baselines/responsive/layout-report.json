@@ -1,11 +1,11 @@
 {
   "task": "T09",
-  "generatedAt": "2026-12-04T12:52:28.001Z",
+  "generatedAt": "2026-12-04T12:58:51.025Z",
   "shots": [
     {
       "name": "responsive-320-zh",
       "file": "responsive-320-zh.png",
-      "bytes": 204572,
+      "bytes": 208400,
       "layout": {
         "viewport": {
           "w": 320,
@@ -13,11 +13,11 @@
         },
         "settingsRect": {
           "x": 233,
-          "y": 264.046875,
+          "y": 271.046875,
           "w": 56,
           "h": 56,
-          "top": 264.046875,
-          "bottom": 320.046875,
+          "top": 271.046875,
+          "bottom": 327.046875,
           "left": 233,
           "right": 289
         },
@@ -26,10 +26,10 @@
         "settingsHitButton": true,
         "sheetRect": {
           "x": 14,
-          "y": 254.046875,
+          "y": 261.046875,
           "w": 292,
-          "h": 299.953125,
-          "top": 254.046875,
+          "h": 292.953125,
+          "top": 261.046875,
           "bottom": 554,
           "left": 14,
           "right": 306
@@ -81,7 +81,7 @@
     {
       "name": "responsive-320-en",
       "file": "responsive-320-en.png",
-      "bytes": 199887,
+      "bytes": 203138,
       "layout": {
         "viewport": {
           "w": 320,
@@ -89,11 +89,11 @@
         },
         "settingsRect": {
           "x": 233,
-          "y": 247.15625,
+          "y": 254.15625,
           "w": 56,
           "h": 56,
-          "top": 247.15625,
-          "bottom": 303.15625,
+          "top": 254.15625,
+          "bottom": 310.15625,
           "left": 233,
           "right": 289
         },
@@ -102,10 +102,10 @@
         "settingsHitButton": true,
         "sheetRect": {
           "x": 14,
-          "y": 237.15625,
+          "y": 244.15625,
           "w": 292,
-          "h": 316.84375,
-          "top": 237.15625,
+          "h": 309.84375,
+          "top": 244.15625,
           "bottom": 554,
           "left": 14,
           "right": 306
@@ -157,7 +157,7 @@
     {
       "name": "responsive-375-zh",
       "file": "responsive-375-zh.png",
-      "bytes": 277046,
+      "bytes": 281237,
       "layout": {
         "viewport": {
           "w": 375,
@@ -165,11 +165,11 @@
         },
         "settingsRect": {
           "x": 288,
-          "y": 350.671875,
+          "y": 357.671875,
           "w": 56,
           "h": 56,
-          "top": 350.671875,
-          "bottom": 406.671875,
+          "top": 357.671875,
+          "bottom": 413.671875,
           "left": 288,
           "right": 344
         },
@@ -178,10 +178,10 @@
         "settingsHitButton": true,
         "sheetRect": {
           "x": 14,
-          "y": 340.671875,
+          "y": 347.671875,
           "w": 347,
-          "h": 312.328125,
-          "top": 340.671875,
+          "h": 305.328125,
+          "top": 347.671875,
           "bottom": 653,
           "left": 14,
           "right": 361
@@ -233,7 +233,7 @@
     {
       "name": "responsive-375-en",
       "file": "responsive-375-en.png",
-      "bytes": 278264,
+      "bytes": 282461,
       "layout": {
         "viewport": {
           "w": 375,
@@ -241,11 +241,11 @@
         },
         "settingsRect": {
           "x": 288,
-          "y": 350.671875,
+          "y": 357.671875,
           "w": 56,
           "h": 56,
-          "top": 350.671875,
-          "bottom": 406.671875,
+          "top": 357.671875,
+          "bottom": 413.671875,
           "left": 288,
           "right": 344
         },
@@ -254,10 +254,10 @@
         "settingsHitButton": true,
         "sheetRect": {
           "x": 14,
-          "y": 340.671875,
+          "y": 347.671875,
           "w": 347,
-          "h": 312.328125,
-          "top": 340.671875,
+          "h": 305.328125,
+          "top": 347.671875,
           "bottom": 653,
           "left": 14,
           "right": 361
@@ -309,7 +309,7 @@
     {
       "name": "responsive-390-zh",
       "file": "responsive-390-zh.png",
-      "bytes": 345490,
+      "bytes": 348511,
       "layout": {
         "viewport": {
           "w": 390,
@@ -317,11 +317,11 @@
         },
         "settingsRect": {
           "x": 303,
-          "y": 524.859375,
+          "y": 531.859375,
           "w": 56,
           "h": 56,
-          "top": 524.859375,
-          "bottom": 580.859375,
+          "top": 531.859375,
+          "bottom": 587.859375,
           "left": 303,
           "right": 359
         },
@@ -330,10 +330,10 @@
         "settingsHitButton": true,
         "sheetRect": {
           "x": 14,
-          "y": 514.859375,
+          "y": 521.859375,
           "w": 362,
-          "h": 315.140625,
-          "top": 514.859375,
+          "h": 308.140625,
+          "top": 521.859375,
           "bottom": 830,
           "left": 14,
           "right": 376
@@ -385,7 +385,7 @@
     {
       "name": "responsive-390-en",
       "file": "responsive-390-en.png",
-      "bytes": 346499,
+      "bytes": 349361,
       "layout": {
         "viewport": {
           "w": 390,
@@ -393,11 +393,11 @@
         },
         "settingsRect": {
           "x": 303,
-          "y": 524.859375,
+          "y": 531.859375,
           "w": 56,
           "h": 56,
-          "top": 524.859375,
-          "bottom": 580.859375,
+          "top": 531.859375,
+          "bottom": 587.859375,
           "left": 303,
           "right": 359
         },
@@ -406,10 +406,10 @@
         "settingsHitButton": true,
         "sheetRect": {
           "x": 14,
-          "y": 514.859375,
+          "y": 521.859375,
           "w": 362,
-          "h": 315.140625,
-          "top": 514.859375,
+          "h": 308.140625,
+          "top": 521.859375,
           "bottom": 830,
           "left": 14,
           "right": 376
@@ -461,7 +461,7 @@
     {
       "name": "responsive-400x300-station",
       "file": "responsive-400x300-station.png",
-      "bytes": 121071,
+      "bytes": 121682,
       "layout": {
         "viewport": {
           "w": 400,
@@ -530,14 +530,14 @@
           }
         ],
         "headerPosition": "sticky",
-        "sheetScrollable": true
+        "sheetScrollable": false
       },
       "scrolled": null
     },
     {
       "name": "responsive-400x300-settings",
       "file": "responsive-400x300-settings.png",
-      "bytes": 85883,
+      "bytes": 86989,
       "layout": {
         "viewport": {
           "w": 400,
@@ -613,7 +613,7 @@
     {
       "name": "responsive-400x300-settings-scrolled",
       "file": "responsive-400x300-settings-scrolled.png",
-      "bytes": 94937,
+      "bytes": 90479,
       "layout": {
         "viewport": {
           "w": 400,
@@ -685,12 +685,12 @@
         "sheetScrollable": true
       },
       "scrolled": {
-        "scrollTop": 97,
+        "scrollTop": 155,
         "sheetTop": 10,
         "headerTop": 10,
         "headerRect": {
           "top": 10,
-          "bottom": 78,
+          "bottom": 72,
           "left": 10,
           "right": 390
         },
@@ -1328,12 +1328,12 @@
       "name": "sticky-back-visible-after-scroll",
       "pass": true,
       "detail": {
-        "scrollTop": 97,
+        "scrollTop": 155,
         "sheetTop": 10,
         "headerTop": 10,
         "headerRect": {
           "top": 10,
-          "bottom": 78,
+          "bottom": 72,
           "left": 10,
           "right": 390
         },

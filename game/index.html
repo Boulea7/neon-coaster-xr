@@ -112,10 +112,40 @@
               </select>
             </div>
             <p id="controls-hint" class="hint"></p>
+            <button type="button" id="btn-replay-guide" class="replay-guide">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <path d="M12 17h.01"></path>
+              </svg>
+              <span data-copy="replayGuide">重看新手引导</span>
+            </button>
           </div>
           <p id="launch-status" class="hint" role="status" hidden></p>
         </section>
         <p class="toast glass" id="ui-toast" role="status" hidden></p>
+        <div class="onboarding" id="onboarding" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" aria-describedby="onboarding-text" hidden>
+          <div class="onboarding-card glass">
+            <div class="onboarding-dots" id="onboarding-dots" aria-hidden="true">
+              <span class="dot" data-step="0"></span>
+              <span class="dot" data-step="1"></span>
+              <span class="dot" data-step="2"></span>
+            </div>
+            <h2 id="onboarding-title" data-copy="onboardingTitle">第一次乘坐？三步上手</h2>
+            <p class="onboarding-step-title" id="onboarding-step-title"></p>
+            <p class="onboarding-text" id="onboarding-text"></p>
+            <div class="onboarding-keys" id="onboarding-keys" hidden>
+              <kbd id="onboarding-key-drag">拖动</kbd>
+              <kbd id="onboarding-key-space">空格</kbd>
+              <kbd>P</kbd>
+            </div>
+            <div class="onboarding-actions">
+              <button type="button" id="onboarding-skip" class="onboarding-skip" data-copy="onboardingSkip">跳过引导</button>
+              <button type="button" id="onboarding-prev" class="onboarding-prev" data-copy="onboardingPrev" hidden>上一步</button>
+              <button type="button" class="primary" id="onboarding-next"><span id="onboarding-next-label">下一步</span></button>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
     <script type="module" src="/src/core/main.ts"></script>

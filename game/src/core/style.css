@@ -123,8 +123,10 @@ header { justify-content: space-between; gap: 12px; margin-bottom: 7px; }
   position: sticky;
   top: 0;
   z-index: 4;
+  /* Top padding replaces the sheet's former padding-top; no bottom padding
+     so the original header-to-content rhythm (margin-bottom) is preserved. */
   margin: 0 -24px 7px;
-  padding: 17px 24px 10px;
+  padding: 17px 24px 0;
   border-radius: 28px 28px 0 0;
   background: linear-gradient(180deg, rgba(255, 255, 255, .97) 0%, rgba(250, 252, 254, .90) 72%, rgba(250, 252, 254, .55) 100%);
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
@@ -292,9 +294,66 @@ input[type="checkbox"]:disabled { opacity: .6; }
   transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 16px;
   text-align: center; font-size: 15px;
 }
+
+/* T10 first-run three-step onboarding modal */
+.onboarding {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(9, 15, 27, .42);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.onboarding-card {
+  width: min(420px, 100%);
+  padding: 20px 22px 18px;
+  border-radius: 24px;
+  text-align: left;
+  animation: onboarding-in 220ms ease-out;
+}
+@keyframes onboarding-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.onboarding-dots { display: flex; gap: 7px; margin-bottom: 12px; }
+.onboarding-dots .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(32, 34, 38, .22);
+  transition: width 180ms ease, background-color 180ms ease;
+}
+.onboarding-dots .dot.active { width: 22px; border-radius: 999px; background: var(--ink-strong); }
+.onboarding-card h2 { font-size: 21px; font-weight: 680; letter-spacing: -.02em; margin: 0 0 6px; }
+.onboarding-step-title { margin: 0 0 6px; font-size: 15px; font-weight: 650; color: var(--ink-strong); }
+.onboarding-text { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-muted); }
+.onboarding-keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.onboarding-keys kbd {
+  padding: 3px 10px; border-radius: 8px;
+  background: rgba(36, 39, 44, .07);
+  border: 1px solid rgba(36, 39, 44, .18);
+  font: inherit; font-size: 13px; font-weight: 650; color: var(--ink-strong);
+}
+.onboarding-actions { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+.onboarding-actions button { min-height: 52px; }
+.onboarding-skip { margin-right: auto; background: transparent; color: var(--ink-muted); padding-inline: 10px; }
+.onboarding-skip:hover:not(:disabled) { background: rgba(36, 39, 44, .07); }
+.onboarding-prev { background: rgba(235, 239, 242, .8); }
+.onboarding-actions .primary { min-width: 132px; }
+.replay-guide {
+  width: 100%; margin-top: 12px; min-height: 52px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  border-radius: 14px; background: rgba(235, 239, 242, .72);
+  color: var(--ink-strong); font-size: 15px; font-weight: 560;
+}
+.replay-guide .icon { width: 18px; height: 18px; }
+.replay-guide:hover:not(:disabled) { background: #dadde0; }
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-card { animation: none; }
+  .onboarding-dots .dot { transition: none; }
+}
 @media (max-width: 440px) {
   .ride-sheet { width: 100%; padding: 0 17px 16px; border-radius: 23px; }
-  .ride-sheet > header { margin: 0 -17px 6px; padding: 10px 17px 8px; border-radius: 23px 23px 0 0; }
+  .ride-sheet > header { margin: 0 -17px 7px; padding: 10px 17px 0; border-radius: 23px 23px 0 0; }
   .route-grid { gap: 8px; }
   .route-name { font-size: 14px; }
   .route-check { width: 19px; height: 19px; right: 4px; bottom: 4px; }
@@ -317,7 +376,7 @@ input[type="checkbox"]:disabled { opacity: .6; }
      phone-height windows with the full-size sheet and unreachable controls. */
   #overlay-root { --edge: 10px; }
   .ride-sheet { padding: 0 17px 12px; }
-  .ride-sheet > header { margin: 0 -17px 4px; padding: 6px 17px 6px; }
+  .ride-sheet > header { margin: 0 -17px 4px; padding: 6px 17px 0; }
   .route-image { aspect-ratio: 3.8; }
   header { margin-bottom: 1px; }
   #track-choices { margin-bottom: 6px; }
@@ -336,4 +395,9 @@ input[type="checkbox"]:disabled { opacity: .6; }
   input[type="checkbox"] { appearance: auto; }
   select { appearance: auto; -webkit-appearance: auto; }
   input[type="checkbox"]::before, input[type="checkbox"]::after { display: none; }
+  .onboarding { background: Canvas; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .onboarding-dots .dot { background: ButtonText; }
+  .onboarding-dots .dot.active { background: Highlight; }
+  .onboarding-keys kbd { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
+  .replay-guide { color: ButtonText; background: ButtonFace; border: 1px solid ButtonText; }
 }

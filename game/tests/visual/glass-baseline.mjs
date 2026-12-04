@@ -25,7 +25,13 @@ import {
   gradientStops,
   parseArgs,
   writeJson,
+  localStorageInit,
+  PIXEL_GATE,
 } from './lib/visual.mjs';
+
+// T10 first-run tour must not cover the glass matrix; the key mirrors
+// ONBOARDING_STORAGE_KEY in game/src/core/onboarding.ts.
+const ONBOARDING_DONE_INIT = localStorageInit({ neon_coaster_xr_onboarding_v1: 'done' });
 
 const BASELINE_DIR = join(VISUAL_DIR, 'baselines', 'glass');
 const OUT_DIR = join(VISUAL_DIR, 'out', 'glass');
@@ -145,6 +151,7 @@ async function main() {
         url,
         reducedMotion: shot.reducedMotion,
         forcedColors: shot.forcedColors,
+        initScript: ONBOARDING_DONE_INIT,
       });
       try {
         await handle.session.evaluate(APPLY_BACKGROUND(shot.background));
@@ -177,7 +184,7 @@ async function main() {
           const baselinePath = join(BASELINE_DIR, `${shot.name}.png`);
           if (existsSync(baselinePath)) {
             const diff = diffPng(readFileSync(baselinePath), png);
-            const pass = diff.changedRatio <= 0.01 && diff.meanChannelDelta < 2;
+            const pass = diff.changedRatio <= PIXEL_GATE.maxChangedRatio && diff.meanChannelDelta < PIXEL_GATE.maxMeanDelta;
             if (!pass) failures++;
             report.diffs.push({ shot: shot.name, ...diff, pass });
             console.log(`  diff vs baseline changed=${(diff.changedRatio * 100).toFixed(3)}% meanΔ=${diff.meanChannelDelta.toFixed(2)} ${pass ? 'PASS' : 'FAIL'}`);

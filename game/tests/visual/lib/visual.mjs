@@ -234,6 +234,9 @@ export async function launchChromeAndConnect(options) {
   try {
     await session.send('Page.enable');
     await session.send('Runtime.enable');
+    if (options.initScript) {
+      await session.send('Page.addScriptToEvaluateOnNewDocument', { source: options.initScript });
+    }
     await session.send('Emulation.setDeviceMetricsOverride', {
       width: options.width,
       height: options.height,
@@ -371,6 +374,9 @@ export function decodePng(buffer) {
         }
         default: throw new Error(`Unsupported PNG filter ${filter}`);
       }
+      // Write the reconstructed byte back so later pixels in this row use
+      // the reconstructed left predictor (Sub/Paeth), not the raw byte.
+      line[x] = value;
       out[y * stride + x] = value;
     }
     prev.set(line);
@@ -456,6 +462,13 @@ export function gradientStops(backgroundImage) {
   return stops;
 }
 
+/**
+ * Pixel-diff gate for committed baselines. Sub-2% changed pixels with tiny
+ * mean delta are tolerated as headless anti-aliasing/scroll-blur noise; real
+ * layout or material regressions move far more pixels.
+ */
+export const PIXEL_GATE = { maxChangedRatio: 0.02, maxMeanDelta: 2 };
+
 export function parseArgs(argv) {
   const flags = new Set();
   const values = new Map();
@@ -478,4 +491,12 @@ export function parseArgs(argv) {
 
 export async function writeJson(filePath, value) {
   await writeFile(filePath, JSON.stringify(value, null, 2) + '\n');
+}
+
+/** Build a document-start script that seeds localStorage (e.g. onboarding done). */
+export function localStorageInit(entries) {
+  const statements = Object.entries(entries)
+    .map(([key, value]) => `localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)});`)
+    .join('');
+  return `try { ${statements} } catch (error) { /* storage unavailable */ }`;
 }

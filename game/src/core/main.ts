@@ -3,6 +3,7 @@ import { createMusicComposer } from '../audio/musicComposer.ts';
 import { CHALLENGE_MODE_ORDER, createChallengeModeManager, isChallengeModeId } from '../modes/index.ts';
 import { NeonCoasterEngine, type EngineUiSnapshot } from './gameEngine.ts';
 import { getDictionary, resolveInitialLocale, type TextKey } from './i18n.ts';
+import { OnboardingState, pickControlsHintKey } from './onboarding.ts';
 import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes.ts';
 
 type DisplayMode = 'screen' | 'immersive-vr' | 'immersive-ar';
@@ -85,6 +86,19 @@ function bootstrap(): void {
   const crosshair = element('crosshair');
   const toast = element('ui-toast');
   const labels = overlay.querySelectorAll<HTMLElement>('[data-copy]');
+  const onboardingRoot = element('onboarding');
+  const onboardingStepTitle = element('onboarding-step-title');
+  const onboardingText = element('onboarding-text');
+  const onboardingDots = element('onboarding-dots');
+  const onboardingKeys = element('onboarding-keys');
+  const onboardingKeyDrag = element('onboarding-key-drag');
+  const onboardingKeySpace = element('onboarding-key-space');
+  const onboardingNext = element<HTMLButtonElement>('onboarding-next');
+  const onboardingNextLabel = element('onboarding-next-label');
+  const onboardingPrev = element<HTMLButtonElement>('onboarding-prev');
+  const onboardingSkip = element<HTMLButtonElement>('onboarding-skip');
+  const replayGuide = element<HTMLButtonElement>('btn-replay-guide');
+  const onboarding = new OnboardingState();
 
   let engine: NeonCoasterEngine;
   try {
@@ -179,7 +193,10 @@ function bootstrap(): void {
     comfort.disabled = snap.xrSessionMode === 'immersive-ar' || (snap.atStation && display.value === 'immersive-ar');
     comfort.checked = !comfort.disabled && snap.comfortMode === 'comfort_vignette';
     start.disabled = pendingLaunch;
-    writeText(hint, display.value === 'screen' ? dict.controlsHintDesktop : dict.controlsHintXr);
+    writeText(hint, dict[pickControlsHintKey({
+      displayMode: display.value as DisplayMode,
+      challengeModeId: snap.challengeModeId,
+    })]);
 
     const requestedUnavailable = preferredDisplay !== 'screen' && display.value === 'screen';
     const note = launchNote ?? (snap.xrSupportKnown && (requestedUnavailable || (showingSettings && !vr && !ar)) ? 'xrUnsupported' : undefined);
@@ -219,6 +236,41 @@ function bootstrap(): void {
       target.focus({ preventScroll: true });
     }
     lastView = view;
+    renderOnboarding(dict);
+  }
+
+  function renderOnboarding(dict: ReturnType<typeof getDictionary>): void {
+    onboardingRoot.hidden = !onboarding.active;
+    if (!onboarding.active) return;
+    const stepKey = onboarding.step;
+    const titleKey: TextKey = stepKey === 'route' ? 'onboardingStepRouteTitle'
+      : stepKey === 'start' ? 'onboardingStepStartTitle' : 'onboardingStepAimTitle';
+    const textKey: TextKey = stepKey === 'route' ? 'onboardingStepRouteText'
+      : stepKey === 'start' ? 'onboardingStepStartText' : 'onboardingStepAimText';
+    writeText(onboardingStepTitle, dict[titleKey]);
+    writeText(onboardingText, dict[textKey]);
+    writeText(onboardingNextLabel, onboarding.isLastStep ? dict.onboardingFinish : dict.onboardingNext);
+    onboardingPrev.hidden = onboarding.stepIndex === 0;
+    onboardingKeys.hidden = stepKey !== 'aim';
+    writeText(onboardingKeyDrag, dict.onboardingKeyDrag);
+    writeText(onboardingKeySpace, dict.stampKey);
+    for (const dot of onboardingDots.querySelectorAll<HTMLElement>('.dot')) {
+      const index = Number(dot.dataset.step ?? '0');
+      dot.classList.toggle('active', index === onboarding.stepIndex);
+      dot.setAttribute('aria-current', index === onboarding.stepIndex ? 'step' : 'false');
+    }
+  }
+
+  function openOnboarding(): void {
+    onboarding.start();
+    renderOnboarding(getDictionary(engine.getUiSnapshot().locale));
+    onboardingNext.focus({ preventScroll: true });
+  }
+
+  function closeOnboarding(): void {
+    onboarding.finish();
+    renderOnboarding(getDictionary(engine.getUiSnapshot().locale));
+    start.focus({ preventScroll: true });
   }
 
   function refresh(): void { render(engine.getUiSnapshot()); }
@@ -287,10 +339,40 @@ function bootstrap(): void {
   returnToStation.onclick = () => { launchNote = undefined; engine.returnToStation(); };
   breach.onclick = () => engine.triggerBreachSlowMo();
 
+  onboardingNext.onclick = () => {
+    const wasLast = onboarding.isLastStep;
+    onboarding.next();
+    if (wasLast) {
+      closeOnboarding();
+    } else {
+      renderOnboarding(getDictionary(engine.getUiSnapshot().locale));
+      onboardingNext.focus({ preventScroll: true });
+    }
+  };
+  onboardingPrev.onclick = () => {
+    onboarding.prev();
+    renderOnboarding(getDictionary(engine.getUiSnapshot().locale));
+    onboardingNext.focus({ preventScroll: true });
+  };
+  onboardingSkip.onclick = closeOnboarding;
+  onboardingRoot.addEventListener('click', (event) => {
+    if (event.target === onboardingRoot) closeOnboarding();
+  });
+  replayGuide.onclick = () => {
+    showingSettings = false;
+    refresh();
+    openOnboarding();
+  };
+
   window.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.metaKey || event.ctrlKey) return;
     const key = event.key.toLowerCase();
     if (key === 'escape') {
+      if (onboarding.active) {
+        event.preventDefault();
+        closeOnboarding();
+        return;
+      }
       // Let the browser close an expanded picker before leaving its settings panel.
       if (event.target instanceof HTMLSelectElement && CSS.supports('selector(select:open)') && event.target.matches(':open')) return;
       if (handleBack()) event.preventDefault();
@@ -338,6 +420,7 @@ function bootstrap(): void {
   };
   engine.onUiChange(render);
   engine.start();
+  if (onboarding.shouldShowOnFirstRun) openOnboarding();
 }
 
 bootstrap();
