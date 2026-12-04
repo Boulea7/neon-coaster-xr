@@ -697,7 +697,7 @@ export class NeonCoasterEngine {
       : ray.origin.clone().addScaledVector(ray.direction, 95);
 
     const pan = this.computeStereoPan(endPoint);
-    this.audio.playShot(this.activePlugin.theme, pan);
+    this.audio.playShot(this.activePlugin.theme, pan, hit ? hit.hitPoint : null);
     this.activeWorld.spawnShotEffect(muzzleOrigin, endPoint);
     if (hit?.target.kind !== 'mail_catcher') this.spawnCoreBeam(muzzleOrigin, endPoint);
 
@@ -735,12 +735,12 @@ export class NeonCoasterEngine {
 
     if (outcome.kind === 'postmark') {
       this.postmarks += 1;
-      this.audio.playPostmark(this.postmarks);
+      this.audio.playPostmark(this.postmarks, hitPoint, pan);
       this.input.pulseHaptic('postmark_stamp');
       if (this.postmarks === 3) this.score += 600;
       this.showToast(this.postmarks === 3 ? dict.mailSetComplete : dict.postmarks + ' ' + this.postmarks + '/3', 2);
     } else {
-      this.audio.playHit(outcome.kind, this.combo, pan);
+      this.audio.playHit(outcome.kind, this.combo, pan, hitPoint);
       // Boost gates own their stronger rumble in the block below.
       if (outcome.kind !== 'boost_gate') this.input.pulseHaptic('shot_hit');
     }
@@ -981,6 +981,10 @@ export class NeonCoasterEngine {
       this.tmpFrame.curvature,
       telemetry.boostActive,
     );
+
+    // T20: keep the Web Audio listener aligned with the rider camera before
+    // scheduling this frame's spatial cues.
+    this.audio.updateListener(this.camera);
 
     this.audio.update(
       rawDt,

@@ -1,6 +1,8 @@
+import * as THREE from 'three';
 import { RideSoundscape } from '../audio/rideSoundscape.ts';
 import { createTidepostAudio } from '../audio/tidepostAudio.ts';
 import { LEGACY_RAINLINE_CITY_TRACK_ID } from './trackIds.ts';
+import { createWorldPanner, updateAudioListener } from './spatialAudio.ts';
 import type {
   ChallengeModeId,
   MusicComposerHandle,
@@ -50,6 +52,16 @@ export class ProceduralAudioEngine {
     return this.muted;
   }
 
+  /**
+   * T20: track the rider camera pose on the Web Audio listener so HRTF point
+   * sources (shots, hits, postmarks) move azimuth/distance with the car.
+   * Safe before the AudioContext exists; `unlock()` creates the context and
+   * the next frame's call populates the listener.
+   */
+  updateListener(camera: THREE.Camera): void {
+    if (this.ctx) updateAudioListener(this.ctx, camera);
+  }
+
   setMuted(muted: boolean): void {
     this.muted = muted;
     this.applyOutputLevel();
@@ -92,8 +104,10 @@ export class ProceduralAudioEngine {
     this.musicStep = 0;
   }
 
-  playPostmark(count: number): void {
-    if (!this.muted && this.ctx?.state === 'running') this.tidepost?.stamp(count);
+  playPostmark(count: number, worldPosition?: THREE.Vector3 | null, pan = 0): void {
+    if (!this.muted && this.ctx?.state === 'running') {
+      this.tidepost?.stamp(count, this.ctx.currentTime, worldPosition ?? undefined, pan);
+    }
   }
 
   private selectScore(): void {
@@ -257,14 +271,14 @@ export class ProceduralAudioEngine {
     }
   }
 
-  playShot(theme: WorldTheme, pan = 0): void {
+  playShot(theme: WorldTheme, pan = 0, worldPosition?: THREE.Vector3 | null): void {
     if (!this.ctx || !this.masterGain || this.muted || this.ctx.state !== 'running') return;
     if (this.tidepost) {
-      this.tidepost.press(pan);
+      this.tidepost.press(pan, this.ctx.currentTime, worldPosition ?? undefined);
       return;
     }
     const now = this.ctx.currentTime;
-    const panner = this.createPanner(pan);
+    const panner = this.createEventPanner(pan, worldPosition);
 
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -290,10 +304,15 @@ export class ProceduralAudioEngine {
     osc.stop(now + 0.25);
   }
 
-  playHit(kind: TargetKind, combo: number, pan = 0): void {
+  playHit(
+    kind: TargetKind,
+    combo: number,
+    pan = 0,
+    worldPosition?: THREE.Vector3 | null,
+  ): void {
     if (!this.ctx || !this.masterGain || this.muted || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
-    const panner = this.createPanner(pan);
+    const panner = this.createEventPanner(pan, worldPosition);
     const pitchScale = 1 + Math.min(combo, 12) * 0.06;
 
     const osc = this.ctx.createOscillator();
@@ -372,7 +391,29 @@ export class ProceduralAudioEngine {
     osc.stop(now + 0.055);
   }
 
-  private createPanner(pan: number): AudioNode {
+  /**
+   * Route a one-shot cue through a real 3D point panner when a world position
+   * is known (T20 HRTF path), otherwise through the legacy stereo pan. The
+   * spatial handle's PannerNode is connected to the master bus by
+   * `createWorldPanner`; the returned node is what the voice gain connects to.
+   */
+  private createEventPanner(pan: number, worldPosition?: THREE.Vector3 | null): AudioNode {
+    if (!this.ctx || !this.masterGain) {
+      throw new Error('AudioContext not initialized');
+    }
+    if (worldPosition) {
+      const handle = createWorldPanner(this.ctx, this.masterGain, worldPosition);
+      if (handle) {
+        if (handle.kind === 'stereo' && 'pan' in handle.node) {
+          (handle.node as StereoPannerNode).pan.value = Math.max(-1, Math.min(1, pan));
+        }
+        return handle.node;
+      }
+    }
+    return this.createStereoPanner(pan);
+  }
+
+  private createStereoPanner(pan: number): AudioNode {
     if (!this.ctx || !this.masterGain) {
       throw new Error('AudioContext not initialized');
     }

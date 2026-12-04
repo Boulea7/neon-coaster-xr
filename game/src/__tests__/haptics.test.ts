@@ -254,7 +254,9 @@ describe('T19 engine event wiring', () => {
     });
     harness.engine.resolveTargetOutcome('drone-1', new THREE.Vector3(1, 2, -5), 0.3);
 
-    expect(harness.audio.playHit).toHaveBeenCalledWith('drone', 1, 0.3);
+    expect(harness.audio.playHit).toHaveBeenCalledWith(
+      'drone', 1, 0.3, expect.any(THREE.Vector3),
+    );
     expect(harness.input.pulseHaptic).toHaveBeenCalledWith('shot_hit');
   });
 
@@ -264,7 +266,9 @@ describe('T19 engine event wiring', () => {
     });
     harness.engine.resolveTargetOutcome('postmark-1', new THREE.Vector3(0, 1, -8), 0);
 
-    expect(harness.audio.playPostmark).toHaveBeenCalledWith(1);
+    expect(harness.audio.playPostmark).toHaveBeenCalledWith(
+      1, expect.any(THREE.Vector3), 0,
+    );
     expect(harness.input.pulseHaptic).toHaveBeenCalledWith('postmark_stamp');
   });
 
