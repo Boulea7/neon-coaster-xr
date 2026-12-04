@@ -1,6 +1,6 @@
 {
   "task": "T12",
-  "generatedAt": "2026-12-04T13:07:55.852Z",
+  "generatedAt": "2026-12-04T13:09:36.657Z",
   "shots": [
     {
       "name": "focus-settings",
@@ -20,11 +20,11 @@
     },
     {
       "name": "focus-settings-select",
-      "bytes": 283532
+      "bytes": 283299
     },
     {
       "name": "focus-settings-checkbox",
-      "bytes": 283075
+      "bytes": 282831
     }
   ],
   "assertions": [

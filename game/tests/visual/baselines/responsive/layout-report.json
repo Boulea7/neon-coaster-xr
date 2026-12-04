@@ -1,6 +1,6 @@
 {
   "task": "T09",
-  "generatedAt": "2026-12-04T12:58:51.025Z",
+  "generatedAt": "2026-12-04T13:08:51.201Z",
   "shots": [
     {
       "name": "responsive-320-zh",
@@ -613,7 +613,7 @@
     {
       "name": "responsive-400x300-settings-scrolled",
       "file": "responsive-400x300-settings-scrolled.png",
-      "bytes": 90479,
+      "bytes": 96503,
       "layout": {
         "viewport": {
           "w": 400,
@@ -685,7 +685,7 @@
         "sheetScrollable": true
       },
       "scrolled": {
-        "scrollTop": 155,
+        "scrollTop": 175,
         "sheetTop": 10,
         "headerTop": 10,
         "headerRect": {
@@ -1328,7 +1328,7 @@
       "name": "sticky-back-visible-after-scroll",
       "pass": true,
       "detail": {
-        "scrollTop": 155,
+        "scrollTop": 175,
         "sheetTop": 10,
         "headerTop": 10,
         "headerRect": {

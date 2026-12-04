@@ -2,7 +2,7 @@ import './style.css';
 import { createMusicComposer } from '../audio/musicComposer.ts';
 import { CHALLENGE_MODE_ORDER, createChallengeModeManager, isChallengeModeId } from '../modes/index.ts';
 import { NeonCoasterEngine, type EngineUiSnapshot } from './gameEngine.ts';
-import { getDictionary, resolveInitialLocale, type TextKey } from './i18n.ts';
+import { getDictionary, resolveDiagnosticNote, resolveInitialLocale, type TextKey } from './i18n.ts';
 import { OnboardingState, pickControlsHintKey } from './onboarding.ts';
 import { breachButtonLabel, describeBreachButton } from './breachButton.ts';
 import type { ChallengeModeId, ComfortMode, Locale, TrackId } from './worldTypes.ts';
@@ -202,7 +202,14 @@ function bootstrap(): void {
     })]);
 
     const requestedUnavailable = preferredDisplay !== 'screen' && display.value === 'screen';
-    const note = launchNote ?? (snap.xrSupportKnown && (requestedUnavailable || (showingSettings && !vr && !ar)) ? 'xrUnsupported' : undefined);
+    const note = resolveDiagnosticNote({
+      launchNote,
+      xrSupportKnown: snap.xrSupportKnown,
+      requestedUnavailable,
+      showingSettings,
+      vrAvailable: vr,
+      arAvailable: ar,
+    });
     status.hidden = !note;
     writeText(status, note ? dict[note] : '');
     if (view === 'paused') {

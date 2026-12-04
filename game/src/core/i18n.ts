@@ -17,7 +17,7 @@ const ZH_CN = {
   launching: '正在打开沉浸体验…',
   browserLaunch: '请在头显浏览器中点「开始乘坐」。',
   launchFailed: '未能开始沉浸体验。可以重试或选择窗口模式。',
-  xrUnsupported: '此浏览器仅支持窗口模式。',
+  xrHeadsetGuidance: '当前浏览器只能窗口游玩。在 PICO 头显浏览器中打开本页，即可进入沉浸 VR 或透视 MR。',
   graphicsError: '此窗口无法运行 3D 画面。请开启硬件加速，或在头显浏览器中打开。',
   trackNames: { nightCity2077: '雨线城', arcaneCastle: '魔导城堡', tidepost: '潮汐邮路' },
   trackShort: { nightCity2077: '雨线城', arcaneCastle: '魔导城堡', tidepost: '潮汐邮路' },
@@ -101,7 +101,7 @@ const EN_US: UiDictionary = {
   launching: 'Opening immersive view…',
   browserLaunch: 'Select Start ride in the headset browser.',
   launchFailed: 'Immersive view could not start. Try again or choose Window.',
-  xrUnsupported: 'This browser supports window mode only.',
+  xrHeadsetGuidance: 'Window mode only in this browser. Open this page in the PICO headset browser to enter immersive VR or passthrough MR.',
   graphicsError: '3D graphics are unavailable. Enable hardware acceleration or open this game in the headset browser.',
   trackNames: { nightCity2077: 'Rainline City', arcaneCastle: 'Arcane Castle', tidepost: 'Tidepost Run' },
   trackShort: { nightCity2077: 'Rainline City', arcaneCastle: 'Arcane Castle', tidepost: 'Tidepost Run' },
@@ -172,4 +172,33 @@ export function getDictionary(locale: Locale): UiDictionary {
 export function resolveInitialLocale(search?: string): Locale {
   const param = new URLSearchParams(search).get('lang')?.toLowerCase();
   return param === 'en' || param === 'en-us' ? 'en-US' : 'zh-CN';
+}
+
+export interface DiagnosticNoteInput {
+  /** An explicit launch-flow note (launching / browser handoff / failure). */
+  readonly launchNote?: TextKey;
+  /** Whether XR capability detection has completed. */
+  readonly xrSupportKnown: boolean;
+  /** A URL/display preference asked for immersive mode but it fell back to window. */
+  readonly requestedUnavailable?: boolean;
+  /** Whether the settings panel is currently open. */
+  readonly showingSettings: boolean;
+  readonly vrAvailable: boolean;
+  readonly arAvailable: boolean;
+}
+
+/**
+ * Resolves the launch-status message for the diagnostic area. Explicit
+ * launch notes always win. When XR support is known but no immersive mode is
+ * available, the dead-end "window mode only" line is replaced by scenario
+ * guidance telling the user to open the page in the headset browser.
+ */
+export function resolveDiagnosticNote(input: DiagnosticNoteInput): TextKey | undefined {
+  if (input.launchNote) return input.launchNote;
+  if (!input.xrSupportKnown) return undefined;
+  const noImmersive = !input.vrAvailable && !input.arAvailable;
+  if (input.requestedUnavailable || (input.showingSettings && noImmersive)) {
+    return 'xrHeadsetGuidance';
+  }
+  return undefined;
 }
