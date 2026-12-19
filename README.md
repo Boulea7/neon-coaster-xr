@@ -1,285 +1,74 @@
-# NEON COASTER 2077 × ARCANE EXPRESS · 霓虹夜城 2077 × 魔导城堡 VR/MR 过山车
+# Neon Coaster XR · 2077 × Arcane Express
 
-> **由 Gemini 4 Neon XHigh 完整打造的开源双世界 90 FPS WebXR VR/MR 互动过山车，专为 PICO Space Pro（PICO OS 6）原生实机游玩而设计。**  
-> **An open-source, dual-world 90 FPS WebXR VR/MR interactive roller coaster engineered end-to-end by Gemini 4 Neon XHigh — built to actually ride, shoot, and cast spells on PICO Space Pro.**
+简体中文 · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-[![MIT License](https://img.shields.io/badge/License-MIT-00f0ff.svg)](LICENSE)
-[![Built by Gemini 4 Neon XHigh](https://img.shields.io/badge/Engineered%20by-Gemini%204%20Neon%20XHigh-a855f7.svg)](#中文说明)
-[![PICO Space Pro · WebXR 90FPS](https://img.shields.io/badge/PICO%20Space%20Pro-VR%20%2B%20MR%20Passthrough-f59e0b.svg)](#一键上手与实机部署)
-[![PXRC-Package-R1001](https://img.shields.io/badge/PXRC--R1001-3--Layer%201024px%20Icon-10b981.svg)](android/app/src/main/res/drawable/)
-[![Android 16 16KB ELF](https://img.shields.io/badge/Android%2016-arm64--v8a%20%7C%2016KB%20ELF-6366f1.svg)](android/app/build.gradle.kts)
-[![PICO Space Program 2026](https://img.shields.io/badge/PICO%20Space%20Program-2026%20Ready-ec4899.svg)](docs/CONTEST_SUBMISSION_KIT.md)
-[![CI](https://github.com/Boulea7/neon-coaster-xr/actions/workflows/ci.yml/badge.svg)](https://github.com/Boulea7/neon-coaster-xr/actions/workflows/ci.yml)
+在 PICO Space Pro（PICO OS 6）上坐进过山车，追击夜城无人机，或在城堡里施法驱散幽灵。也能直接用桌面浏览器试玩。
 
-[中文说明](#中文说明) | [English](#english) | [实机 VR/MR 演示](#实机-vr--mr-演示--real-vr--mr-demo) | [Vibe Lab 参赛提审包](docs/CONTEST_SUBMISSION_KIT.md) | [Agent Skill](skills/neon-coaster/SKILL.md)
-
----
-
-<a id="实机-vr--mr-演示--real-vr--mr-demo"></a>
-
-## 实机 VR / MR 演示 · Real VR / MR Demo
+[**离线 APK 和头显实录 · v0.1.0**](https://github.com/Boulea7/neon-coaster-xr/releases/tag/v0.1.0) · MP4 1920×1080 @ 30 fps · [MIT](LICENSE) · [CI](https://github.com/Boulea7/neon-coaster-xr/actions/workflows/ci.yml)
 
 <!-- VR_DEMO_SHOWCASE_START -->
-> **PICO Space Pro (`B3110` / PICO OS 6) 真实头显双世界实录演示** — 高清 `1920×1080 @ 30fps` 实机 MP4 与免配置离线 APK 请前往 [**GitHub Release `v0.1.0`**](https://github.com/Boulea7/neon-coaster-xr/releases/tag/v0.1.0) 下载！  
-> **Real on-headset PICO Space Pro (`B3110` / PICO OS 6) dual-world gameplay capture** — download the full `1920×1080 @ 30fps` H.264 showcase MP4, offline APK, and Vibe Lab posters from [**GitHub Release `v0.1.0`**](https://github.com/Boulea7/neon-coaster-xr/releases/tag/v0.1.0).
+![PICO Space Pro · Night-City 2077 × Arcane Castle Express](docs/media/neon-coaster-xr-preview.webp)
 
-![Neon Coaster XR — PICO Space Pro Real On-Headset Dual-World VR Preview](docs/media/neon-coaster-xr-preview.webp)
-
-| 轨道 1 · 霓虹夜城 2077 (`Night-City 2077`) | 轨道 2 · 魔导城堡星夜快线 (`Arcane Castle Express`) |
-| :---: | :---: |
-| ![Night-City 2077 On-Headset Capture](docs/media/neon-coaster-xr-poster.png) | ![Arcane Castle Express On-Headset Capture](docs/media/neon-coaster-xr-arcane-poster.png) |
-| 1,163 米云端轨道、143 米霓虹垂直俯冲、赛博全息巨幕、360° 发光螺旋隧道与巡逻无人机射击 | 1,066 米月夜哥特高架桥、数百根漂浮发光金蜡烛大厅、龙焰晶洞与耀阳/以太魔咒施法 |
-
-> **PICO Vibe Lab / Space Program 2026 提审素材**：宽幅海报 [`android/assets/banner-wide-2560x1440.png`](android/assets/banner-wide-2560x1440.png)（`2560×1440`）、方形海报 [`android/assets/banner-square-1024x1024.png`](android/assets/banner-square-1024x1024.png)（`1024×1024`）、`<3 min` 路演分镜与评分映射见 [`docs/CONTEST_SUBMISSION_KIT.md`](docs/CONTEST_SUBMISSION_KIT.md)。
+| 霓虹夜城 · 约 1,163 米 | 魔导城堡 · 约 1,066 米 |
+| --- | --- |
+| ![Night-City 2077](docs/media/neon-coaster-xr-poster.png) | ![Arcane Castle Express](docs/media/neon-coaster-xr-arcane-poster.png) |
+| 沿高塔爬升，俯冲 143 米，再冲进发光的螺旋隧道。瞄准加速门争取更快圈速。 | 穿过悬浮烛光大厅，绕过天文塔，飞出龙焰晶洞。用魔弹点亮星环。 |
 <!-- VR_DEMO_SHOWCASE_END -->
 
----
+## 第一次乘坐
 
-<a id="中文说明"></a>
+1. 安装上方 APK 后打开应用。游戏资源已打包，无需电脑常驻。内嵌 WebView 无法启动 XR 时，应用会尝试打开 PICO 浏览器。
+2. 选择 VR 或 MR 进入沉浸模式。真实透视需要浏览器支持 `immersive-ar`。切换舒适设置只改变画面。换会话时先退出当前会话。
+3. 用手柄射线瞄准，扳机射击或点击仪表盘，握把键触发时缓。支持手势选择的设备也能用捏合操作。
 
-## 中文说明
+## 桌面试玩与按键
 
-**Neon Coaster XR（霓虹夜城 2077 × 魔导城堡星夜快线）** 不是一段被动播放的 360° 过山车视频，而是一款 **100% 原创程序化生成、支持真实物理加减速与倾角滚转、可边坐过山车边射击/施法** 的开源 VR / MR 互动游戏。全项目由 **Gemini 4 Neon XHigh** 工程化构建，包含 **Three.js + WebXR 核心引擎**、**双主题巨型 3D 轨道世界**、**4 种挑战模式与排行榜称号系统**、**多声部程序化空间 WebAudio 音轨引擎**，以及 **100% 离线打包的 PICO OS 6 原生 Android APK (`dev.neoncoaster.xr`)**。
+从仓库根目录运行，使用 Node.js 22。
 
-### 核心亮点
-
-1. **双世界史诗轨道（车厢内一键无缝切换，~114–123 Draw Calls 稳跑 72–90 FPS）**
-   - **轨道 1 · 《霓虹夜城 2077：云端过山车》 (`Night-City 2077`)**
-     - 约 **1,163 米** 闭合 3D 样条轨道：陡峭赛博尖塔链条爬升 → **143 米霓虹垂直俯冲** → 巨型建筑峡谷大倾角穿梭 → 轨道高架螺旋爬升 → **360° 霓虹发光螺旋隧道** → 悬浮赛博大桥冲刺。
-     - 全部由 `InstancedMesh`（11 批合批）与自定义 GLSL Shader 程序化生成：数百栋带发光窗格的赛博摩天楼、原创中/日/赛博文字动态全息巨幕、高空飞车流光、霓虹雨粒子与双管能量发光轨道。
-     - **互动玩法**：瞄准击爆沿轨巡逻的失控安全无人机、射击或穿过发光**快速破解（Quickhack）加速门**触发超频冲刺，充能释放**时空骇入（Breach Slow-Mo）**子弹时间，叠满最高 `×8` 连击倍率。
-   - **轨道 2 · 《魔导城堡星夜快线》 (`Arcane Castle Express`)**
-     - 约 **1,066 米** 闭合 3D 样条轨道：月夜石砌车站启程 → 翱翔哥特城堡高架拱桥 → 俯冲穿过**数百根漂浮发光金蜡烛大厅** → 绕天文塔尖盘旋攀升 → 暮色幽林树梢掠飞 → 晶洞龙焰隧道 → 星夜湖面低空俯冲。
-     - 14 批 `InstancedMesh` 原创哥特尖塔、石桥拱柱、动态摇曳火焰 Shader 的漂浮金蜡烛、星夜极光满月穹顶、魔法符文环与木质黄铜魔杖车厢。
-     - **互动玩法**：挥动/瞄准释放金色耀阳星光与以太魔弹，驱散盘旋的暗影幽灵、点亮附魔星辉加速环。
-
-2. **真实过山车动力学与防晕眩舒适系统**
-   - **能量守恒样条物理**：720 点 O(1) 闭合 3D Catmull-Rom 样条查找表，实时计算链条爬升动力、重力势能转换速度 $v = \mathrm{clamp}(\sqrt{v_0^2 + 2g\Delta h}, v_{\min}, v_{\max})$、无万向节锁的闭合平行输运标架与高斯平滑侧倾滚转 $\arctan(v^2 k / g)$，以及严格限制在安全 VR 舒适区间的实时时速（km/h）与过载 G 值遥测。
-   - **三种沉浸与防晕眩模式（车厢仪表盘一键切换）**：
-     - **全沉浸 VR (`immersive-vr`)**：360° 立体双目 72–90 FPS 完整世界。
-     - **动态防晕暗角 (`Comfort Vignette`)**：绑定相机的双目安全 GLSL 外围暗角着色器，在高速俯冲与大 G 值侧倾时自动柔和收窄边缘视野，显著降低 VR 晕动症。
-     - **MR 坐姿透视座舱 (`immersive-ar`)**：自动隐藏天空盒、地面/湖面与远景雾效，让发光的过山车车厢、悬浮轨道、漂浮蜡烛、无人机/幽灵与加速门直接漂浮在你的真实房间中，完美发挥 PICO Space Pro `<10ms` 低延迟全彩 VST 透视优势。
-
-3. **4 种挑战模式 + 本地排行榜 & 9 枚可解锁称号**
-   - **街机连击 (`arcade`)**：标准 1.0× 速度、最高 `×8` 连击与时空骇入子弹时间冲分。
-   - **极速竞速 (`time_trial`)**：1.22× 超频速度，按单圈完赛用时结算极速加分。
-   - **静谧观光 (`scenic`)**：0.82× 悠闲观光巡航，关闭战斗目标与鼓点，专注欣赏云端霓虹与星空极光。
-   - **MR 透视座舱 (`mr_cockpit`)**：0.96× 舒适车速并自动启用全彩透视座舱。
-   - 自动记录每条轨道/模式最高分并解锁 9 枚双语荣誉称号（从「星轨启航者」到「双界光轨宗师」）。
-
-4. **多模态互动操控 + 车厢 3D 全息仪表盘**
-   - 原生支持 **PICO 6DoF 手柄射线 + 扳机/握持键**、**眼动/凝视 + 手势捏合（Gaze + Hand Pinch）**，以及 **桌面鼠标/触屏/键盘**。
-   - 车厢前杠内嵌 3D 悬浮仪表盘：实时时速、过载 G 值、得分与连击、轨道切换（`2077 霓虹夜城` / `魔导高空城堡`）、舒适/MR 模式切换、挑战模式切换、语言切换（默认 **简体中文**，一键切换 **English**）、暂停与重开。
-
-5. **100% 程序化多声部 WebAudio 空间音轨**
-   - 零外部 MP3 依赖，离线永不失效：实时合成随车速变化的呼啸风声、链条爬升棘轮咔嗒声、立体声脉冲激光/魔咒/命中/加速音效，并叠加实时驱动的多声部程序化配乐引擎（轨道 1 为 D 小调暗黑合成波贝斯 + 16 分音符霓虹琶音 + 门控鼓组；轨道 2 为 6/8 拍魔法钢片琴 + 拨弦竖琴 + 双共振峰空灵合唱铺底；进入时空骇入时自动触发 460Hz 低通滤波与 0.56× 变慢）。
-
-6. **100% 离线 PICO OS 6 原生 APK (`dev.neoncoaster.xr`) + WebXR 浏览器双启动**
-   - Android APK 内置本机回环 HTTP/1.1 静态服务（`http://127.0.0.1:18477/`，含 `/__health` 健康检查与路径穿越防护），直接托管打包在 APK 内的 `assets/web/`（由 Gradle `syncWebGameDist` 从 `game/dist/` 自动同步）。因为 `127.0.0.1` 满足 W3C Secure Context，**完全无需外网或电脑服务端**即可一键拉起 PICO OS 6 OpenXR 浏览器 (`com.picoxr.browser`) 进入真 3D 立体 `immersive-vr` / `immersive-ar`，或直接在内嵌硬件加速 WebView 游玩。
-   - 严格满足 **16 KB ELF 页对齐**（`arm64-v8a` + `useLegacyPackaging=false` + `zipalign -c -P 16 4`）、**PXRC-Package-R1001 三层 1024×1024 空间图标**，以及版权纯净要求（零商业盗版模型/贴图/音频）。
-
----
-
-### 系统架构
-
-```mermaid
-flowchart LR
-  subgraph Worlds["双世界插件层 (game/src/worlds/)"]
-    W1["Night-City 2077\n1163m 赛博云端轨道\n无人机 + 黑客加速门"]
-    W2["Arcane Castle Express\n1066m 魔导城堡轨道\n漂浮蜡烛 + 幽灵 + 星环"]
-  end
-
-  subgraph Core["90 FPS WebXR 引擎 (game/src/core/, modes/, audio/)"]
-    PHY["Spline Physics\n能量守恒 + 平行输运侧倾 + G值"]
-    XR["WebXR VR / MR Loop\nComfort Vignette + MR 透视切换"]
-    MOD["Challenge Modes & Ranks\n街机 / 竞速 / 观光 / MR + 排行榜"]
-    INP["XR 输入 & 射线射击/施法\n手柄 / 眼手捏合 / 鼠标"]
-    AUD["Procedural WebAudio + Music\n风噪 / 链条 / 合成波 / 钢片琴合唱"]
-    HUD["3D 车厢仪表盘 & i18n\n默认简体中文 + English"]
-  end
-
-  subgraph Delivery["运行载体"]
-    WEB["WebXR 浏览器直连\nVite Dev / 静态托管"]
-    APK["PICO OS 6 离线 APK\ndev.neoncoaster.xr\n内置 127.0.0.1:18477 + 16KB 对齐"]
-  end
-
-  W1 --> XR
-  W2 --> XR
-  PHY --> XR
-  MOD --> XR
-  INP --> XR
-  AUD --> XR
-  HUD --> XR
-  XR --> WEB
-  XR -->|"Gradle syncWebGameDist 离线打包"| APK
-```
-
----
-
-<a id="一键上手与实机部署"></a>
-
-### 一键上手与实机部署
-
-#### 方式 A：PICO Space Pro 离线原生 APK（推荐，无需电脑常驻）
-
-```bash
-git clone https://github.com/Boulea7/neon-coaster-xr.git
-cd neon-coaster-xr
-
-# 1. 构建并验证 WebXR 游戏离线产物 (game/dist/)
+```sh
 cd game
-npm install
-npm run typecheck
-npm test
-npm run build
-
-# 2. 编译打包 16 KB 对齐的 PICO OS 6 离线 APK（需 JDK 21）
-cd ../android
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-
-# 3. 通过无线 ADB（或 USB ADB）安装并启动
-# 若已建立无线桥接 127.0.0.1:15555，请显式指定 -s 避免覆盖无线端口
-adb -s 127.0.0.1:15555 install -r -g app/build/outputs/apk/debug/app-debug.apk
-adb -s 127.0.0.1:15555 shell am start -n dev.neoncoaster.xr/.MainActivity
-```
-
-也支持通过深链或 Intent 参数直接指定轨道、模式与是否自动拉起 PICO WebXR 浏览器：
-
-```bash
-# 直接以魔导城堡 + MR 透视座舱模式启动
-adb -s 127.0.0.1:15555 shell am start -n dev.neoncoaster.xr/.MainActivity \
-  --es track arcaneCastle --es mode mr_passthrough --es lang zh-CN
-
-# 或通过自定义 URI 深链启动
-adb -s 127.0.0.1:15555 shell am start -a android.intent.action.VIEW \
-  -d "neoncoaster://ride?track=nightCity2077&mode=comfort_vignette&lang=zh-CN"
-```
-
-#### 方式 B：桌面浏览器 / PICO 浏览器 WebXR 开发预览
-
-```bash
-cd game
-npm install
+npm ci
 npm run dev
 ```
 
-- **本机桌面预览**：浏览器访问 `http://127.0.0.1:5173/`（支持鼠标瞄准射击/施法、视角拖拽、双轨切换、中英文切换）。
-- **PICO Space Pro 浏览器直连预览**：
-  ```bash
-  # 将电脑开发端口映射到头显本地（自动视为 WebXR 安全上下文 localhost）
-  adb -s 127.0.0.1:15555 reverse tcp:5173 tcp:5173
-  ```
-  在 PICO 浏览器打开 `http://127.0.0.1:5173/` 即可一键点击进入 `immersive-vr` 或 `immersive-ar`！
+打开 [http://127.0.0.1:5173/](http://127.0.0.1:5173/)
 
----
+拖动视角，点击目标射击，空格键向画面中心射击。按 `2` 切到城堡，检查场景与仪表盘是否一起变换。
 
-### 操作方式对照表
+- `1` / `2` 夜城 / 城堡 · `B` 时缓 · `P` / `R` 暂停 / 重开
+- `L` 游戏界面仅支持简体中文和英语
+- `M` 完整视野 / 动态暗角 / 透视画面
+- `C` 循环切换挑战 · Arcade (1×) → Time Trial (1.22×) → Scenic (0.82×) → MR Cockpit (0.96×)
 
-| 交互动作 | PICO 6DoF 手柄 | 眼动 / 凝视 + 手势 | 桌面鼠标 / 键盘 |
-| :--- | :--- | :--- | :--- |
-| **瞄准与射击 / 施法** | 射线瞄准 + 扳机 (`Select`) | 凝视目标 + 捏合 (`Pinch`) | 移动鼠标瞄准 + 左键点击 / `Space` |
-| **时空骇入（子弹时间）** | 侧握键 (`Squeeze / Grip`) | 点击车厢 3D 面板时缓按钮 | `B` 键或点击底部时缓按钮 |
-| **切换轨道（2077 ↔ 魔导）** | 点击车厢 3D 仪表盘轨道按钮 | 凝视捏合仪表盘轨道按钮 | `1` / `2` 键或点击顶部轨道按钮 |
-| **切换 VR / 防晕视野 / MR 透视** | 点击仪表盘舒适/MR 胶囊按钮 | 凝视捏合舒适/MR 按钮 | `M` 键或点击顶部模式按钮 |
-| **切换挑战模式** | 点击仪表盘挑战模式按钮 | 凝视捏合挑战模式按钮 | `C` 键或点击顶部挑战模式按钮 |
-| **暂停 / 重开** | 点击仪表盘暂停/重开按钮 | 凝视捏合暂停/重开按钮 | `P` / `R` |
-| **语言切换 (`中 / EN`)** | 点击仪表盘语言按钮 | 凝视捏合语言按钮 | `L` 键或点击 `中 / EN` |
+街机连击最高 ×8，竞速按圈速加分，观光关闭战斗目标，MR 座舱启用透视画面。每条轨道、每种挑战的最佳成绩保存在本地，另有 9 个称号可解锁。
 
----
+## 构建和验证离线 APK
 
-<a id="english"></a>
+JDK 21 · Android SDK 35 · Build Tools 35.0.0 · Platform Tools
 
-## English
+停止开发服务器后，在 `game/` 中继续。每次改动后都要重新生成 `dist/index.html`，否则 Gradle 可能跳过同步或打包旧内容。
 
-**NEON COASTER 2077 × ARCANE EXPRESS** is a full-featured, open-source **90 FPS WebXR VR & Mixed-Reality interactive roller coaster** engineered end-to-end by **Gemini 4 Neon XHigh** for **PICO Space Pro (PICO OS 6)** — built to be genuinely fun to ride, shoot, and cast spells in real stereoscopic XR.
-
-### Highlights
-
-1. **Two Full Procedural 3D Coaster Worlds (~114–123 Draw Calls, Built for 72–90 FPS)**
-   - **Track 1 — *Night-City 2077: Cloudline Coaster*** (~1,163m closed loop): steep cyber-spire chain lift → **143m vertical neon plunge** → banked megastructure canyon weave → orbital highway spiral climb → **360° glowing neon corkscrew tunnel** → hovering cyber-bridge finish. Built with 11 `InstancedMesh` batches, custom window-grid GLSL shaders, procedural holographic cyber/kanji/Chinese billboards, volumetric neon rain, patrolling rogue **Security Drones**, and **Quickhack Speed-Boost Gates** (+ Breach Slow-Mo).
-   - **Track 2 — *Arcane Castle Express*** (~1,066m closed loop): moonlit stone station → soaring gothic viaduct archways → dive through a **grand floating-candle hall** (hundreds of gently bobbing warm-flame candles via `InstancedMesh` + custom flame shader) → astronomy spire spiral → twilight forest treetop skim → crystal-cavern dragon-fire tunnel → starlit lake reflection swoop. Cast glowing **Solaris / Aether** spell bolts to disperse **Shadow Wraiths** and ignite **Enchanted Starlight Boost Rings**.
-
-2. **Real Roller Coaster Physics, 4 Challenge Modes & Anti-Nausea Comfort Suite**
-   - Energy-conserving closed 3D Catmull-Rom spline physics (720-sample O(1) LUT, $v = \mathrm{clamp}(\sqrt{v_0^2 + 2g\Delta h}, v_{\min}, v_{\max})$), chain-lift hill motor phase, twist-closed parallel-transport banking roll ($\arctan(v^2 k / g)$), and safe VR G-force bounds.
-   - **3 Playable Immersion & Comfort Modes**:
-     - **Full VR (`immersive-vr`)**: Full 360° stereoscopic 72–90 FPS coaster world.
-     - **Comfort Vignette**: Camera-mounted stereo-safe dynamic peripheral vignette shader that softly narrows during steep drops and high-G banked rolls to minimize motion sickness.
-     - **MR Seated Passthrough Cockpit (`immersive-ar`)**: Automatically hides the skybox, ground/lake, and distant fog so the glowing cyber/arcane coaster car, twin rails, candles, drones/wraiths, and boost gates float directly inside your real room via PICO Space Pro's `<10ms` full-color VST passthrough.
-   - **4 Challenge Modes + Local Leaderboard & 9 Unlockable Titles**: **Arcade Combo**, **Time Trial** (`1.22×` overdrive), **Scenic Cruise** (`0.82×` combat-free), and **MR Passthrough Cockpit** (`0.96×`), with resilient `localStorage` rankings and 9 bilingual titles.
-
-3. **Active Rail Shooting, Spellcasting & 3D Cockpit HUD**
-   - Aim and fire with **PICO 6DoF Controllers** (`Select` fire, `Squeeze` Breach Slow-Mo), **Gaze + Hand Pinch**, or **Desktop Mouse/Touch/Keyboard**.
-   - Integrated 3D cockpit dash mounted cleanly on the front bar: Speedometer, G-Force gauge, Score & Combo multiplier, Track Switcher, Comfort/MR pill, Challenge Mode & Best Score, **Simplified Chinese (default) / English** instant toggle, Pause & Replay.
-
-4. **100% Procedural Multi-Layer Spatial WebAudio Engine**
-   - Zero external MP3 dependencies: synthesizes velocity-reactive wind rush, rhythmic chain-lift clacks, stereo-panned laser/spell/hit/boost SFX, plus a live multi-voice **MusicComposer** (4-bar D-minor Dark-Synthwave bass/16th arp/pad/gated drums for Track 1 vs. 6/8 Celesta/plucked harp/dual-formant choir pad for Track 2, complete with Breach Slow-Mo lowpass + tempo dilation).
-
-5. **100% Offline Standalone PICO OS 6 APK (`dev.neoncoaster.xr`) + Instant WebXR Browser Launch**
-   - Packages the production `game/dist/` bundle inside `assets/web/` via Gradle `syncWebGameDist` and serves it locally via `LocalGameHttpServer` (`http://127.0.0.1:18477/`, W3C Secure Context) — launching true stereoscopic WebXR (`immersive-vr` / `immersive-ar`) in PICO Browser (`com.picoxr.browser`) or embedded WebView **completely offline**.
-   - Verified `arm64-v8a` **16 KB ELF page alignment** (`zipalign -c -P 16 4`), **PXRC-Package-R1001 3-layer 1024×1024 spatial icons**, and 100% original copyright-clean procedural geometry, shaders, and audio.
-
----
-
-### Quickstart (English)
-
-#### Option A: Build & Install the Offline PICO Space Pro APK
-
-```bash
-git clone https://github.com/Boulea7/neon-coaster-xr.git
-cd neon-coaster-xr
-
-# 1. Verify and build the WebXR game bundle
-cd game
-npm install
+```sh
 npm run typecheck
 npm test
 npm run build
-
-# 2. Build the 16 KB ELF-aligned offline Android APK (requires JDK 21)
+test -f dist/index.html
 cd ../android
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-
-# 3. Install & launch on PICO Space Pro (wireless ADB 127.0.0.1:15555 or USB)
-adb -s 127.0.0.1:15555 install -r -g app/build/outputs/apk/debug/app-debug.apk
-adb -s 127.0.0.1:15555 shell am start -n dev.neoncoaster.xr/.MainActivity
 ```
 
-#### Option B: Run in Any WebXR / Desktop Browser
+将 `SERIAL` 换成已授权头显的设备号。启动后断网重开，确认两条轨道都能加载。
 
-```bash
-cd game
-npm install
-npm run dev
+```sh
+adb devices
+adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s SERIAL shell am start -n dev.neoncoaster.xr/.MainActivity
 ```
 
-Open `http://127.0.0.1:5173/` on desktop, or tunnel `adb -s 127.0.0.1:15555 reverse tcp:5173 tcp:5173` and open `http://127.0.0.1:5173/` inside PICO Browser for instant WebXR VR/MR sessions.
+## 开发与贡献
 
----
+项目由 Gemini 4 Neon XHigh 构建。90 FPS 是设计目标，实际帧率取决于设备和运行环境。
 
-### Repository Layout
-
-```text
-neon-coaster-xr/
-├── game/                      # Three.js + WebXR 90 FPS dual-world VR/MR game (TypeScript + Vite + Vitest)
-│   ├── src/core/              # Spline physics, WebXR VR/MR loop, vignette shader, XR input, HUD, WebAudio & i18n
-│   ├── src/worlds/            # Night-City 2077 & Arcane Castle Express procedural worlds, GLSL shaders & FX pool
-│   ├── src/modes/             # 4 Challenge Modes, combo math, localStorage leaderboard & 9 unlockable titles
-│   ├── src/audio/             # Multi-voice procedural Dark-Synthwave & Arcane Celesta/Choir MusicComposer
-│   └── src/__tests__/         # Comprehensive Vitest physics, G-force, energy, i18n, modes & audio test suite
-├── android/                   # Standalone offline PICO OS 6 APK (dev.neoncoaster.xr, 127.0.0.1:18477, 16KB aligned)
-├── skills/neon-coaster/       # AI Agent Skill (Claude Code / Codex / Antigravity)
-├── .github/workflows/ci.yml   # Automated Node typecheck/test/build + Gradle test/lint/APK/16KB/R1001 CI
-├── LICENSE                    # MIT License
-└── README.md
-```
-
-### PICO Space Pro Open-Source XR Suite
-
-- [`Boulea7/pico-space-pro-kit`](https://github.com/Boulea7/pico-space-pro-kit) — Developer CLI, MCP server, hardware pitfalls & launch-week playbook for PICO Space Pro
-- [`Boulea7/netsight-mr`](https://github.com/Boulea7/netsight-mr) — Real-time spatial network, camera & smart-home MR optics deck
-- [`Boulea7/holovoice-xr`](https://github.com/Boulea7/holovoice-xr) — Real-time spatial MR subtitles & translation floating beneath speakers
-- [`Boulea7/gazedrop-xr`](https://github.com/Boulea7/gazedrop-xr) — Gaze-lock LAN AirDrop & AI Agent Context Telepathy
-
-### License
-
-Released under the [MIT License](LICENSE). All 3D meshes, textures, shaders, and audio are 100% procedurally generated and original.
+- [开发与贡献 · WebXR / ADB / Android](CONTRIBUTING.md) · [Agent Skill](skills/neon-coaster/SKILL.md)
+- [PICO Vibe Lab · 参赛材料](docs/CONTEST_SUBMISSION_KIT.md) · [宽幅海报](android/assets/banner-wide-2560x1440.png) · [方形海报](android/assets/banner-square-1024x1024.png)
+- PICO Space Pro · [pico-space-pro-kit](https://github.com/Boulea7/pico-space-pro-kit) · [NetSight MR](https://github.com/Boulea7/netsight-mr) · [HoloVoice XR](https://github.com/Boulea7/holovoice-xr) · [GazeDrop XR](https://github.com/Boulea7/gazedrop-xr)
